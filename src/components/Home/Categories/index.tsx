@@ -1,7 +1,7 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { useCallback, useRef, useEffect } from "react";
-import data from "./categoryData";
+import { useCallback, useRef, useEffect, useState } from "react";
+import { fetchCategories } from "@/lib/api/client";
 import Image from "next/image";
 
 // Import Swiper styles
@@ -11,6 +11,8 @@ import SingleItem from "./SingleItem";
 
 const Categories = () => {
   const sliderRef = useRef(null);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const handlePrev = useCallback(() => {
     if (!sliderRef.current) return;
@@ -23,10 +25,43 @@ const Categories = () => {
   }, []);
 
   useEffect(() => {
-    if (sliderRef.current) {
+    const loadCategories = async () => {
+      try {
+        setLoading(true);
+        const response = await fetchCategories({
+          limit: 20,
+          parentId: null, // Only root categories
+        });
+        
+        if (response.success && response.data && Array.isArray(response.data)) {
+          // Map API data to match the component's expected format
+          const mappedCategories = response.data.map((cat: any) => ({
+            id: cat.id,
+            title: cat.name,
+            img: cat.imageUrl || '/images/categories/default.png',
+            slug: cat.slug,
+          }));
+          setCategories(mappedCategories);
+        } else {
+          console.error('Invalid response format:', response);
+          setCategories([]);
+        }
+      } catch (error) {
+        console.error('Failed to load categories:', error);
+        setCategories([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCategories();
+  }, []);
+
+  useEffect(() => {
+    if (sliderRef.current && !loading) {
       sliderRef.current.swiper.init();
     }
-  }, []);
+  }, [loading]);
 
   return (
     <section className="overflow-hidden pt-17.5">
@@ -134,11 +169,22 @@ const Categories = () => {
               },
             }}
           >
-            {data.map((item, key) => (
-              <SwiperSlide key={key}>
-                <SingleItem item={item} />
-              </SwiperSlide>
-            ))}
+            {loading ? (
+              [...Array(6)].map((_, i) => (
+                <SwiperSlide key={i}>
+                  <div className="animate-pulse">
+                    <div className="bg-gray-200 h-32 rounded-lg mb-2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
+                  </div>
+                </SwiperSlide>
+              ))
+            ) : (
+              categories.map((item, key) => (
+                <SwiperSlide key={key}>
+                  <SingleItem item={item} />
+                </SwiperSlide>
+              ))
+            )}
           </Swiper>
         </div>
       </div>

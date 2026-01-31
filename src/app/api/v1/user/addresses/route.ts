@@ -1,0 +1,73 @@
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/auth/utils";
+import { prisma } from "@/lib/db/client";
+import { successResponse, errorResponse } from "@/lib/utils/api-response";
+import { z } from "zod";
+
+const createAddressSchema = z.object({
+  type: z.enum(["shipping", "billing"]),
+  fullName: z.string().min(1),
+  phone: z.string().min(1),
+  addressLine1: z.string().min(1),
+  addressLine2: z.string().optional(),
+  city: z.string().min(1),
+  state: z.string().optional(),
+  postalCode: z.string().min(1),
+  country: z.string().default("Nepal"),
+  isDefault: z.boolean().default(false),
+});
+
+export async function GET(request: NextRequest) {
+  try {
+    const user = await requireAuth();
+
+    const addresses = await prisma.address.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return successResponse(addresses);
+  } catch (error: any) {
+    if (error.message === "Unauthorized") {
+      return errorResponse("Unauthorized", 401);
+    }
+    return errorResponse(error.message || "Failed to fetch addresses", 500);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = await requireAuth();
+    const body = await request.json();
+    const validatedData = createAddressSchema.parse(body);
+
+    // If this is set as default, unset other defaults of the same type
+    if (validatedData.isDefault) {
+      await prisma.address.updateMany({
+        where: {
+          userId: user.id,
+          type: validatedData.type,
+          isDefault: true,
+        },
+        data: { isDefault: false },
+      });
+    }
+
+    const address = await prisma.address.create({
+      data: {
+        ...validatedData,
+        userId: user.id,
+      },
+    });
+
+    return successResponse(address, "Address added successfully", 201);
+  } catch (error: any) {
+    if (error.message === "Unauthorized") {
+      return errorResponse("Unauthorized", 401);
+    }
+    if (error.name === "ZodError") {
+      return errorResponse("Validation error", 400, error.errors);
+    }
+    return errorResponse(error.message || "Failed to add address", 500);
+  }
+}

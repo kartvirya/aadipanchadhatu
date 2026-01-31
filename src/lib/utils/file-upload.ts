@@ -1,0 +1,92 @@
+import { writeFile, mkdir } from "fs/promises";
+import { join } from "path";
+import { randomBytes } from "crypto";
+
+export async function saveUploadedFile(
+  file: File,
+  directory: string = "uploads"
+): Promise<string> {
+  const bytes = await file.arrayBuffer();
+  const buffer = Buffer.from(bytes);
+
+  // Generate unique filename
+  const extension = file.name.split(".").pop();
+  const filename = `${randomBytes(16).toString("hex")}.${extension}`;
+  const uploadDir = join(process.cwd(), "public", directory);
+
+  // Create directory if it doesn't exist
+  try {
+    await mkdir(uploadDir, { recursive: true });
+  } catch (error) {
+    // Directory might already exist
+  }
+
+  const filepath = join(uploadDir, filename);
+  await writeFile(filepath, buffer);
+
+  return `/${directory}/${filename}`;
+}
+
+export function validateImageFile(
+  file: File,
+  options?: {
+    requiredDimensions?: { width: number; height: number };
+    recommendedDimensions?: { width: number; height: number };
+    tolerance?: number; // Percentage tolerance for dimensions (default 10%)
+  }
+): { valid: boolean; error?: string; dimensions?: { width: number; height: number } } {
+  const maxSize = 5 * 1024 * 1024; // 5MB
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  const tolerance = options?.tolerance || 10;
+
+  if (!allowedTypes.includes(file.type)) {
+    return {
+      valid: false,
+      error: "Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed.",
+    };
+  }
+
+  if (file.size > maxSize) {
+    return {
+      valid: false,
+      error: "File size exceeds 5MB limit.",
+    };
+  }
+
+  // Dimension validation will be done client-side using Image object
+  return { valid: true };
+}
+
+export function validateImageDimensions(
+  width: number,
+  height: number,
+  required?: { width: number; height: number },
+  recommended?: { width: number; height: number },
+  tolerance: number = 10
+): { valid: boolean; error?: string; warning?: string } {
+  if (required) {
+    const widthDiff = Math.abs(width - required.width) / required.width * 100;
+    const heightDiff = Math.abs(height - required.height) / required.height * 100;
+
+    if (widthDiff > tolerance || heightDiff > tolerance) {
+      return {
+        valid: false,
+        error: `Image dimensions must be ${required.width}x${required.height}px (tolerance: ${tolerance}%). Current: ${width}x${height}px`,
+      };
+    }
+  }
+
+  if (recommended) {
+    const widthDiff = Math.abs(width - recommended.width) / recommended.width * 100;
+    const heightDiff = Math.abs(height - recommended.height) / recommended.height * 100;
+
+    if (widthDiff > tolerance || heightDiff > tolerance) {
+      return {
+        valid: true,
+        warning: `Recommended dimensions: ${recommended.width}x${recommended.height}px. Current: ${width}x${height}px`,
+      };
+    }
+  }
+
+  return { valid: true };
+}

@@ -4,16 +4,34 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:studio": "prisma studio",
+    "db:seed": "prisma db seed"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@prisma/client": "^5.19.1",
     "@reduxjs/toolkit": "^2.6.1",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tiptap/extension-link": "^3.16.0",
+    "@tiptap/extension-placeholder": "^3.16.0",
+    "@tiptap/react": "^3.16.0",
+    "@tiptap/starter-kit": "^3.16.0",
     "autoprefixer": "10.4.15",
+    "bcryptjs": "^2.4.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.562.0",
     "next": "^16.0.4",
     "next-auth": "^4.24.13",
     "next-sanity": "^11.6.9",
+    "next-seo": "^7.0.1",
     "nodemailer": "^7.0.10",
     "postcss": "8.4.29",
     "react": "^19.2.0",
@@ -23,14 +41,21 @@
     "react-redux": "^9.2.0",
     "sanity": "^4.18.0",
     "swiper": "^10.2.0",
-    "tailwindcss": "3.3.3"
+    "tailwind-merge": "^3.4.0",
+    "tailwindcss": "3.3.3",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "20.6.2",
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",
     "eslint": "8.49.0",
     "eslint-config-next": "15.2.3",
+    "prisma": "^5.19.1",
     "typescript": "5.2.2"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   }
 }

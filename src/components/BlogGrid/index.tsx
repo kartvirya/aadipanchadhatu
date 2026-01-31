@@ -1,33 +1,91 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
 import Breadcrumb from "../Common/Breadcrumb";
-import blogData from "./blogData";
+import { fetchBlogs } from "@/lib/api/client";
 import BlogItem from "../Blog/BlogItem";
 
 const BlogGrid = () => {
+  const [blogs, setBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const limit = 9;
+
+  useEffect(() => {
+    const loadBlogs = async () => {
+      try {
+        setLoading(true);
+        const response = await fetchBlogs({
+          page,
+          limit,
+          status: 'published',
+          sort: '-createdAt',
+        });
+        
+        if (response.success && response.data && Array.isArray(response.data)) {
+          setBlogs(response.data);
+          if (response.pagination) {
+            setTotalPages(response.pagination.totalPages);
+          }
+        } else {
+          console.error('Invalid response format:', response);
+          setBlogs([]);
+        }
+      } catch (error) {
+        console.error('Failed to load blogs:', error);
+        setBlogs([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadBlogs();
+  }, [page]);
+
   return (
     <>
       <Breadcrumb title={"Blog Grid"} pages={["blog grid"]} />{" "}
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-7.5">
-            {/* <!-- blog item --> */}
-            {blogData.map((blog, key) => (
-              <BlogItem blog={blog} key={key} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-7.5">
+              {[...Array(9)].map((_, i) => (
+                <div key={i} className="animate-pulse">
+                  <div className="bg-gray-200 h-48 rounded-lg mb-4"></div>
+                  <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                  <div className="h-4 bg-gray-200 rounded w-full mb-2"></div>
+                  <div className="h-4 bg-gray-200 rounded w-5/6"></div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-10 gap-x-7.5">
+              {blogs.map((blog, key) => (
+                <BlogItem blog={blog} key={key} />
+              ))}
+            </div>
+          )}
+
+          {!loading && blogs.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-gray-500">No blog posts available.</p>
+            </div>
+          )}
 
           {/* <!-- Blog Pagination Start --> */}
-          <div className="flex justify-center mt-15">
-            <div className="bg-white shadow-1 rounded-md p-2">
-              <ul className="flex items-center">
-                <li>
-                  <button
-                    id="paginationLeft"
-                    aria-label="button for pagination left"
-                    type="button"
-                    disabled
-                    className="flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px disabled:text-gray-4"
-                  >
+          {totalPages > 1 && !loading && (
+            <div className="flex justify-center mt-15">
+              <div className="bg-white shadow-1 rounded-md p-2">
+                <ul className="flex items-center">
+                  <li>
+                    <button
+                      id="paginationLeft"
+                      aria-label="button for pagination left"
+                      type="button"
+                      disabled={page === 1}
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      className="flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] disabled:text-gray-4 disabled:cursor-not-allowed hover:bg-gray-100"
+                    >
                     <svg
                       className="fill-current"
                       width="18"
@@ -132,9 +190,10 @@ const BlogGrid = () => {
               </ul>
             </div>
           </div>
-          {/* <!-- Blog Pagination End --> */}
-        </div>
-      </section> 
+        )}
+        {/* Blog Pagination End */}
+      </div>
+    </section> 
     </>
   );
 };

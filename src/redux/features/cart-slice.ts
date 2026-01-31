@@ -6,15 +6,20 @@ type InitialState = {
 };
 
 type CartItem = {
-  id: number;
+  id: string | number;
   title: string;
   price: number;
-  discountedPrice: number;
+  discountedPrice?: number;
   quantity: number;
+  slug?: string;
   imgs?: {
     thumbnails: string[];
     previews: string[];
   };
+  images?: {
+    id: string;
+    imageUrl: string;
+  }[];
 };
 
 const initialState: InitialState = {
@@ -26,7 +31,7 @@ export const cart = createSlice({
   initialState,
   reducers: {
     addItemToCart: (state, action: PayloadAction<CartItem>) => {
-      const { id, title, price, quantity, discountedPrice, imgs } =
+      const { id, title, price, quantity, discountedPrice, imgs, images, slug } =
         action.payload;
       const existingItem = state.items.find((item) => item.id === id);
 
@@ -40,16 +45,18 @@ export const cart = createSlice({
           quantity,
           discountedPrice,
           imgs,
+          images,
+          slug,
         });
       }
     },
-    removeItemFromCart: (state, action: PayloadAction<number>) => {
+    removeItemFromCart: (state, action: PayloadAction<string | number>) => {
       const itemId = action.payload;
       state.items = state.items.filter((item) => item.id !== itemId);
     },
     updateCartItemQuantity: (
       state,
-      action: PayloadAction<{ id: number; quantity: number }>
+      action: PayloadAction<{ id: string | number; quantity: number }>
     ) => {
       const { id, quantity } = action.payload;
       const existingItem = state.items.find((item) => item.id === id);
@@ -69,7 +76,8 @@ export const selectCartItems = (state: RootState) => state.cartReducer.items;
 
 export const selectTotalPrice = createSelector([selectCartItems], (items) => {
   return items.reduce((total, item) => {
-    return total + item.discountedPrice * item.quantity;
+    const price = Number(item.discountedPrice || item.price);
+    return total + price * item.quantity;
   }, 0);
 });
 

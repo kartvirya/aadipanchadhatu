@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eSewa Payment Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #60bb46;
+            border-bottom: 2px solid #60bb46;
+            padding-bottom: 10px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .credentials {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .credentials h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .credentials p {
+            margin: 5px 0;
+            font-family: monospace;
+        }
+        button {
+            background: #60bb46;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #4fa637;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        .response {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .error {
+            background: #ffe7e7;
+            color: #d8000c;
+        }
+        .success {
+            background: #e7ffe7;
+            color: #008c00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 eSewa Payment Integration Test</h1>
+        
+        <div class="credentials">
+            <h3>📋 Test Credentials</h3>
+            <p><strong>eSewa ID:</strong> 9806800001/2/3/4/5</p>
+            <p><strong>Password:</strong> Nepal@123</p>
+            <p><strong>MPIN:</strong> 1122</p>
+            <p><strong>Merchant ID:</strong> EPAYTEST</p>
+            <p><strong>Secret Key:</strong> 8gBm/:&EnhH.1/q</p>
+        </div>
+
+        <div class="section">
+            <h2>Step 1: Create Test Order</h2>
+            <label>Order Amount (NPR):</label>
+            <input type="number" id="orderAmount" value="1000" min="10">
+            
+            <label>Customer Email:</label>
+            <input type="email" id="customerEmail" value="test@example.com">
+            
+            <button onclick="createTestOrder()">Create Order</button>
+            
+            <div id="orderResponse"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 2: Initiate Payment</h2>
+            <label>Order ID:</label>
+            <input type="text" id="orderId" placeholder="Enter order ID from step 1">
+            
+            <label>Payment Method:</label>
+            <select id="paymentMethod">
+                <option value="esewa">eSewa</option>
+                <option value="cod">Cash on Delivery</option>
+            </select>
+            
+            <button onclick="initiatePayment()">Initiate Payment</button>
+            
+            <div id="paymentResponse"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 3: Verify Payment (After eSewa)</h2>
+            <p><small>After successful payment on eSewa, you'll be redirected back with transaction details</small></p>
+            
+            <label>Order ID:</label>
+            <input type="text" id="verifyOrderId" placeholder="Order ID">
+            
+            <label>eSewa Reference ID (refId):</label>
+            <input type="text" id="refId" placeholder="Reference ID from eSewa">
+            
+            <button onclick="verifyPayment()">Verify Payment</button>
+            
+            <div id="verifyResponse"></div>
+        </div>
+
+        <div class="section">
+            <h2>📚 Integration Guide</h2>
+            <ol>
+                <li>Create an order using your checkout API</li>
+                <li>Initiate payment with eSewa - you'll get a payment URL</li>
+                <li>Redirect user to the eSewa payment URL</li>
+                <li>User completes payment on eSewa using test credentials</li>
+                <li>eSewa redirects back to your success URL with parameters (oid, amt, refId)</li>
+                <li>Verify the payment using the refId with your verify endpoint</li>
+            </ol>
+        </div>
+
+        <div class="section">
+            <h2>🔗 API Endpoints</h2>
+            <p><strong>Base URL:</strong> http://localhost:3000/api/v1</p>
+            <ul>
+                <li><strong>Initiate Payment:</strong> POST /checkout/payment/initiate</li>
+                <li><strong>Verify Payment:</strong> POST /checkout/payment/verify</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api/v1';
+
+        async function createTestOrder() {
+            const amount = document.getElementById('orderAmount').value;
+            const email = document.getElementById('customerEmail').value;
+            const responseDiv = document.getElementById('orderResponse');
+            
+            responseDiv.innerHTML = '<p>Creating order...</p>';
+            
+            try {
+                // This is a simplified example - adjust based on your actual order creation API
+                const response = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        totalAmount: parseFloat(amount),
+                        shippingAddress: {
+                            fullName: 'Test User',
+                            phone: '9800000000',
+                            address: 'Test Address',
+                            city: 'Kathmandu',
+                            state: 'Bagmati',
+                            country: 'Nepal',
+                            zipCode: '44600'
+                        },
+                        items: [
+                            {
+                                productId: 'test-product',
+                                quantity: 1,
+                                unitPrice: parseFloat(amount)
+                            }
+                        ],
+                        paymentMethod: 'esewa'
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    responseDiv.innerHTML = `<div class="response success">${JSON.stringify(data, null, 2)}</div>`;
+                    document.getElementById('orderId').value = data.data.order?.id || '';
+                } else {
+                    responseDiv.innerHTML = `<div class="response error">${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<div class="response error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function initiatePayment() {
+            const orderId = document.getElementById('orderId').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const responseDiv = document.getElementById('paymentResponse');
+            
+            if (!orderId) {
+                responseDiv.innerHTML = '<div class="response error">Please enter an Order ID</div>';
+                return;
+            }
+            
+            responseDiv.innerHTML = '<p>Initiating payment...</p>';
+            
+            try {
+                const baseUrl = window.location.origin;
+                const response = await fetch(`${API_BASE}/checkout/payment/initiate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        orderId: orderId,
+                        paymentMethod: paymentMethod,
+                        returnUrl: `${baseUrl}/test-esewa-success.html`,
+                        failureUrl: `${baseUrl}/test-esewa-failure.html`
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.data.paymentUrl) {
+                    responseDiv.innerHTML = `
+                        <div class="response success">
+                            ${JSON.stringify(data, null, 2)}
+                        </div>
+                        <button onclick="window.open('${data.data.paymentUrl}', '_blank')">
+                            Open eSewa Payment Page
+                        </button>
+                    `;
+                } else {
+                    responseDiv.innerHTML = `<div class="response">${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                responseDiv.innerHTML = `<div class="response error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function verifyPayment() {
+            const orderId = document.getElementById('verifyOrderId').value;
+            const refId = document.getElementById('refId').value;
+            const responseDiv = document.getElementById('verifyResponse');
+            
+            if (!orderId || !refId) {
+                responseDiv.innerHTML = '<div class="response error">Please enter Order ID and Reference ID</div>';
+                return;
+            }
+            
+            responseDiv.innerHTML = '<p>Verifying payment...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/checkout/payment/verify`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        orderId: orderId,
+                        refId: refId,
+                        oid: orderId
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                const className = data.success ? 'success' : 'error';
+                responseDiv.innerHTML = `<div class="response ${className}">${JSON.stringify(data, null, 2)}</div>`;
+            } catch (error) {
+                responseDiv.innerHTML = `<div class="response error">Error: ${error.message}</div>`;
+            }
+        }
+
+        // Check if we have URL parameters (return from eSewa)
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const oid = urlParams.get('oid');
+            const refId = urlParams.get('refId');
+            const amt = urlParams.get('amt');
+            
+            if (oid && refId) {
+                document.getElementById('verifyOrderId').value = oid;
+                document.getElementById('refId').value = refId;
+                
+                alert(`eSewa payment completed!\nOrder ID: ${oid}\nReference ID: ${refId}\nAmount: ${amt}\n\nPlease click "Verify Payment" to complete the transaction.`);
+            }
+        };
+    </script>
+</body>
+</html>

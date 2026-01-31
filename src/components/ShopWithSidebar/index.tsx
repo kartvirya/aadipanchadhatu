@@ -7,7 +7,7 @@ import GenderDropdown from "./GenderDropdown";
 import SizeDropdown from "./SizeDropdown";
 import ColorsDropdwon from "./ColorsDropdwon";
 import PriceDropdown from "./PriceDropdown";
-import shopData from "../Shop/shopData";
+import { fetchProducts, fetchCategories } from "@/lib/api/client";
 import SingleGridItem from "../Shop/SingleGridItem";
 import SingleListItem from "../Shop/SingleListItem";
 
@@ -15,6 +15,20 @@ const ShopWithSidebar = () => {
   const [productStyle, setProductStyle] = useState("grid");
   const [productSidebar, setProductSidebar] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
+  
+  // API state
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const limit = 12;
+  
+  // Filters
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [priceRange, setPriceRange] = useState({ min: 0, max: 10000 });
+  const [sortBy, setSortBy] = useState('-createdAt');
 
   const handleStickyMenu = () => {
     if (window.scrollY >= 80) {
@@ -25,58 +39,92 @@ const ShopWithSidebar = () => {
   };
 
   const options = [
-    { label: "Latest Products", value: "0" },
-    { label: "Best Selling", value: "1" },
-    { label: "Old Products", value: "2" },
+    { label: "Latest Products", value: "-createdAt" },
+    { label: "Best Selling", value: "-soldCount" },
+    { label: "Price: Low to High", value: "price" },
+    { label: "Price: High to Low", value: "-price" },
+    { label: "Name: A-Z", value: "name" },
+    { label: "Name: Z-A", value: "-name" },
   ];
 
-  const categories = [
-    {
-      name: "Desktop",
-      products: 10,
-      isRefined: true,
-    },
-    {
-      name: "Laptop",
-      products: 12,
-      isRefined: false,
-    },
-    {
-      name: "Monitor",
-      products: 30,
-      isRefined: false,
-    },
-    {
-      name: "UPS",
-      products: 23,
-      isRefined: false,
-    },
-    {
-      name: "Phone",
-      products: 10,
-      isRefined: false,
-    },
-    {
-      name: "Watch",
-      products: 13,
-      isRefined: false,
-    },
-  ];
+  // Fetch products
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setLoading(true);
+        const response = await fetchProducts({
+          page,
+          limit,
+          categoryId: selectedCategory || undefined,
+          minPrice: priceRange.min,
+          maxPrice: priceRange.max,
+          sort: sortBy,
+          inStock: true,
+        });
+        
+        if (response.success && response.data && Array.isArray(response.data)) {
+          setProducts(response.data);
+          if (response.pagination) {
+            setTotalPages(response.pagination.totalPages);
+            setTotal(response.pagination.total);
+          }
+        } else {
+          console.error('Invalid response format:', response);
+          setProducts([]);
+        }
+      } catch (error) {
+        console.error('Failed to load products:', error);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const genders = [
-    {
-      name: "Men",
-      products: 10,
-    },
-    {
-      name: "Women",
-      products: 23,
-    },
-    {
-      name: "Unisex",
-      products: 8,
-    },
-  ];
+    loadProducts();
+  }, [page, selectedCategory, priceRange, sortBy]);
+
+  // Fetch categories
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const response = await fetchCategories({ limit: 50 });
+        if (response.success && response.data) {
+          const mappedCategories = response.data.map((cat: any) => ({
+            name: cat.name,
+            id: cat.id,
+            products: cat._count?.products || 0,
+            isRefined: cat.id === selectedCategory,
+          }));
+          setCategories(mappedCategories);
+        }
+      } catch (error) {
+        console.error('Failed to load categories:', error);
+      }
+    };
+
+    loadCategories();
+  }, [selectedCategory]);
+
+  const handleSortChange = (option: any) => {
+    setSortBy(option.value);
+    setPage(1);
+  };
+
+  const handleCategoryFilter = (categoryId: string) => {
+    setSelectedCategory(categoryId === selectedCategory ? null : categoryId);
+    setPage(1);
+  };
+
+  const handlePriceFilter = (min: number, max: number) => {
+    setPriceRange({ min, max });
+    setPage(1);
+  };
+
+  const clearFilters = () => {
+    setSelectedCategory(null);
+    setPriceRange({ min: 0, max: 10000 });
+    setPage(1);
+  };
 
   useEffect(() => {
     window.addEventListener("scroll", handleStickyMenu);
@@ -157,19 +205,26 @@ const ShopWithSidebar = () => {
                   </div>
 
                   {/* <!-- category box --> */}
-                  <CategoryDropdown categories={categories} />
+                  <CategoryDropdown 
+                    categories={categories} 
+                    selectedCategory={selectedCategory}
+                    onSelect={handleCategoryFilter}
+                  />
 
                   {/* <!-- gender box --> */}
-                  <GenderDropdown genders={genders} />
+                  {/* <GenderDropdown genders={genders} /> */}
 
                   {/* // <!-- size box --> */}
-                  <SizeDropdown />
+                  {/* <SizeDropdown /> */}
 
                   {/* // <!-- color box --> */}
-                  <ColorsDropdwon />
+                  {/* <ColorsDropdwon /> */}
 
                   {/* // <!-- price range box --> */}
-                  <PriceDropdown />
+                  <PriceDropdown 
+                    priceRange={priceRange}
+                    onPriceChange={handlePriceFilter}
+                  />
                 </div>
               </form>
             </div>
@@ -181,10 +236,10 @@ const ShopWithSidebar = () => {
                 <div className="flex items-center justify-between">
                   {/* <!-- top bar left --> */}
                   <div className="flex flex-wrap items-center gap-4">
-                    <CustomSelect options={options} />
+                    <CustomSelect options={options} onSelect={handleSortChange} />
 
                     <p>
-                      Showing <span className="text-dark">9 of 50</span>{" "}
+                      Showing <span className="text-dark">{products.length} of {total}</span>{" "}
                       Products
                     </p>
                   </div>
@@ -271,35 +326,65 @@ const ShopWithSidebar = () => {
               </div>
 
               {/* <!-- Products Grid Tab Content Start --> */}
-              <div
-                className={`${
-                  productStyle === "grid"
-                    ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9"
-                    : "flex flex-col gap-7.5"
-                }`}
-              >
-                {shopData.map((item, key) =>
-                  productStyle === "grid" ? (
-                    <SingleGridItem item={item} key={key} />
-                  ) : (
-                    <SingleListItem item={item} key={key} />
-                  )
-                )}
-              </div>
+              {loading ? (
+                <div
+                  className={`${
+                    productStyle === "grid"
+                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9"
+                      : "flex flex-col gap-7.5"
+                  }`}
+                >
+                  {[...Array(12)].map((_, i) => (
+                    <div key={i} className="animate-pulse">
+                      <div className="bg-gray-200 h-64 rounded-lg mb-4"></div>
+                      <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                    </div>
+                  ))}
+                </div>
+              ) : products.length > 0 ? (
+                <div
+                  className={`${
+                    productStyle === "grid"
+                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9"
+                      : "flex flex-col gap-7.5"
+                  }`}
+                >
+                  {products.map((item, key) =>
+                    productStyle === "grid" ? (
+                      <SingleGridItem item={item} key={key} />
+                    ) : (
+                      <SingleListItem item={item} key={key} />
+                    )
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-white rounded-lg">
+                  <p className="text-gray-500 text-lg">No products found matching your filters.</p>
+                  <button 
+                    onClick={clearFilters}
+                    className="mt-4 px-6 py-2 bg-blue text-white rounded-md hover:bg-blue/90"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              )}
               {/* <!-- Products Grid Tab Content End --> */}
 
               {/* <!-- Products Pagination Start --> */}
-              <div className="flex justify-center mt-15">
-                <div className="bg-white shadow-1 rounded-md p-2">
-                  <ul className="flex items-center">
-                    <li>
-                      <button
-                        id="paginationLeft"
-                        aria-label="button for pagination left"
-                        type="button"
-                        disabled
-                        className="flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px disabled:text-gray-4"
-                      >
+              {totalPages > 1 && !loading && (
+                <div className="flex justify-center mt-15">
+                  <div className="bg-white shadow-1 rounded-md p-2">
+                    <ul className="flex items-center">
+                      <li>
+                        <button
+                          id="paginationLeft"
+                          aria-label="button for pagination left"
+                          type="button"
+                          disabled={page === 1}
+                          onClick={() => setPage(p => Math.max(1, p - 1))}
+                          className="flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] disabled:text-gray-4 disabled:cursor-not-allowed hover:bg-gray-100"
+                        >
                         <svg
                           className="fill-current"
                           width="18"
@@ -404,11 +489,12 @@ const ShopWithSidebar = () => {
                   </ul>
                 </div>
               </div>
-              {/* <!-- Products Pagination End --> */}
-            </div>
-            {/* // <!-- Content End --> */}
+            )}
+            {/* Products Pagination End */}
           </div>
+          {/* Content End */}
         </div>
+      </div>
       </section>
     </>
   );

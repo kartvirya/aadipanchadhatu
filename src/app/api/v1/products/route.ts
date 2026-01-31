@@ -1,0 +1,55 @@
+import { NextRequest, NextResponse } from "next/server";
+import { productQuerySchema } from "@/lib/validations/product.schema";
+import { getProducts } from "@/lib/services/product.service";
+import { errorResponse } from "@/lib/utils/api-response";
+
+export async function GET(request: NextRequest) {
+  try {
+    const searchParams = request.nextUrl.searchParams;
+    const query = {
+      page: searchParams.get("page") || undefined,
+      limit: searchParams.get("limit") || undefined,
+      categoryId: searchParams.get("categoryId") || undefined,
+      status: searchParams.get("status") || "published",
+      search: searchParams.get("search") || undefined,
+      sortBy: searchParams.get("sortBy") || undefined,
+      sortOrder: searchParams.get("sortOrder") || undefined,
+      minPrice: searchParams.get("minPrice") || undefined,
+      maxPrice: searchParams.get("maxPrice") || undefined,
+      minStock: searchParams.get("minStock") || undefined,
+      maxStock: searchParams.get("maxStock") || undefined,
+      dateFrom: searchParams.get("dateFrom") || undefined,
+      dateTo: searchParams.get("dateTo") || undefined,
+      inStock: searchParams.get("inStock") || undefined,
+    };
+
+    const validatedQuery = productQuerySchema.parse(query);
+    const result = await getProducts(
+      {
+        categoryId: validatedQuery.categoryId,
+        status: validatedQuery.status,
+        search: validatedQuery.search,
+        sortBy: validatedQuery.sortBy,
+        sortOrder: validatedQuery.sortOrder,
+        minPrice: validatedQuery.minPrice,
+        maxPrice: validatedQuery.maxPrice,
+        minStock: validatedQuery.minStock,
+        maxStock: validatedQuery.maxStock,
+        dateFrom: validatedQuery.dateFrom,
+        dateTo: validatedQuery.dateTo,
+        inStock: validatedQuery.inStock,
+      },
+      validatedQuery.page,
+      validatedQuery.limit
+    );
+
+    // Return the response in the format expected by the frontend
+    return NextResponse.json({
+      success: true,
+      data: result.data,
+      pagination: result.pagination,
+    });
+  } catch (error: any) {
+    return errorResponse(error.message || "Failed to fetch products", 500);
+  }
+}

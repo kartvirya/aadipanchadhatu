@@ -10,10 +10,24 @@ import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
 import Image from "next/image";
 
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+  _count: {
+    products: number;
+  };
+}
+
 const Header = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("0");
   const { openCartModal } = useCartModalContext();
 
   const product = useAppSelector((state) => state.cartReducer.items);
@@ -21,6 +35,12 @@ const Header = () => {
 
   const handleOpenCartModal = () => {
     openCartModal();
+  };
+
+  // Handle category selection
+  const handleCategorySelect = (option: { label: string; value: string }) => {
+    setSelectedCategory(option.value);
+    console.log('Selected category:', option.value === "0" ? "View All Categories" : option.label);
   };
 
   // Sticky menu
@@ -32,20 +52,59 @@ const Header = () => {
     }
   };
 
+  // Fetch categories from API
+  const fetchCategories = async () => {
+    try {
+      setCategoriesLoading(true);
+      setCategoriesError(null);
+      const response = await fetch('/api/v1/categories');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setCategories(data.data || []);
+        } else {
+          setCategoriesError(data.message || 'Failed to load categories');
+          console.error('Failed to fetch categories:', data.message);
+        }
+      } else {
+        setCategoriesError(`HTTP ${response.status}: Failed to load categories`);
+        console.error('Failed to fetch categories:', response.status);
+      }
+    } catch (error) {
+      setCategoriesError('Network error: Unable to load categories');
+      console.error('Error fetching categories:', error);
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
+
   useEffect(() => {
     window.addEventListener("scroll", handleStickyMenu);
-  });
+    fetchCategories();
 
-  const options = [
-    { label: "All Categories", value: "0" },
-    { label: "Desktop", value: "1" },
-    { label: "Laptop", value: "2" },
-    { label: "Monitor", value: "3" },
-    { label: "Phone", value: "4" },
-    { label: "Watch", value: "5" },
-    { label: "Mouse", value: "6" },
-    { label: "Tablet", value: "7" },
-  ];
+    return () => {
+      window.removeEventListener("scroll", handleStickyMenu);
+    };
+  }, []);
+
+  // Transform categories for CustomSelect options
+  const options = React.useMemo(() => {
+    if (categoriesError) {
+      return [{ label: "Categories Unavailable", value: "0" }];
+    }
+    
+    if (categoriesLoading) {
+      return [{ label: "View All Categories", value: "0" }];
+    }
+
+    return [
+      { label: "View All Categories", value: "0" },
+      ...categories.map(category => ({
+        label: `${category.name} (${category._count.products})`,
+        value: category.id
+      }))
+    ];
+  }, [categories, categoriesLoading, categoriesError]);
 
   return (
     <header
@@ -63,18 +122,17 @@ const Header = () => {
           {/* <!-- header top left --> */}
           <div className="xl:w-auto flex-col sm:flex-row w-full flex sm:justify-between sm:items-center gap-5 sm:gap-10">
             <Link className="flex-shrink-0" href="/">
-              <Image
-                src="/images/logo/logo.svg"
-                alt="Logo"
-                width={219}
-                height={36}
-              />
+            <h1 className="text-2xl font-semibold text-blue-400">SB VISION</h1>
             </Link>
 
             <div className="max-w-[475px] w-full">
               <form>
                 <div className="flex items-center">
-                  <CustomSelect options={options} />
+                  <CustomSelect 
+                    options={options} 
+                    disabled={categoriesLoading || !!categoriesError}
+                    onSelect={handleCategorySelect}
+                  />
 
                   <div className="relative max-w-[333px] sm:min-w-[333px] w-full">
                     {/* <!-- divider --> */}
@@ -148,7 +206,7 @@ const Header = () => {
                   24/7 SUPPORT
                 </span>
                 <p className="font-medium text-custom-sm text-dark">
-                  (+965) 7492-3477
+                  (+977)01-4535346
                 </p>
               </div>
             </div>

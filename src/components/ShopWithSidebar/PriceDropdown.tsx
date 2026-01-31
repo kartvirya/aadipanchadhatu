@@ -2,13 +2,26 @@ import { useState } from 'react';
 import RangeSlider from 'react-range-slider-input';
 import 'react-range-slider-input/dist/style.css';
 
-const PriceDropdown = () => {
+const PriceDropdown = ({ priceRange, onPriceChange }) => {
   const [toggleDropdown, setToggleDropdown] = useState(true);
 
   const [selectedPrice, setSelectedPrice] = useState({
-    from: 0,
-    to: 100,
+    from: priceRange?.min || 0,
+    to: priceRange?.max || 10000,
   });
+
+  const handleSliderChange = (values) => {
+    const newPrice = {
+      from: Math.floor(values[0]),
+      to: Math.ceil(values[1]),
+    };
+    setSelectedPrice(newPrice);
+    
+    // Call the parent handler to update filters
+    if (onPriceChange) {
+      onPriceChange(newPrice.from, newPrice.to);
+    }
+  };
 
   return (
     <div className="bg-white shadow-1 rounded-lg">
@@ -51,12 +64,10 @@ const PriceDropdown = () => {
               id="range-slider-gradient"
               className="margin-lg"
               step={'any'}
-              onInput={(e) =>
-                setSelectedPrice({
-                  from: Math.floor(e[0]),
-                  to: Math.ceil(e[1]),
-                })
-              }
+              min={0}
+              max={10000}
+              defaultValue={[selectedPrice.from, selectedPrice.to]}
+              onInput={handleSliderChange}
             />
 
             <div className="price-amount flex items-center justify-between pt-4">

@@ -3,6 +3,7 @@ import Breadcrumb from "../Common/Breadcrumb";
 import SearchForm from "../Blog/SearchForm";
 import LatestPosts from "../Blog/LatestPosts";
 import LatestProducts from "../Blog/LatestProducts";
+import BlogComments from "../Blog/BlogComments";
 import blogData from "../BlogGrid/blogData";
 import Image from "next/image";
 import shopData from "../Shop/shopData"; 
@@ -260,6 +261,9 @@ const BlogDetailsWithSidebar = () => {
                   </div>
                   {/* <!-- Social Links end --> */}
                 </div>
+
+                {/* Comments Section */}
+                <BlogComments blogId="sample-blog-with-sidebar-id" />
               </div>
             </div>
 

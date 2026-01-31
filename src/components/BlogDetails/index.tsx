@@ -2,6 +2,7 @@ import React from "react";
 import Breadcrumb from "../Common/Breadcrumb";
 import Image from "next/image";
 import Link from "next/link";
+import BlogComments from "../Blog/BlogComments";
 
 const BlogDetails = () => {
   return (
@@ -247,6 +248,9 @@ const BlogDetails = () => {
               {/* <!-- Social Links end --> */}
             </div>
           </div>
+
+          {/* Comments Section */}
+          <BlogComments blogId="sample-blog-id" />
         </div>
       </section>
     </>

@@ -1,5 +1,7 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { selectCartItems, selectTotalPrice } from "@/redux/features/cart-slice";
 import Breadcrumb from "../Common/Breadcrumb";
 import Login from "./Login";
 import Shipping from "./Shipping";
@@ -9,12 +11,110 @@ import Coupon from "./Coupon";
 import Billing from "./Billing";
 
 const Checkout = () => {
+  const cartItems = useSelector(selectCartItems);
+  const cartTotal = useSelector(selectTotalPrice);
+  const [shippingFee] = useState(15.00);
+  const [discount, setDiscount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const subtotal = cartTotal;
+  const total = subtotal + shippingFee - discount;
+
+  const initiateEsewaPayment = (orderId: string, amount: number) => {
+    // eSewa payment configuration
+    const path = "https://uat.esewa.com.np/epay/main"; // Use production URL in production
+    const params = {
+      amt: amount.toFixed(2),
+      psc: "0",
+      pdc: "0",
+      txAmt: "0",
+      tAmt: amount.toFixed(2),
+      pid: orderId,
+      scd: process.env.NEXT_PUBLIC_ESEWA_MERCHANT_CODE || "EPAYTEST", // Your eSewa merchant code
+      su: `${window.location.origin}/api/v1/payment/esewa/success`,
+      fu: `${window.location.origin}/api/v1/payment/esewa/failure`,
+    };
+
+    // Create form and submit
+    const form = document.createElement("form");
+    form.setAttribute("method", "POST");
+    form.setAttribute("action", path);
+
+    Object.entries(params).forEach(([key, value]) => {
+      const input = document.createElement("input");
+      input.setAttribute("type", "hidden");
+      input.setAttribute("name", key);
+      input.setAttribute("value", value);
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (cartItems.length === 0) {
+      return;
+    }
+
+    setIsProcessing(true);
+
+    try {
+      // Create order first
+      const orderData = {
+        items: cartItems.map(item => ({
+          productId: item.id,
+          quantity: item.quantity,
+          price: Number(item.price),
+          discountedPrice: item.discountedPrice ? Number(item.discountedPrice) : undefined,
+        })),
+        subtotal,
+        shippingFee,
+        discount,
+        total,
+        paymentMethod,
+      };
+
+      // TODO: Call your order creation API
+      const response = await fetch('/api/v1/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderData),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create order');
+      }
+
+      const { data: order } = await response.json();
+
+      // Handle payment based on selected method
+      if (paymentMethod === "esewa") {
+        initiateEsewaPayment(order.id, total);
+      } else if (paymentMethod === "cash") {
+        // Redirect to success page for COD
+        window.location.href = `/order-success?orderId=${order.id}`;
+      } else {
+        // Handle other payment methods
+        console.log('Processing payment with:', paymentMethod);
+        window.location.href = `/order-success?orderId=${order.id}`;
+      }
+    } catch (error) {
+      console.error('Checkout error:', error);
+      alert('Failed to process checkout. Please try again.');
+      setIsProcessing(false);
+    }
+  };
+
   return (
     <>
       <Breadcrumb title={"Checkout"} pages={["checkout"]} />
       <section className="overflow-hidden py-20 bg-gray-2">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-11">
               {/* <!-- checkout left --> */}
               <div className="lg:max-w-[670px] w-full">
@@ -68,75 +168,99 @@ const Checkout = () => {
                       </div>
                     </div>
 
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-5 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">iPhone 14 Plus , 6/128GB</p>
+                    {/* <!-- product items --> */}
+                    {cartItems.length === 0 ? (
+                      <div className="py-5 text-center text-gray-500">
+                        Your cart is empty
                       </div>
-                      <div>
-                        <p className="text-dark text-right">$899.00</p>
-                      </div>
-                    </div>
+                    ) : (
+                      cartItems.map((item) => (
+                        <div key={item.id} className="flex items-center justify-between py-5 border-b border-gray-3">
+                          <div>
+                            <p className="text-dark">
+                              {item.title} {item.quantity > 1 && `x ${item.quantity}`}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-dark text-right">
+                              ${(Number(item.discountedPrice || item.price) * item.quantity).toFixed(2)}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    )}
 
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-5 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">Asus RT Dual Band Router</p>
+                    {/* <!-- subtotal --> */}
+                    {cartItems.length > 0 && (
+                      <div className="flex items-center justify-between py-5 border-b border-gray-3">
+                        <div>
+                          <p className="text-dark">Subtotal</p>
+                        </div>
+                        <div>
+                          <p className="text-dark text-right">${subtotal.toFixed(2)}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-dark text-right">$129.00</p>
-                      </div>
-                    </div>
+                    )}
 
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-5 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">Havit HV-G69 USB Gamepad</p>
+                    {/* <!-- shipping fee --> */}
+                    {cartItems.length > 0 && (
+                      <div className="flex items-center justify-between py-5 border-b border-gray-3">
+                        <div>
+                          <p className="text-dark">Shipping Fee</p>
+                        </div>
+                        <div>
+                          <p className="text-dark text-right">${shippingFee.toFixed(2)}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-dark text-right">$29.00</p>
-                      </div>
-                    </div>
+                    )}
 
-                    {/* <!-- product item --> */}
-                    <div className="flex items-center justify-between py-5 border-b border-gray-3">
-                      <div>
-                        <p className="text-dark">Shipping Fee</p>
+                    {/* <!-- discount --> */}
+                    {discount > 0 && (
+                      <div className="flex items-center justify-between py-5 border-b border-gray-3">
+                        <div>
+                          <p className="text-dark">Discount</p>
+                        </div>
+                        <div>
+                          <p className="text-green-600 text-right">-${discount.toFixed(2)}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-dark text-right">$15.00</p>
-                      </div>
-                    </div>
+                    )}
 
                     {/* <!-- total --> */}
-                    <div className="flex items-center justify-between pt-5">
-                      <div>
-                        <p className="font-medium text-lg text-dark">Total</p>
+                    {cartItems.length > 0 && (
+                      <div className="flex items-center justify-between pt-5">
+                        <div>
+                          <p className="font-medium text-lg text-dark">Total</p>
+                        </div>
+                        <div>
+                          <p className="font-medium text-lg text-dark text-right">
+                            ${total.toFixed(2)}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="font-medium text-lg text-dark text-right">
-                          $1072.00
-                        </p>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
                 {/* <!-- coupon box --> */}
-                <Coupon />
+                <Coupon onApplyCoupon={setDiscount} />
 
                 {/* <!-- shipping box --> */}
                 <ShippingMethod />
 
                 {/* <!-- payment box --> */}
-                <PaymentMethod />
+                <PaymentMethod 
+                  selectedMethod={paymentMethod}
+                  onMethodChange={setPaymentMethod}
+                />
 
                 {/* <!-- checkout button --> */}
                 <button
                   type="submit"
-                  className="w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5"
+                  disabled={cartItems.length === 0 || isProcessing}
+                  className="w-full flex justify-center font-medium text-white bg-blue py-3 px-6 rounded-md ease-out duration-200 hover:bg-blue-dark mt-7.5 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 >
-                  Process to Checkout
+                  {isProcessing ? 'Processing...' : cartItems.length === 0 ? 'Cart is Empty' : 'Process to Checkout'}
                 </button>
               </div>
             </div>
