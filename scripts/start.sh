@@ -3,17 +3,15 @@ set -e
 
 echo "🚀 Starting E-commerce Application..."
 
-# Run database migrations using the globally installed prisma CLI
-echo "📦 Running database migrations..."
-prisma migrate deploy
-
-# Seed the database if it's empty (only in development/staging)
-if [ "$NODE_ENV" != "production" ] && [ "$AUTO_SEED" = "true" ]; then
-  echo "🌱 Seeding database..."
-  npm run db:seed 2>/dev/null || echo "⚠️ Seeding skipped (database might already be seeded)"
+# Run database migrations (requires DATABASE_URL to be set in environment)
+if [ -z "$DATABASE_URL" ]; then
+  echo "⚠️  DATABASE_URL is not set — skipping migrations. Set this variable in Railway."
+else
+  echo "📦 Running database migrations..."
+  prisma migrate deploy || echo "⚠️  Migration failed — continuing startup anyway"
 fi
 
-echo "✅ Database setup complete!"
+echo "✅ Startup complete!"
 echo "🎯 Starting Next.js application..."
 
 # Start the Next.js application
