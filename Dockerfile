@@ -26,9 +26,10 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Generate Prisma Client and fix .prisma symlink for pnpm
+# Generate Prisma Client, fix .prisma symlink for pnpm, and copy to standard location
 RUN npx prisma generate && \
-    node -e "try{const p=require('path');const f=require('fs');const cp=p.dirname(require.resolve('@prisma/client/package.json'));const dst=p.join(cp,'.prisma');if(!f.existsSync(dst))f.symlinkSync('../../.prisma',dst);}catch(e){console.log('symlink:',e.message)}"
+    node -e "try{const p=require('path');const f=require('fs');const cp=p.dirname(require.resolve('@prisma/client/package.json'));const dst=p.join(cp,'.prisma');if(!f.existsSync(dst))f.symlinkSync('../../.prisma',dst);}catch(e){console.log('symlink:',e.message)}" && \
+    node -e "try{const p=require('path'),f=require('fs'),c=require('child_process');const pkg=p.dirname(require.resolve('@prisma/client/package.json'));const src=p.resolve(pkg,'.prisma');const real=f.realpathSync(src);if(!f.existsSync('/app/node_modules/.prisma')){c.execSync('cp -r \"'+real+'\" /app/node_modules/.prisma');console.log('Copied .prisma to standard location');}}catch(e){console.log('copy .prisma note:',e.message);}"
 
 # Build the application using pnpm (consistent with install step)
 RUN corepack enable pnpm && pnpm run build
