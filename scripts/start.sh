@@ -3,13 +3,9 @@ set -e
 
 echo "🚀 Starting E-commerce Application..."
 
-# Run database migrations using the bundled prisma CLI
+# Run database migrations using the globally installed prisma CLI
 echo "📦 Running database migrations..."
-node ./node_modules/prisma/build/index.js migrate deploy
-
-# Generate Prisma client (in case it's needed)
-echo "🔧 Generating Prisma client..."
-node ./node_modules/prisma/build/index.js generate
+prisma migrate deploy
 
 # Seed the database if it's empty (only in development/staging)
 if [ "$NODE_ENV" != "production" ] && [ "$AUTO_SEED" = "true" ]; then

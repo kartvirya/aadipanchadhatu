@@ -26,9 +26,6 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Copy prisma CLI package to a predictable location so the runner can use it
-RUN node -e "const c=require('child_process'),p=require('path'),f=require('fs');const pkg=p.dirname(require.resolve('prisma/package.json'));if(!f.existsSync('/app/_prisma_cli'))c.execSync('cp -r '+pkg+' /app/_prisma_cli');"
-
 # Generate Prisma Client, fix .prisma symlink for pnpm, and copy to standard location
 RUN npx prisma generate && \
     node -e "try{const p=require('path');const f=require('fs');const cp=p.dirname(require.resolve('@prisma/client/package.json'));const dst=p.join(cp,'.prisma');if(!f.existsSync(dst))f.symlinkSync('../../.prisma',dst);}catch(e){console.log('symlink:',e.message)}" && \
@@ -56,7 +53,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=builder /app/_prisma_cli ./node_modules/prisma
+
+# Install prisma CLI at the exact version used in build so migrations work at runtime
+RUN npm install -g prisma@5.22.0
 
 # Copy and chmod start.sh as root before switching user
 COPY --from=builder /app/scripts/start.sh ./start.sh
