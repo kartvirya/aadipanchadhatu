@@ -66,10 +66,16 @@ export async function PUT(
     console.error('Update testimonial error:', error);
     
     if (error.name === 'ZodError') {
-      return errorResponse('Validation failed', 400, error.errors);
+      return NextResponse.json(
+        errorResponse('Validation failed', error.errors),
+        { status: 400 }
+      );
     }
 
-    return errorResponse(error.message || 'Failed to update testimonial', 500);
+    return NextResponse.json(
+      errorResponse(error.message || 'Failed to update testimonial'),
+      { status: 500 }
+    );
   }
 }
 

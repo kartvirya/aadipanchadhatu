@@ -27,21 +27,18 @@ const Footer = () => {
         setLoading(true);
         
         // Fetch site settings
-        const settingsResponse = await fetch('/api/v1/cms/settings');
+        const settingsResponse = await fetch('/api/v1/cms/settings?category=contact,social,general');
         const settingsData = await settingsResponse.json();
         
         // Fetch footer content blocks
-        const contentResponse = await fetch('/api/v1/cms/content-blocks');
+        const contentResponse = await fetch('/api/v1/cms/content-blocks?position=footer');
         const contentData = await contentResponse.json();
 
-        if (settingsData.success && settingsData.data?.settings) {
-          const raw = settingsData.data.settings;
-          const settingsMap: SiteSettings = {};
-          if (typeof raw === 'object' && !Array.isArray(raw)) {
-            for (const [key, obj] of Object.entries(raw)) {
-              settingsMap[key] = (obj as { value?: string })?.value ?? '';
-            }
-          }
+        if (settingsData.success) {
+          const settingsMap = settingsData.data.settings.reduce((acc: SiteSettings, setting: any) => {
+            acc[setting.key] = setting.value;
+            return acc;
+          }, {});
           setSettings(settingsMap);
         }
 

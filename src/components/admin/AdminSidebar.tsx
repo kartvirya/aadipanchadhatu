@@ -12,7 +12,6 @@ import {
   Users,
   Settings,
   Star,
-  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +27,6 @@ const menuItems = [
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/cms", label: "CMS", icon: Settings },
   { href: "/admin/users", label: "Users", icon: Users },
 ];

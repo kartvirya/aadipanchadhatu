@@ -39,11 +39,10 @@ interface ContentBlock {
   id: string;
   identifier: string;
   title: string;
-  content?: any;
-  imageUrl?: string;
-  contentType?: string;
-  position?: string;
-  displayOrder?: number;
+  content: string;
+  contentType: string;
+  position: string;
+  displayOrder: number;
   isActive: boolean;
   metadata?: any;
   createdAt: string;
@@ -81,7 +80,7 @@ export default function ContentBlocksPage() {
   const fetchContentBlocks = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/v1/admin/cms/content-blocks');
+      const response = await fetch('/api/v1/cms/content-blocks/admin');
       const data = await response.json();
       
       if (data.success) {
@@ -104,8 +103,8 @@ export default function ContentBlocksPage() {
 
     try {
       const url = editingBlock 
-        ? `/api/v1/admin/cms/content-blocks/${editingBlock.id}`
-        : '/api/v1/admin/cms/content-blocks';
+        ? `/api/v1/cms/content-blocks/admin/${editingBlock.id}`
+        : '/api/v1/cms/content-blocks/admin';
       
       const method = editingBlock ? 'PUT' : 'POST';
       
@@ -137,14 +136,13 @@ export default function ContentBlocksPage() {
 
   const handleEdit = (block: ContentBlock) => {
     setEditingBlock(block);
-    const meta = block.metadata || {};
     setForm({
       identifier: block.identifier,
       title: block.title,
-      content: typeof block.content === 'object' ? JSON.stringify(block.content, null, 2) : (block.content || ''),
-      contentType: block.contentType || meta.contentType || 'text',
-      position: block.position || meta.position || 'main',
-      displayOrder: block.displayOrder ?? meta.displayOrder ?? 1,
+      content: block.content,
+      contentType: block.contentType,
+      position: block.position,
+      displayOrder: block.displayOrder,
       isActive: block.isActive,
     });
     setIsDialogOpen(true);
@@ -154,7 +152,7 @@ export default function ContentBlocksPage() {
     if (!confirm('Are you sure you want to delete this content block?')) return;
 
     try {
-      const response = await fetch(`/api/v1/admin/cms/content-blocks/${id}`, {
+      const response = await fetch(`/api/v1/cms/content-blocks/admin/${id}`, {
         method: 'DELETE',
       });
 
@@ -173,7 +171,7 @@ export default function ContentBlocksPage() {
 
   const toggleActive = async (id: string, isActive: boolean) => {
     try {
-      const response = await fetch(`/api/v1/admin/cms/content-blocks/${id}`, {
+      const response = await fetch(`/api/v1/cms/content-blocks/admin/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

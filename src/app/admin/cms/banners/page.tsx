@@ -50,7 +50,6 @@ interface Banner {
 }
 
 interface BannerForm {
-  type: string;
   title: string;
   subtitle: string;
   description: string;
@@ -60,19 +59,16 @@ interface BannerForm {
   position: string;
   displayOrder: number;
   isActive: boolean;
-  salePrice?: string;
-  originalPrice?: string;
 }
 
 const initialForm: BannerForm = {
-  type: "hero",
   title: "",
   subtitle: "",
   description: "",
   imageUrl: "",
   linkUrl: "",
   buttonText: "",
-  position: "main",
+  position: "hero",
   displayOrder: 1,
   isActive: true,
 };
@@ -88,7 +84,7 @@ export default function BannersPage() {
   const fetchBanners = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/v1/admin/cms/banners');
+      const response = await fetch('/api/v1/cms/banners/admin');
       const data = await response.json();
       
       if (data.success) {
@@ -111,8 +107,8 @@ export default function BannersPage() {
 
     try {
       const url = editingBanner 
-        ? `/api/v1/admin/cms/banners/${editingBanner.id}`
-        : '/api/v1/admin/cms/banners';
+        ? `/api/v1/cms/banners/admin/${editingBanner.id}`
+        : '/api/v1/cms/banners/admin';
       
       const method = editingBanner ? 'PUT' : 'POST';
       
@@ -121,12 +117,7 @@ export default function BannersPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          ...form,
-          type: form.type || 'hero',
-          salePrice: form.salePrice?.trim() || undefined,
-          originalPrice: form.originalPrice?.trim() || undefined,
-        }),
+        body: JSON.stringify(form),
       });
 
       const data = await response.json();
@@ -150,18 +141,15 @@ export default function BannersPage() {
   const handleEdit = (banner: Banner) => {
     setEditingBanner(banner);
     setForm({
-      type: (banner as any).type || "hero",
       title: banner.title,
       subtitle: banner.subtitle || "",
       description: banner.description || "",
       imageUrl: banner.imageUrl,
       linkUrl: banner.linkUrl || "",
       buttonText: banner.buttonText || "",
-      position: banner.position || "main",
+      position: banner.position,
       displayOrder: banner.displayOrder,
       isActive: banner.isActive,
-      salePrice: (banner as any).salePrice || "",
-      originalPrice: (banner as any).originalPrice || "",
     });
     setIsDialogOpen(true);
   };
@@ -170,7 +158,7 @@ export default function BannersPage() {
     if (!confirm('Are you sure you want to delete this banner?')) return;
 
     try {
-      const response = await fetch(`/api/v1/admin/cms/banners/${id}`, {
+      const response = await fetch(`/api/v1/cms/banners/admin/${id}`, {
         method: 'DELETE',
       });
 
@@ -189,7 +177,7 @@ export default function BannersPage() {
 
   const toggleActive = async (id: string, isActive: boolean) => {
     try {
-      const response = await fetch(`/api/v1/admin/cms/banners/${id}`, {
+      const response = await fetch(`/api/v1/cms/banners/admin/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -267,26 +255,6 @@ export default function BannersPage() {
                     onChange={(e) => setForm({ ...form, description: e.target.value })}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="salePrice">Sale Price (for side banners)</Label>
-                    <Input
-                      id="salePrice"
-                      placeholder="e.g. 699"
-                      value={form.salePrice || ""}
-                      onChange={(e) => setForm({ ...form, salePrice: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="originalPrice">Original Price (for side banners)</Label>
-                    <Input
-                      id="originalPrice"
-                      placeholder="e.g. 999"
-                      value={form.originalPrice || ""}
-                      onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
-                    />
-                  </div>
-                </div>
                 <div>
                   <Label htmlFor="imageUrl">Image URL *</Label>
                   <Input
@@ -322,11 +290,9 @@ export default function BannersPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="main">Main Carousel</SelectItem>
-                        <SelectItem value="side">Side Card</SelectItem>
-                        <SelectItem value="center">Center</SelectItem>
-                        <SelectItem value="left">Left</SelectItem>
-                        <SelectItem value="right">Right</SelectItem>
+                        <SelectItem value="hero">Hero</SelectItem>
+                        <SelectItem value="secondary">Secondary</SelectItem>
+                        <SelectItem value="sidebar">Sidebar</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

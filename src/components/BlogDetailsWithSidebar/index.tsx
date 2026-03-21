@@ -312,13 +312,8 @@ const BlogDetailsWithSidebar = ({ slug }: BlogDetailsWithSidebarProps) => {
     </>
   );
 };
-  return (
-    <>
-      <Breadcrumb
-        title={"Blog Details With Sidebar"}
-        pages={["blog details sidebar"]}
-      />
-      <section className="overflow-hidden py-20 bg-gray-2">
+
+export default BlogDetailsWithSidebar;
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
           <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-12.5">
             {/* <!-- blog details --> */}

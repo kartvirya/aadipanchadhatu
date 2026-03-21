@@ -101,7 +101,7 @@ export default function PromotionsPage() {
   const fetchPromotions = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/v1/admin/cms/promotions');
+      const response = await fetch('/api/v1/cms/promotions/admin');
       const data = await response.json();
       
       if (data.success) {
@@ -124,8 +124,8 @@ export default function PromotionsPage() {
 
     try {
       const url = editingPromotion 
-        ? `/api/v1/admin/cms/promotions/${editingPromotion.id}`
-        : '/api/v1/admin/cms/promotions';
+        ? `/api/v1/cms/promotions/admin/${editingPromotion.id}`
+        : '/api/v1/cms/promotions/admin';
       
       const method = editingPromotion ? 'PUT' : 'POST';
       
@@ -185,7 +185,7 @@ export default function PromotionsPage() {
     if (!confirm('Are you sure you want to delete this promotion?')) return;
 
     try {
-      const response = await fetch(`/api/v1/admin/cms/promotions/${id}`, {
+      const response = await fetch(`/api/v1/cms/promotions/admin/${id}`, {
         method: 'DELETE',
       });
 
@@ -204,7 +204,7 @@ export default function PromotionsPage() {
 
   const toggleActive = async (id: string, isActive: boolean) => {
     try {
-      const response = await fetch(`/api/v1/admin/cms/promotions/${id}`, {
+      const response = await fetch(`/api/v1/cms/promotions/admin/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

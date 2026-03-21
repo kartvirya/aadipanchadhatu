@@ -2,11 +2,9 @@
 const nextConfig = {
   // Enable standalone output for Docker optimization
   output: 'standalone',
-  
+
   // Optimize images
   images: {
-    domains: ['localhost'],
-    // Add your image domains here (e.g., CDN domains)
     remotePatterns: [
       {
         protocol: 'https',
@@ -20,12 +18,12 @@ const nextConfig = {
     ],
   },
 
+  // Move serverComponentsExternalPackages out of experimental (Next.js 15+)
+  serverExternalPackages: ['@prisma/client'],
+
   // Performance optimizations
   experimental: {
-    // Enable modern bundling
     esmExternals: true,
-    // Optimize server components
-    serverComponentsExternalPackages: ['@prisma/client'],
   },
 
   // Security headers

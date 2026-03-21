@@ -172,13 +172,6 @@ export function verifyEsewaV2ResponseSignature(
 }
 
 /**
- * Sleep utility for retry delays
- */
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-/**
  * Verify eSewa payment transaction with retry logic (legacy transrec API - may work for v2)
  * @param transactionUuid - Unique transaction ID (order ID)
  * @param totalAmount - Total amount to verify
