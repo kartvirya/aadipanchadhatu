@@ -3,13 +3,13 @@ set -e
 
 echo "🚀 Starting E-commerce Application..."
 
-# Run database migrations
+# Run database migrations using the locally installed prisma (not npx which downloads latest)
 echo "📦 Running database migrations..."
-npx prisma migrate deploy
+./node_modules/.bin/prisma migrate deploy
 
 # Generate Prisma client (in case it's needed)
 echo "🔧 Generating Prisma client..."
-npx prisma generate
+./node_modules/.bin/prisma generate
 
 # Seed the database if it's empty (only in development/staging)
 if [ "$NODE_ENV" != "production" ] && [ "$AUTO_SEED" = "true" ]; then
