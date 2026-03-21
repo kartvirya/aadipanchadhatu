@@ -8,7 +8,7 @@ if [ -z "$DATABASE_URL" ]; then
   echo "⚠️  DATABASE_URL is not set — skipping migrations. Set this variable in Railway."
 else
   echo "📦 Running database migrations..."
-  prisma migrate deploy || echo "⚠️  Migration failed — continuing startup anyway"
+  prisma migrate deploy --schema=/app/prisma/schema.prisma || echo "⚠️  Migration failed — continuing startup anyway"
 fi
 
 echo "✅ Startup complete!"
