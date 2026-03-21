@@ -26,12 +26,12 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Generate Prisma Client (schema is already present from COPY . .)
+# Generate Prisma Client and fix .prisma symlink for pnpm
 RUN npx prisma generate && \
     node -e "try{const p=require('path');const f=require('fs');const cp=p.dirname(require.resolve('@prisma/client/package.json'));const dst=p.join(cp,'.prisma');if(!f.existsSync(dst))f.symlinkSync('../../.prisma',dst);}catch(e){console.log('symlink:',e.message)}"
 
-# Build the application
-RUN npm run build
+# Build the application using pnpm (consistent with install step)
+RUN corepack enable pnpm && pnpm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
