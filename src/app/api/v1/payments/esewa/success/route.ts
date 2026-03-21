@@ -21,7 +21,7 @@ const DUPLICATE_CHECK_TIMEOUT = 10 * 60 * 1000; // 10 minutes
 // Clean up old entries periodically
 setInterval(() => {
   const now = Date.now();
-  for (const [key, value] of processedPayments.entries()) {
+  for (const [key, value] of Array.from(processedPayments.entries())) {
     if (now - value.timestamp > DUPLICATE_CHECK_TIMEOUT) {
       processedPayments.delete(key);
     }

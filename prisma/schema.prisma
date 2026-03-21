@@ -53,6 +53,8 @@ model User {
   recentlyViewed        RecentlyViewed[]
   notifications         Notification[]
   productComparisons    ProductComparison[]
+  productQuestions      ProductQuestion[]
+  productAnswers        ProductAnswer[]
 
   @@index([role])
   @@index([isActive])
@@ -128,6 +130,7 @@ model Product {
   feedbacks             ProductFeedback[]
   recentlyViewed        RecentlyViewed[]
   productComparisons    ProductComparison[]
+  productQuestions      ProductQuestion[]
 
   @@index([slug])
   @@index([categoryId])
@@ -353,11 +356,12 @@ model ProductFeedback {
   id        String   @id @default(uuid())
   productId String   @map("product_id")
   userId    String?  @map("user_id")
-  rating    Int?     // Optional rating (1-5)
-  content   String   @db.Text
-  status    String   @default("pending") // 'pending', 'approved', 'rejected'
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  rating       Int?     // Optional rating (1-5)
+  content      String   @db.Text
+  status       String   @default("pending") // 'pending', 'approved', 'rejected'
+  helpfulCount Int      @default(0) @map("helpful_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -577,4 +581,40 @@ model ProductComparison {
   @@index([productId])
   @@index([addedAt])
   @@map("product_comparisons")
+}
+
+model ProductQuestion {
+  id        String   @id @default(uuid())
+  productId String   @map("product_id")
+  userId    String?  @map("user_id")
+  question  String   @db.Text
+  status    String   @default("pending") // 'pending', 'approved', 'rejected'
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  product Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  answers ProductAnswer[]
+
+  @@index([productId])
+  @@index([userId])
+  @@index([status])
+  @@map("product_questions")
+}
+
+model ProductAnswer {
+  id           String   @id @default(uuid())
+  questionId   String   @map("question_id")
+  userId       String   @map("user_id")
+  answer       String   @db.Text
+  helpfulCount Int      @default(0) @map("helpful_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  question ProductQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@index([userId])
+  @@map("product_answers")
 }
