@@ -42,7 +42,7 @@ export async function POST(
       weight: totalWeight,
       origin: {
         name: "SB Vision",
-        phone: "+977-1-XXXXXXX",
+        phone: process.env.WAREHOUSE_PHONE || process.env.COMPANY_PHONE || "+977-9800000000",
         addressLine1: "Your Warehouse Address",
         city: "Kathmandu",
         postalCode: "44600",

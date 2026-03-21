@@ -53,7 +53,6 @@ export async function POST(
       where: { id: orderId },
       data: {
         status: 'cancelled',
-        cancelledAt: new Date(),
       },
       include: {
         items: {
@@ -66,13 +65,12 @@ export async function POST(
 
     // Restore stock for cancelled items
     for (const item of order.items) {
+      if (!item.productId) continue;
       try {
         await prisma.product.update({
           where: { id: item.productId },
           data: {
-            stock: {
-              increment: item.quantity,
-            },
+            stockQuantity: { increment: item.quantity },
           },
         });
       } catch (error) {

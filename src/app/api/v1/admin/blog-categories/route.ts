@@ -38,8 +38,9 @@ export async function POST(request: NextRequest) {
 
     const category = await prisma.blogCategory.create({
       data: {
-        ...validatedData,
+        name: validatedData.name,
         slug,
+        description: validatedData.description ?? undefined,
       },
     });
 

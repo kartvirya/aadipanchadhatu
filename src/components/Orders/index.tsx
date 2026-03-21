@@ -1,27 +1,36 @@
 import React, { useEffect, useState } from "react";
 import SingleOrder from "./SingleOrder";
-import ordersData from "./ordersData";
 
 const Orders = () => {
-  const [orders, setOrders] = useState<any>([]);
+  const [orders, setOrders] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch(`/api/order`)
+    fetch("/api/v1/user/orders")
       .then((res) => res.json())
       .then((data) => {
-        setOrders(data.orders);
+        if (data.success && data.data) {
+          const ordersData = data.data.data ?? data.data.orders ?? (Array.isArray(data.data) ? data.data : []);
+          setOrders(Array.isArray(ordersData) ? ordersData : []);
+        }
       })
-      .catch((err) => {
-        console.log(err.message);
-      });
+      .catch(() => {});
   }, []);
+
+  const formatOrder = (o: any) => ({
+    orderId: o.orderNumber || o.id,
+    createdAt: o.createdAt ? new Date(o.createdAt).toLocaleDateString() : "",
+    status: o.status,
+    title: o.items?.length ? `${o.items.length} item(s)` : "Order",
+    total: o.totalAmount != null ? `$${Number(o.totalAmount).toFixed(2)}` : "$0",
+    ...o,
+  });
 
   return (
     <>
       <div className="w-full overflow-x-auto">
         <div className="min-w-[770px]">
           {/* <!-- order item --> */}
-          {ordersData.length > 0 && (
+          {orders.length > 0 && (
             <div className="items-center justify-between py-4.5 px-7.5 hidden md:flex ">
               <div className="min-w-[111px]">
                 <p className="text-custom-sm text-dark">Order</p>
@@ -47,9 +56,9 @@ const Orders = () => {
               </div>
             </div>
           )}
-          {ordersData.length > 0 ? (
-            ordersData.map((orderItem, key) => (
-              <SingleOrder key={key} orderItem={orderItem} smallView={false} />
+          {orders.length > 0 ? (
+            orders.map((order, key) => (
+              <SingleOrder key={key} orderItem={formatOrder(order)} smallView={false} />
             ))
           ) : (
             <p className="py-9.5 px-4 sm:px-7.5 xl:px-10">
@@ -58,9 +67,9 @@ const Orders = () => {
           )}
         </div>
 
-        {ordersData.length > 0 &&
-          ordersData.map((orderItem, key) => (
-            <SingleOrder key={key} orderItem={orderItem} smallView={true} />
+        {orders.length > 0 &&
+          orders.map((order, key) => (
+            <SingleOrder key={key} orderItem={formatOrder(order)} smallView={true} />
           ))}
       </div>
     </>

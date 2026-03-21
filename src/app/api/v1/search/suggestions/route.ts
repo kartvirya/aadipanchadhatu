@@ -19,21 +19,30 @@ export async function GET(req: NextRequest) {
     // Get product suggestions
     const productSuggestions = await prisma.product.findMany({
       where: {
-        OR: [
-          { name: { contains: q, mode: 'insensitive' } },
-          { tags: { hasSome: [q] } },
+        AND: [
+          {
+            OR: [
+              { title: { contains: q, mode: 'insensitive' } },
+              { description: { contains: q, mode: 'insensitive' } },
+            ],
+          },
+          { status: 'published' },
         ],
       },
       select: {
         id: true,
-        name: true,
+        title: true,
         slug: true,
-        thumbnail: true,
         price: true,
-        salePrice: true,
+        discountedPrice: true,
+        images: {
+          where: { isPrimary: true },
+          take: 1,
+          select: { imageUrl: true },
+        },
       },
       take: Math.ceil(limit / 2),
-      orderBy: [{ averageRating: 'desc' }, { reviewCount: 'desc' }],
+      orderBy: { createdAt: 'desc' },
     });
 
     // Get blog suggestions
@@ -46,7 +55,7 @@ export async function GET(req: NextRequest) {
               { tags: { hasSome: [q] } },
             ],
           },
-          { published: true },
+          { status: 'published' },
         ],
       },
       select: {
@@ -72,19 +81,17 @@ export async function GET(req: NextRequest) {
       take: 5,
     });
 
-    // Get unique tags from products
-    const productsWithTags = await prisma.product.findMany({
+    // Get unique tags from blogs
+    const blogsWithTags = await prisma.blog.findMany({
       where: {
         tags: { hasSome: [q] },
+        status: 'published',
       },
-      select: {
-        tags: true,
-      },
+      select: { tags: true },
       take: 10,
     });
-
-    const allTags = productsWithTags.flatMap((p) => p.tags || []);
-    const uniqueTags = [...new Set(allTags)]
+    const allTags = blogsWithTags.flatMap((b) => b.tags || []);
+    const uniqueTags = Array.from(new Set(allTags))
       .filter((tag) => tag.toLowerCase().includes(q.toLowerCase()))
       .slice(0, 5);
 
@@ -93,10 +100,10 @@ export async function GET(req: NextRequest) {
         suggestions: {
           products: productSuggestions.map((p) => ({
             id: p.id,
-            name: p.name,
+            name: p.title,
             slug: p.slug,
-            thumbnail: p.thumbnail,
-            price: p.salePrice || p.price,
+            thumbnail: p.images[0]?.imageUrl,
+            price: Number(p.discountedPrice ?? p.price),
             type: 'product',
           })),
           blogs: blogSuggestions.map((b) => ({
@@ -129,12 +136,10 @@ export async function GET(req: NextRequest) {
     );
   } catch (error: any) {
     if (error instanceof ZodError) {
-      return NextResponse.json(errorResponse('Validation failed', error.errors), { status: 400 });
+      return errorResponse('Validation failed', 400, error.errors);
     }
 
     console.error('Search suggestions error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to get suggestions'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to get suggestions', 500);
   }
 }

@@ -29,21 +29,19 @@ export async function GET(req: NextRequest) {
         AND: [
           {
             OR: [
-              { name: { contains: q, mode: 'insensitive' } },
+              { title: { contains: q, mode: 'insensitive' } },
               { description: { contains: q, mode: 'insensitive' } },
-              { tags: { hasSome: [q] } },
             ],
           },
+          { status: 'published' },
         ],
       };
 
       // Apply filters
       if (category) {
         productWhere.AND.push({
-          categories: {
-            some: {
-              slug: category,
-            },
+          category: {
+            slug: category,
           },
         });
       }
@@ -55,12 +53,8 @@ export async function GET(req: NextRequest) {
         productWhere.AND.push({ price: priceFilter });
       }
 
-      if (minRating !== undefined) {
-        productWhere.AND.push({ averageRating: { gte: minRating } });
-      }
-
       if (inStock !== undefined && inStock) {
-        productWhere.AND.push({ stock: { gt: 0 } });
+        productWhere.AND.push({ stockQuantity: { gt: 0 } });
       }
 
       // Get total count
@@ -75,31 +69,25 @@ export async function GET(req: NextRequest) {
         case 'price_desc':
           orderBy = { price: 'desc' };
           break;
-        case 'rating':
-          orderBy = { averageRating: 'desc' };
-          break;
         case 'newest':
           orderBy = { createdAt: 'desc' };
           break;
-        default: // relevance - use default order
-          orderBy = { name: 'asc' };
+        default:
+          orderBy = { title: 'asc' };
       }
 
       products = await prisma.product.findMany({
         where: productWhere,
         select: {
           id: true,
-          name: true,
+          title: true,
           slug: true,
           description: true,
           price: true,
-          salePrice: true,
-          thumbnail: true,
+          discountedPrice: true,
+          stockQuantity: true,
           images: true,
-          stock: true,
-          averageRating: true,
-          reviewCount: true,
-          categories: {
+          category: {
             select: {
               id: true,
               name: true,
@@ -125,14 +113,16 @@ export async function GET(req: NextRequest) {
               { tags: { hasSome: [q] } },
             ],
           },
-          { published: true },
+          { status: 'published' },
         ],
       };
 
       if (category) {
         blogWhere.AND.push({
-          category: {
-            slug: category,
+          categories: {
+            some: {
+              category: { slug: category },
+            },
           },
         });
       }
@@ -162,11 +152,15 @@ export async function GET(req: NextRequest) {
               email: true,
             },
           },
-          category: {
+          categories: {
             select: {
-              id: true,
-              name: true,
-              slug: true,
+              category: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                },
+              },
             },
           },
           tags: true,
@@ -216,12 +210,10 @@ export async function GET(req: NextRequest) {
     );
   } catch (error: any) {
     if (error instanceof ZodError) {
-      return NextResponse.json(errorResponse('Validation failed', error.errors), { status: 400 });
+      return errorResponse('Validation failed', 400, error.errors);
     }
 
     console.error('Search error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to perform search'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to perform search', 500);
   }
 }

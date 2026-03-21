@@ -1,7 +1,8 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "./config";
 import { prisma } from "@/lib/db/client";
-import { hasPermission, type Permission } from "@/lib/utils/permissions";
+import { hasPermission } from "@/lib/utils/permissions";
+import type { Permission } from "@/lib/validations/user.schema";
 import { redirect } from "next/navigation";
 
 /**

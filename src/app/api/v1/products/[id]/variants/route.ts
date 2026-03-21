@@ -33,20 +33,18 @@ export async function GET(
     const variants = await prisma.productVariant.findMany({
       where: {
         productId,
-        isActive: true,
       },
       select: {
         id: true,
         sku: true,
         name: true,
         price: true,
-        compareAtPrice: true,
+        discountedPrice: true,
         stockQuantity: true,
         attributes: true,
-        images: true,
-        weight: true,
-        dimensions: true,
-        isActive: true,
+        isDefault: true,
+        displayOrder: true,
+        createdAt: true,
       },
       orderBy: {
         createdAt: 'asc',

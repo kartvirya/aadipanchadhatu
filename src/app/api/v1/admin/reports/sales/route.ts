@@ -102,7 +102,7 @@ export async function GET(req: NextRequest) {
       }
 
       salesByPeriod[key].totalOrders += 1;
-      salesByPeriod[key].totalRevenue += Number(order.total);
+      salesByPeriod[key].totalRevenue += Number(order.totalAmount);
       salesByPeriod[key].totalItemsSold += order.items.reduce(
         (sum, item) => sum + item.quantity,
         0
@@ -130,14 +130,14 @@ export async function GET(req: NextRequest) {
     // Calculate summary statistics
     const summary = {
       totalOrders: orders.length,
-      totalRevenue: orders.reduce((sum, order) => sum + Number(order.total), 0),
+      totalRevenue: orders.reduce((sum, order) => sum + Number(order.totalAmount), 0),
       totalItemsSold: orders.reduce(
         (sum, order) => sum + order.items.reduce((s, item) => s + item.quantity, 0),
         0
       ),
       avgOrderValue:
         orders.length > 0
-          ? orders.reduce((sum, order) => sum + Number(order.total), 0) / orders.length
+          ? orders.reduce((sum, order) => sum + Number(order.totalAmount), 0) / orders.length
           : 0,
       paidOrders: orders.filter((o) => o.paymentStatus === 'paid').length,
       pendingOrders: orders.filter((o) => o.paymentStatus === 'pending').length,
@@ -148,7 +148,7 @@ export async function GET(req: NextRequest) {
     const productSales: any = {};
     orders.forEach((order) => {
       order.items.forEach((item) => {
-        const productId = item.productId;
+        const productId = item.productId || "unknown";
         if (!productSales[productId]) {
           productSales[productId] = {
             product: item.product,
@@ -157,7 +157,7 @@ export async function GET(req: NextRequest) {
           };
         }
         productSales[productId].quantitySold += item.quantity;
-        productSales[productId].revenue += Number(item.total);
+        productSales[productId].revenue += Number(item.totalPrice);
       });
     });
 
@@ -172,7 +172,7 @@ export async function GET(req: NextRequest) {
         acc[method] = { count: 0, revenue: 0 };
       }
       acc[method].count += 1;
-      acc[method].revenue += Number(order.total);
+      acc[method].revenue += Number(order.totalAmount);
       return acc;
     }, {});
 

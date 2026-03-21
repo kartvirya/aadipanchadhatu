@@ -55,16 +55,13 @@ export async function POST(req: NextRequest) {
         product: {
           select: {
             id: true,
-            name: true,
+            title: true,
             slug: true,
             description: true,
             price: true,
-            salePrice: true,
-            thumbnail: true,
+            discountedPrice: true,
+            stockQuantity: true,
             images: true,
-            stock: true,
-            averageRating: true,
-            reviewCount: true,
           },
         },
       },
@@ -79,12 +76,10 @@ export async function POST(req: NextRequest) {
     );
   } catch (error: any) {
     if (error instanceof ZodError) {
-      return NextResponse.json(errorResponse('Validation failed', error.errors), { status: 400 });
+      return errorResponse('Validation failed', 400, error.errors);
     }
 
     console.error('Add to wishlist error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to add to wishlist'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to add to wishlist', 500);
   }
 }

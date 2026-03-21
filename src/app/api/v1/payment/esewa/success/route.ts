@@ -35,17 +35,12 @@ export async function GET(request: NextRequest) {
       verificationText.includes("<response_code>Success</response_code>") ||
       verificationText.includes("Success")
     ) {
-      // Update order status in database
       await prisma.order.update({
         where: { id: oid },
         data: {
           paymentStatus: "paid",
           paymentMethod: "esewa",
-          paymentDetails: {
-            esewaRefId: refId,
-            amount: parseFloat(amt),
-            verifiedAt: new Date(),
-          },
+          esewaTransactionId: refId,
         },
       });
 
@@ -54,15 +49,10 @@ export async function GET(request: NextRequest) {
         new URL(`/order-success?orderId=${oid}`, request.url)
       );
     } else {
-      // Payment verification failed
       await prisma.order.update({
         where: { id: oid },
         data: {
           paymentStatus: "failed",
-          paymentDetails: {
-            esewaRefId: refId,
-            error: "Verification failed",
-          },
         },
       });
 

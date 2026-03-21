@@ -24,7 +24,6 @@ export async function PATCH(req: NextRequest) {
       },
       data: {
         isRead: true,
-        readAt: new Date(),
       },
     });
 

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ImageDropzone from "@/components/admin/ImageDropzone";
@@ -445,16 +444,17 @@ export default function EditProductPage() {
                     <Label htmlFor="status">
                       Status <span className="text-destructive">*</span>
                     </Label>
-                    <Select
+                    <select
                       id="status"
                       name="status"
                       value={formData.status}
                       onChange={handleChange}
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
                       <option value="draft">Draft</option>
                       <option value="published">Published</option>
                       <option value="archived">Archived</option>
-                    </Select>
+                    </select>
                   </div>
 
                   <div className="md:col-span-2 space-y-2">
@@ -588,11 +588,12 @@ export default function EditProductPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="categoryId">Category</Label>
-                    <Select
+                    <select
                       id="categoryId"
                       name="categoryId"
                       value={formData.categoryId}
                       onChange={handleChange}
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
                       <option value="">No Category</option>
                       {categories.map((cat) => (
@@ -600,7 +601,7 @@ export default function EditProductPage() {
                           {cat.name}
                         </option>
                       ))}
-                    </Select>
+                    </select>
                   </div>
 
                   <div className="space-y-2">
@@ -713,7 +714,7 @@ export default function EditProductPage() {
             <ProductVariants
               productId={productId}
               variants={variants}
-              onVariantsChange={setVariants}
+              onVariantsChange={(v) => setVariants(v as ProductVariant[])}
             />
 
             {/* Actions */}

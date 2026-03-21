@@ -20,7 +20,7 @@ export async function DELETE(
       return NextResponse.json(unauthorizedResponse(), { status: 401 });
     }
 
-    const { productId } = params;
+    const { productId } = await params;
 
     // Check if item exists in wishlist
     const wishlistItem = await prisma.wishlistItem.findUnique({

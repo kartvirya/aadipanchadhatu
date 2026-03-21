@@ -25,17 +25,14 @@ export async function GET(req: NextRequest) {
         product: {
           select: {
             id: true,
-            name: true,
+            title: true,
             slug: true,
             description: true,
             price: true,
-            salePrice: true,
-            thumbnail: true,
+            discountedPrice: true,
+            stockQuantity: true,
             images: true,
-            stock: true,
-            averageRating: true,
-            reviewCount: true,
-            categories: {
+            category: {
               select: {
                 id: true,
                 name: true,

@@ -38,7 +38,6 @@ export async function PATCH(
       where: { id: notificationId },
       data: {
         isRead: true,
-        readAt: new Date(),
       },
     });
 

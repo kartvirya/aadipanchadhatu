@@ -96,14 +96,17 @@ export async function POST(request: NextRequest) {
     const validatedData = createCategorySchema.parse(body);
 
     const slug = validatedData.slug || generateSlug(validatedData.name);
+    const { parentId, ...rest } = validatedData;
 
     const category = await prisma.category.create({
       data: {
-        ...validatedData,
+        name: validatedData.name,
         slug,
-        parent: validatedData.parentId
-          ? { connect: { id: validatedData.parentId } }
-          : undefined,
+        description: rest.description ?? undefined,
+        imageUrl: rest.imageUrl ?? undefined,
+        displayOrder: rest.displayOrder ?? 0,
+        isActive: rest.isActive ?? true,
+        parent: parentId ? { connect: { id: parentId } } : undefined,
       },
     });
 

@@ -68,7 +68,23 @@ export async function POST(
       },
     });
 
-    // TODO: Send notification to customer
+    if (updatedReturn.user?.email) {
+      const { sendTransactionalEmail } = await import('@/lib/email/mailer');
+      await sendTransactionalEmail({
+        to: updatedReturn.user.email,
+        subject: `Return update — order ${updatedReturn.order.orderNumber}`,
+        text: `Hi ${updatedReturn.user.fullName || 'customer'},\n\nYour return request for order ${updatedReturn.order.orderNumber} was not approved. Notes: ${updatedReturn.adminNotes || '—'}`,
+      });
+    }
+    if (updatedReturn.userId) {
+      const { notifyUser } = await import('@/lib/notifications/user-notification');
+      await notifyUser(updatedReturn.userId, {
+        type: 'order',
+        title: 'Return not approved',
+        message: `Your return for order ${updatedReturn.order.orderNumber} was rejected.`,
+        link: '/my-account',
+      });
+    }
 
     return NextResponse.json(
       successResponse({

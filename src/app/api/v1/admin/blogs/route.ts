@@ -87,6 +87,7 @@ export async function POST(request: NextRequest) {
 
     const blog = await createBlog({
       ...validatedData,
+      title: validatedData.title ?? "",
       slug,
       authorId: session.user.id,
       sections: validatedData.sections,

@@ -244,10 +244,62 @@ See `.env.example` for all required environment variables.
 
 ## Deployment
 
-1. Set up PostgreSQL database
-2. Configure environment variables
-3. Run database migrations
-4. Deploy to your hosting platform (Vercel recommended for Next.js)
+### 🚄 Railway (Recommended - with CI/CD)
+
+Deploy with full CI/CD automation using Railway:
+
+```bash
+# Quick deployment (automated script)
+./scripts/deploy-railway.sh
+
+# Or manual deployment
+railway login
+railway init
+railway up
+```
+
+**Features:**
+- ✅ Automated CI/CD with GitHub Actions
+- ✅ PostgreSQL database included
+- ✅ Automatic migrations on deployment
+- ✅ Production optimizations
+- ✅ Health monitoring
+- ✅ Docker containerization
+
+📖 **Complete Guide:** [RAILWAY_QUICK_START.md](./RAILWAY_QUICK_START.md)
+
+### Other Deployment Options
+
+#### Vercel
+```bash
+npm run build
+vercel --prod
+```
+
+#### Manual Server
+```bash
+# Build the application
+npm run build
+
+# Start production server
+npm start
+```
+
+### Deployment Checklist
+
+- [ ] Environment variables configured
+- [ ] Database migrations applied
+- [ ] Health check endpoint working (`/api/health`)
+- [ ] Payment gateway configured
+- [ ] Email services configured
+- [ ] Admin access verified
+
+### Production Monitoring
+
+- **Health Check:** `/api/health`
+- **Database Status:** Included in health endpoint
+- **Application Logs:** Available through hosting platform
+- **Performance:** Next.js analytics and monitoring
 5. Configure eSewa and EliteLogistics API credentials
 
 ## Support

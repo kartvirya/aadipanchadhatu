@@ -5,10 +5,10 @@ type InitialState = {
 };
 
 type WishListItem = {
-  id: number;
+  id: string | number;
   title: string;
   price: number;
-  discountedPrice: number;
+  discountedPrice?: number;
   quantity: number;
   status?: string;
   imgs?: {
@@ -44,7 +44,7 @@ export const wishlist = createSlice({
         });
       }
     },
-    removeItemFromWishlist: (state, action: PayloadAction<number>) => {
+    removeItemFromWishlist: (state, action: PayloadAction<string | number>) => {
       const itemId = action.payload;
       state.items = state.items.filter((item) => item.id !== itemId);
     },

@@ -2,21 +2,17 @@ import { createSlice } from "@reduxjs/toolkit";
 import { Product } from "@/types/product";
 
 type InitialState = {
-  value: Product;
+  value: Partial<Product> & { title?: string; price?: number; images?: any[]; imgs?: { thumbnails?: string[]; previews?: string[] }; id?: string | number };
 };
 
-const initialState = {
+const initialState: InitialState = {
   value: {
     title: "",
-    reviews: 0,
     price: 0,
-    discountedPrice: 0,
-    img: "",
     images: [],
-    id: 0,
     imgs: { thumbnails: [], previews: [] },
   },
-} as InitialState;
+};
 
 export const productDetails = createSlice({
   name: "productDetails",

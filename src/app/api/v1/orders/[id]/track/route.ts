@@ -21,13 +21,12 @@ export async function GET(
         id: true,
         orderNumber: true,
         status: true,
-        trackingNumber: true,
+        eliteLogisticsTrackingId: true,
+        eliteLogisticsStatus: true,
         createdAt: true,
-        shippedAt: true,
-        deliveredAt: true,
-        cancelledAt: true,
+        updatedAt: true,
         shippingAddress: true,
-        total: true,
+        totalAmount: true,
         items: {
           select: {
             quantity: true,
@@ -35,7 +34,11 @@ export async function GET(
               select: {
                 id: true,
                 title: true,
-                thumbnail: true,
+                images: {
+                  where: { isPrimary: true },
+                  take: 1,
+                  select: { imageUrl: true },
+                },
               },
             },
           },
@@ -64,13 +67,13 @@ export async function GET(
       {
         status: 'shipped',
         label: 'Shipped',
-        timestamp: order.shippedAt,
+        timestamp: order.eliteLogisticsStatus ? order.updatedAt : null,
         completed: ['shipped', 'delivered'].includes(order.status),
       },
       {
         status: 'delivered',
         label: 'Delivered',
-        timestamp: order.deliveredAt,
+        timestamp: order.status === 'delivered' ? order.updatedAt : null,
         completed: order.status === 'delivered',
       },
     ];
@@ -80,7 +83,7 @@ export async function GET(
       timeline.push({
         status: 'cancelled',
         label: 'Cancelled',
-        timestamp: order.cancelledAt,
+        timestamp: order.updatedAt,
         completed: true,
       });
     }
@@ -91,8 +94,8 @@ export async function GET(
           id: order.id,
           orderNumber: order.orderNumber,
           status: order.status,
-          trackingNumber: order.trackingNumber,
-          total: order.total,
+          trackingNumber: order.eliteLogisticsTrackingId,
+          total: Number(order.totalAmount),
           itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
           items: order.items,
         },

@@ -20,7 +20,7 @@ export async function GET(
       return NextResponse.json(unauthorizedResponse(), { status: 401 });
     }
 
-    const { productId } = params;
+    const { productId } = await params;
 
     const wishlistItem = await prisma.wishlistItem.findUnique({
       where: {

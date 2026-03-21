@@ -58,7 +58,13 @@ export async function POST(request: NextRequest) {
 
     const coupon = await prisma.coupon.create({
       data: {
-        ...validatedData,
+        code: validatedData.code,
+        discountType: validatedData.discountType,
+        discountValue: validatedData.discountValue,
+        minimumAmount: validatedData.minimumAmount ?? undefined,
+        maximumDiscount: validatedData.maximumDiscount ?? undefined,
+        usageLimit: validatedData.usageLimit ?? undefined,
+        isActive: validatedData.isActive ?? true,
         validFrom: new Date(validatedData.validFrom),
         validUntil: new Date(validatedData.validUntil),
       },

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+"use client";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 
 interface PaymentMethodProps {
@@ -8,6 +9,10 @@ interface PaymentMethodProps {
 
 const PaymentMethod = ({ selectedMethod, onMethodChange }: PaymentMethodProps) => {
   const [payment, setPayment] = useState(selectedMethod || "cash");
+
+  useEffect(() => {
+    if (selectedMethod) setPayment(selectedMethod);
+  }, [selectedMethod]);
   
   const handlePaymentChange = (method: string) => {
     setPayment(method);

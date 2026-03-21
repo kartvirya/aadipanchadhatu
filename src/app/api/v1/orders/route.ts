@@ -101,21 +101,57 @@ export async function POST(request: NextRequest) {
     for (const item of items) {
       const product = await prisma.product.findUnique({
         where: { id: item.productId },
-        include: { images: true },
+        include: { images: true, variants: true },
       });
 
       if (!product) {
         return errorResponse(`Product ${item.productId} not found`, 404);
       }
 
-      if (product.stockQuantity < item.quantity) {
-        return errorResponse(
-          `Insufficient stock for ${product.title}`,
-          400
-        );
+      let variantId: string | null = item.variantId ?? null;
+      if (product.variants.length > 0 && !variantId) {
+        const def = product.variants.find((v) => v.isDefault) || product.variants[0];
+        variantId = def.id;
       }
 
-      const price = product.discountedPrice || product.price;
+      let price: number;
+      let snapshot: Record<string, unknown>;
+
+      if (variantId) {
+        const v = product.variants.find((x) => x.id === variantId);
+        if (!v) {
+          return errorResponse(`Invalid variant for ${product.title}`, 400);
+        }
+        if (v.stockQuantity < item.quantity) {
+          return errorResponse(`Insufficient stock for ${product.title} (${v.name})`, 400);
+        }
+        price = Number(v.discountedPrice ?? v.price);
+        snapshot = {
+          id: product.id,
+          title: product.title,
+          sku: product.sku,
+          variantId: v.id,
+          variantName: v.name,
+          variantSku: v.sku,
+          price: product.price,
+          discountedPrice: product.discountedPrice,
+          images: product.images,
+        };
+      } else {
+        if (product.stockQuantity < item.quantity) {
+          return errorResponse(`Insufficient stock for ${product.title}`, 400);
+        }
+        price = Number(product.discountedPrice ?? product.price);
+        snapshot = {
+          id: product.id,
+          title: product.title,
+          sku: product.sku,
+          price: product.price,
+          discountedPrice: product.discountedPrice,
+          images: product.images,
+        };
+      }
+
       const itemTotal = price * item.quantity;
       subtotal += itemTotal;
 
@@ -123,14 +159,7 @@ export async function POST(request: NextRequest) {
         productId: product.id,
         quantity: item.quantity,
         unitPrice: price,
-        productSnapshot: {
-          id: product.id,
-          title: product.title,
-          sku: product.sku,
-          price: product.price,
-          discountedPrice: product.discountedPrice,
-          images: product.images,
-        },
+        productSnapshot: snapshot,
       });
     }
 
@@ -146,20 +175,19 @@ export async function POST(request: NextRequest) {
         if (now >= coupon.validFrom && now <= coupon.validUntil) {
           if (!coupon.usageLimit || coupon.usedCount < coupon.usageLimit) {
             if (coupon.discountType === "percentage") {
-              discountAmount = (subtotal * coupon.discountValue) / 100;
+              discountAmount = (subtotal * Number(coupon.discountValue)) / 100;
               if (coupon.maximumDiscount) {
-                discountAmount = Math.min(discountAmount, coupon.maximumDiscount);
+                discountAmount = Math.min(discountAmount, Number(coupon.maximumDiscount));
               }
             } else {
-              discountAmount = coupon.discountValue;
+              discountAmount = Number(coupon.discountValue);
             }
           }
         }
       }
     }
 
-    // Shipping cost will be calculated by logistics service
-    const shippingCost = 0; // Will be updated after logistics calculation
+    const shippingCost = validatedData.shippingCost ?? 100;
 
     const order = await createOrder({
       userId: user.id,
@@ -173,15 +201,20 @@ export async function POST(request: NextRequest) {
       notes: validatedData.notes,
     });
 
-    // Reserve stock (deduct on payment success for eSewa, immediately for COD)
-    const { deductStock } = await import("@/lib/services/inventory.service");
     if (validatedData.paymentMethod === "cod") {
-      // For COD, deduct stock immediately
+      const { deductStock, deductVariantStock } = await import(
+        "@/lib/services/inventory.service"
+      );
       for (const item of orderItems) {
         try {
-          await deductStock(item.productId, item.quantity, "order", order.id);
+          const snap = item.productSnapshot as { variantId?: string };
+          if (snap?.variantId) {
+            await deductVariantStock(snap.variantId, item.quantity, "order", order.id);
+          } else if (item.productId) {
+            await deductStock(item.productId, item.quantity, "order", order.id);
+          }
         } catch (error) {
-          console.error(`Failed to deduct stock for product ${item.productId}:`, error);
+          console.error(`Failed to deduct stock for line ${item.productId}:`, error);
         }
       }
     }

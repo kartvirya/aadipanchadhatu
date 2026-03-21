@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
       },
       _sum: {
         quantity: true,
-        total: true,
+        totalPrice: true,
       },
       _count: {
         id: true,
@@ -80,7 +80,6 @@ export async function GET(req: NextRequest) {
             id: true,
             title: true,
             sku: true,
-            thumbnail: true,
             price: true,
             discountedPrice: true,
             stockQuantity: true,
@@ -90,7 +89,7 @@ export async function GET(req: NextRequest) {
         return {
           product,
           totalQuantitySold: item._sum.quantity || 0,
-          totalRevenue: item._sum.total || 0,
+          totalRevenue: item._sum.totalPrice || 0,
           orderCount: item._count.id,
         };
       })
@@ -108,7 +107,6 @@ export async function GET(req: NextRequest) {
         id: true,
         title: true,
         sku: true,
-        thumbnail: true,
         stockQuantity: true,
         lowStockThreshold: true,
       },
@@ -141,7 +139,7 @@ export async function GET(req: NextRequest) {
         items: {
           select: {
             quantity: true,
-            total: true,
+            totalPrice: true,
             product: {
               select: {
                 categoryId: true,
@@ -174,7 +172,7 @@ export async function GET(req: NextRequest) {
         }
 
         categoryStats[categoryId].totalQuantity += item.quantity;
-        categoryStats[categoryId].totalRevenue += Number(item.total);
+        categoryStats[categoryId].totalRevenue += Number(item.totalPrice);
       });
     });
 

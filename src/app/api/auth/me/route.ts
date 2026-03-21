@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db/client";
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getCurrentUser(req);
+    const user = await getCurrentUser();
 
     if (!user) {
       return unauthorizedResponse();

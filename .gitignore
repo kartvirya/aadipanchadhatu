@@ -26,6 +26,12 @@ yarn-error.log*
 
 # local env files
 .env*.local
+.env
+.env.local
+.env.production
+
+# Railway specific (keep example files but ignore actual config with secrets)
+.env.railway.local
 
 # vercel
 .vercel
@@ -39,6 +45,3 @@ next-env.d.ts
 
 # uploads
 /public/uploads
-.env
-.env.local
-.env.production

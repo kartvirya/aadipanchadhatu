@@ -1,10 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
 import Header from "../../components/Header";
-import Footer from "../../components/Footer";
+import DynamicFooter from "../../components/Footer/DynamicFooter";
 
 import { ModalProvider } from "../context/QuickViewModalContext";
 import { CartModalProvider } from "../context/CartSidebarModalContext";
+import { CompareProvider } from "../context/CompareContext";
 import { ReduxProvider } from "@/redux/provider";
 import QuickViewModal from "@/components/Common/QuickViewModal";
 import CartSidebarModal from "@/components/Common/CartSidebarModal";
@@ -33,6 +34,7 @@ export default function SiteLayout({
         <>
           <ReduxProvider>
             <CartModalProvider>
+              <CompareProvider>
               <ModalProvider>
                 <PreviewSliderProvider>
                   <Header />
@@ -43,10 +45,11 @@ export default function SiteLayout({
                   <PreviewSliderModal />
                 </PreviewSliderProvider>
               </ModalProvider>
+              </CompareProvider>
             </CartModalProvider>
           </ReduxProvider>
           <ScrollToTop />
-          <Footer />
+          <DynamicFooter />
         </>
       )}
     </>

@@ -104,6 +104,9 @@ export async function getProductBySlug(slug: string) {
       images: {
         orderBy: { displayOrder: "asc" },
       },
+      variants: {
+        orderBy: { displayOrder: "asc" },
+      },
     },
   });
 }

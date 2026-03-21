@@ -53,14 +53,14 @@ export async function GET(req: NextRequest) {
         paymentStatus: 'paid',
       },
       _sum: {
-        total: true,
+        totalAmount: true,
       },
       _count: {
         id: true,
       },
       orderBy: {
         _sum: {
-          total: 'desc',
+          totalAmount: 'desc',
         },
       },
       take: limit,
@@ -82,9 +82,9 @@ export async function GET(req: NextRequest) {
 
         return {
           user,
-          totalSpent: item._sum.total || 0,
+          totalSpent: item._sum.totalAmount || 0,
           orderCount: item._count.id,
-          avgOrderValue: item._count.id > 0 ? Number(item._sum.total || 0) / item._count.id : 0,
+          avgOrderValue: item._count.id > 0 ? Number(item._sum.totalAmount || 0) / item._count.id : 0,
         };
       })
     );
@@ -136,14 +136,14 @@ export async function GET(req: NextRequest) {
         paymentStatus: 'paid',
       },
       _sum: {
-        total: true,
+        totalAmount: true,
       },
       _count: {
         id: true,
       },
     });
 
-    const lifetimeValues = allCustomerOrders.map((item) => Number(item._sum.total || 0));
+    const lifetimeValues = allCustomerOrders.map((item) => Number(item._sum.totalAmount || 0));
     const avgLifetimeValue =
       lifetimeValues.length > 0
         ? lifetimeValues.reduce((sum, val) => sum + val, 0) / lifetimeValues.length

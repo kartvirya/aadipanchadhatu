@@ -55,20 +55,11 @@ export async function PATCH(
     };
 
     if (validated.trackingNumber) {
-      updateData.trackingNumber = validated.trackingNumber;
+      updateData.eliteLogisticsTrackingId = validated.trackingNumber;
     }
 
     if (validated.notes) {
       updateData.notes = validated.notes;
-    }
-
-    // Set timestamps based on status
-    if (validated.status === 'shipped') {
-      updateData.shippedAt = new Date();
-    } else if (validated.status === 'delivered') {
-      updateData.deliveredAt = new Date();
-    } else if (validated.status === 'cancelled') {
-      updateData.cancelledAt = new Date();
     }
 
     // Update order
@@ -91,7 +82,23 @@ export async function PATCH(
       },
     });
 
-    // TODO: Send email notification to customer about status change
+    if (updatedOrder.user?.email) {
+      const { sendTransactionalEmail } = await import('@/lib/email/mailer');
+      await sendTransactionalEmail({
+        to: updatedOrder.user.email,
+        subject: `Order ${updatedOrder.orderNumber} is now ${validated.status}`,
+        text: `Hi ${updatedOrder.user.fullName || 'customer'},\n\nYour order ${updatedOrder.orderNumber} status has been updated to: ${validated.status}.\n\nThank you for shopping with us.`,
+      });
+      if (updatedOrder.user.id) {
+        const { notifyUser } = await import('@/lib/notifications/user-notification');
+        await notifyUser(updatedOrder.user.id, {
+          type: 'order',
+          title: `Order ${validated.status}`,
+          message: `Order ${updatedOrder.orderNumber} is now ${validated.status}.`,
+          link: `/my-account`,
+        });
+      }
+    }
 
     return NextResponse.json(
       successResponse({
@@ -101,12 +108,10 @@ export async function PATCH(
     );
   } catch (error: any) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(errorResponse('Validation failed', error.errors), { status: 400 });
+      return errorResponse('Validation failed', 400, error.errors);
     }
 
     console.error('Update order status error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to update order status'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to update order status', 500);
   }
 }

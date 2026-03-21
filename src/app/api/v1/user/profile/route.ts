@@ -85,10 +85,14 @@ export async function PUT(request: NextRequest) {
       },
     });
 
-    // TODO: Send verification email if email changed
-    // if (emailChanged && emailVerificationToken) {
-    //   await sendVerificationEmail(validatedData.email, emailVerificationToken);
-    // }
+    if (emailChanged && emailVerificationToken && validatedData.email) {
+      const { sendTransactionalEmail, appBaseUrl } = await import("@/lib/email/mailer");
+      await sendTransactionalEmail({
+        to: validatedData.email,
+        subject: "Verify your new email — SB Vision",
+        text: `Please confirm your new email:\n${appBaseUrl()}/verify-email?token=${emailVerificationToken}`,
+      });
+    }
 
     return successResponse(
       {

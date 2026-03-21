@@ -1,3 +1,4 @@
+"use client";
 import React from "react";
 
 const Billing = () => {
@@ -18,7 +19,8 @@ const Billing = () => {
               type="text"
               name="firstName"
               id="firstName"
-              placeholder="Jhon"
+              placeholder="John"
+              required
               className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
             />
           </div>
@@ -32,36 +34,31 @@ const Billing = () => {
               type="text"
               name="lastName"
               id="lastName"
-              placeholder="Deo"
+              placeholder="Doe"
+              required
               className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
             />
           </div>
         </div>
 
         <div className="mb-5">
-          <label htmlFor="companyName" className="block mb-2.5">
-            Company Name
-          </label>
-
-          <input
-            type="text"
-            name="companyName"
-            id="companyName"
-            className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
-          />
-        </div>
-
-        <div className="mb-5">
           <label htmlFor="countryName" className="block mb-2.5">
-            Country/ Region
-            <span className="text-red">*</span>
+            Country/ Region <span className="text-red">*</span>
           </label>
 
           <div className="relative">
-            <select className="w-full bg-gray-1 rounded-md border border-gray-3 text-dark-4 py-3 pl-5 pr-9 duration-200 appearance-none outline-none focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20">
-              <option value="0">Australia</option>
-              <option value="1">America</option>
-              <option value="2">England</option>
+            <select
+              name="country"
+              id="countryName"
+              required
+              defaultValue="Nepal"
+              className="w-full bg-gray-1 rounded-md border border-gray-3 text-dark-4 py-3 pl-5 pr-9 duration-200 appearance-none outline-none focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
+            >
+              <option value="Nepal">Nepal</option>
+              <option value="India">India</option>
+              <option value="Australia">Australia</option>
+              <option value="America">America</option>
+              <option value="England">England</option>
             </select>
 
             <span className="absolute right-4 top-1/2 -translate-y-1/2 text-dark-4">
@@ -85,54 +82,60 @@ const Billing = () => {
         </div>
 
         <div className="mb-5">
-          <label htmlFor="address" className="block mb-2.5">
-            Street Address
-            <span className="text-red">*</span>
+          <label htmlFor="addressLine1" className="block mb-2.5">
+            Street Address <span className="text-red">*</span>
           </label>
 
           <input
             type="text"
-            name="address"
-            id="address"
+            name="addressLine1"
+            id="addressLine1"
             placeholder="House number and street name"
+            required
             className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
           />
 
           <div className="mt-5">
             <input
               type="text"
-              name="address"
-              id="addressTwo"
+              name="addressLine2"
+              id="addressLine2"
               placeholder="Apartment, suite, unit, etc. (optional)"
               className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
             />
           </div>
         </div>
 
-        <div className="mb-5">
-          <label htmlFor="town" className="block mb-2.5">
-            Town/ City <span className="text-red">*</span>
-          </label>
+        <div className="flex flex-col sm:flex-row gap-5 mb-5">
+          <div className="w-full">
+            <label htmlFor="city" className="block mb-2.5">
+              Town/ City <span className="text-red">*</span>
+            </label>
 
-          <input
-            type="text"
-            name="town"
-            id="town"
-            className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
-          />
-        </div>
+            <input
+              type="text"
+              name="city"
+              id="city"
+              required
+              placeholder="Kathmandu"
+              className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
+            />
+          </div>
 
-        <div className="mb-5">
-          <label htmlFor="country" className="block mb-2.5">
-            Country
-          </label>
+          <div className="w-full">
+            <label htmlFor="postalCode" className="block mb-2.5">
+              Postal Code <span className="text-red">*</span>
+            </label>
 
-          <input
-            type="text"
-            name="country"
-            id="country"
-            className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
-          />
+            <input
+              type="text"
+              name="postalCode"
+              id="postalCode"
+              required
+              placeholder="44600"
+              className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
+            />
+          </div>
         </div>
 
         <div className="mb-5">
@@ -141,9 +144,11 @@ const Billing = () => {
           </label>
 
           <input
-            type="text"
+            type="tel"
             name="phone"
             id="phone"
+            required
+            placeholder="9800000000"
             className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
           />
         </div>
@@ -157,6 +162,7 @@ const Billing = () => {
             type="email"
             name="email"
             id="email"
+            required
             className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
           />
         </div>

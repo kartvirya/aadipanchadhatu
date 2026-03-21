@@ -6,7 +6,6 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -478,23 +477,25 @@ export default function AdminCategories() {
                   className="pl-10"
                 />
               </div>
-              <Select
+              <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Status</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
-              </Select>
-              <Select
+              </select>
+              <select
                 value={parentFilter}
                 onChange={(e) => {
                   setParentFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Categories</option>
                 <option value="null">Top Level Only</option>
@@ -503,14 +504,15 @@ export default function AdminCategories() {
                     {cat.name}
                   </option>
                 ))}
-              </Select>
-              <Select
+              </select>
+              <select
                 value={`${sortBy}-${sortOrder}`}
                 onChange={(e) => {
                   const [by, order] = e.target.value.split("-");
                   setSortBy(by);
                   setSortOrder(order as "asc" | "desc");
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="displayOrder-asc">Order (Low-High)</option>
                 <option value="displayOrder-desc">Order (High-Low)</option>
@@ -518,7 +520,7 @@ export default function AdminCategories() {
                 <option value="name-desc">Name Z-A</option>
                 <option value="createdAt-desc">Newest First</option>
                 <option value="createdAt-asc">Oldest First</option>
-              </Select>
+              </select>
             </div>
 
             {/* Advanced Filters */}

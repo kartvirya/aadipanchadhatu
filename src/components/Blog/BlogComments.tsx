@@ -53,12 +53,12 @@ const BlogComments: React.FC<BlogCommentsProps> = ({ blogId }) => {
       setIsSubmitting(true);
       const response = await fetch(`/api/v1/blogs/${blogId}/comments`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           content: newComment.trim(),
-          // TODO: Add userId when auth is implemented
         }),
       });
 

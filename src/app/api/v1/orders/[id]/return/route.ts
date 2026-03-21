@@ -110,7 +110,11 @@ export async function POST(
                   select: {
                     id: true,
                     title: true,
-                    thumbnail: true,
+                    images: {
+                      where: { isPrimary: true },
+                      take: 1,
+                      select: { imageUrl: true },
+                    },
                   },
                 },
               },
@@ -126,7 +130,25 @@ export async function POST(
       },
     });
 
-    // TODO: Send email notification to customer and admin
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { email: true, fullName: true },
+    });
+    if (user?.email) {
+      const { sendTransactionalEmail } = await import('@/lib/email/mailer');
+      await sendTransactionalEmail({
+        to: user.email,
+        subject: `Return request received — order ${returnRequest.order.orderNumber}`,
+        text: `Hi ${user.fullName || 'customer'},\n\nWe received your return request for order ${returnRequest.order.orderNumber}. Our team will review it shortly.`,
+      });
+    }
+    const { notifyUser } = await import('@/lib/notifications/user-notification');
+    await notifyUser(session.user.id, {
+      type: 'order',
+      title: 'Return request submitted',
+      message: `Return for order ${returnRequest.order.orderNumber} is pending review.`,
+      link: '/my-account',
+    });
 
     return NextResponse.json(
       successResponse({
@@ -137,13 +159,11 @@ export async function POST(
     );
   } catch (error: any) {
     if (error instanceof ZodError) {
-      return NextResponse.json(errorResponse('Validation failed', error.errors), { status: 400 });
+      return errorResponse('Validation failed', 400, error.errors);
     }
 
     console.error('Create return request error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to create return request'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to create return request', 500);
   }
 }
 
@@ -180,7 +200,11 @@ export async function GET(
                   select: {
                     id: true,
                     title: true,
-                    thumbnail: true,
+                    images: {
+                      where: { isPrimary: true },
+                      take: 1,
+                      select: { imageUrl: true },
+                    },
                   },
                 },
               },

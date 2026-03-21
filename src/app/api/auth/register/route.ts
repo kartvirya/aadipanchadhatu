@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     // Create user
     const user = await prisma.user.create({
       data: {
-        fullName: validatedData.name,
+        fullName: validatedData.fullName,
         email: validatedData.email,
         passwordHash: hashedPassword,
         phone: validatedData.phone,
@@ -47,14 +47,17 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // TODO: Send verification email
-    // await sendVerificationEmail(user.email, emailVerificationToken);
+    const { sendTransactionalEmail, appBaseUrl } = await import("@/lib/email/mailer");
+    const base = appBaseUrl();
+    await sendTransactionalEmail({
+      to: user.email,
+      subject: "Verify your SB Vision account",
+      text: `Hi ${user.fullName || ""},\n\nPlease verify your email by opening:\n${base}/verify-email?token=${emailVerificationToken}\n\nIf you did not register, ignore this message.`,
+    });
 
     return successResponse(
-      {
-        user,
-        message: "Registration successful! Please check your email to verify your account.",
-      },
+      { user },
+      "Registration successful! Please check your email to verify your account.",
       201
     );
   } catch (error: any) {

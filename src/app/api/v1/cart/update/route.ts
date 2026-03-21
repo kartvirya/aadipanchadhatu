@@ -1,11 +1,11 @@
 import { NextRequest } from "next/server";
-import { updateCartItemSchema } from "@/lib/validations/cart.schema";
 import { updateCartItem, getCartWithProducts } from "@/lib/services/cart.service";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { z } from "zod";
 
 const updateCartSchema = z.object({
   productId: z.string().uuid(),
+  variantId: z.string().uuid().optional().nullable(),
   quantity: z.number().int().positive(),
 });
 
@@ -27,7 +27,12 @@ export async function PUT(request: NextRequest) {
       return errorResponse("Cart not found", 404);
     }
 
-    updateCartItem(sessionId, validatedData.productId, validatedData.quantity);
+    updateCartItem(
+      sessionId,
+      validatedData.productId,
+      validatedData.quantity,
+      validatedData.variantId ?? null
+    );
     const cart = await getCartWithProducts(sessionId);
 
     return successResponse(cart, "Cart updated successfully");

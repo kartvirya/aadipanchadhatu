@@ -1,5 +1,7 @@
 import { PERMISSIONS, ROLE_PERMISSIONS, type Permission } from "@/lib/validations/user.schema";
 
+export type { Permission };
+
 /**
  * Check if a user has a specific permission
  */

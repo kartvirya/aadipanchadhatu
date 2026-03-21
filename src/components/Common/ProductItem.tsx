@@ -4,8 +4,11 @@ import Image from "next/image";
 import { Product } from "@/types/product";
 import { useModalContext } from "@/app/context/QuickViewModalContext";
 import { updateQuickView } from "@/redux/features/quickView-slice";
-import { addItemToCart } from "@/redux/features/cart-slice";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
+import {
+  addProductToServerCart,
+  syncCartFromServer,
+} from "@/lib/cart/sync-client";
 import { updateproductDetails } from "@/redux/features/product-details";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
@@ -21,14 +24,13 @@ const ProductItem = ({ item }: { item: Product }) => {
     dispatch(updateQuickView({ ...item }));
   };
 
-  // add to cart
-  const handleAddToCart = () => {
-    dispatch(
-      addItemToCart({
-        ...item,
-        quantity: 1,
-      })
-    );
+  const handleAddToCart = async () => {
+    try {
+      await addProductToServerCart(String(item.id), 1);
+      await syncCartFromServer(dispatch);
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Could not add to cart");
+    }
   };
 
   const handleItemToWishList = () => {

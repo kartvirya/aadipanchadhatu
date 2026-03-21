@@ -13,16 +13,18 @@ const LatestPosts = ({ blogs }) => {
         <div className="flex flex-col gap-6">
           {/* <!-- post item --> */}
 
-          {blogs.slice(0, 3).map((blog, key) => (
-            <div className="flex items-center gap-4" key={key}>
+          {blogs.slice(0, 3).map((blog, key) => {
+            const href = blog.slug ? `/blogs/${blog.slug}` : "/blogs/blog-details-with-sidebar";
+            return (
+            <div className="flex items-center gap-4" key={blog.id || key}>
               <Link
-                href="/blogs/blog-details-with-sidebar"
+                href={href}
                 className="max-w-[110px] w-full rounded-[10px] overflow-hidden"
               >
                 <Image
-                  src={blog.img}
+                  src={blog.img || "/images/blog/placeholder.jpg"}
                   alt="blog"
-                  className="rounded-[10px] w-full"
+                  className="rounded-[10px] w-full object-cover"
                   width={110}
                   height={80}
                 />
@@ -30,30 +32,25 @@ const LatestPosts = ({ blogs }) => {
 
               <div>
                 <h3 className="text-dark leading-[22px] ease-out duration-200 mb-1.5 hover:text-blue">
-                  <Link href="/blogs/blog-details-with-sidebar">{blog.title}</Link>
+                  <Link href={href}>{blog.title}</Link>
                 </h3>
 
                 <span className="flex items-center gap-3">
-                  <a
-                    href="#"
-                    className="text-custom-xs ease-out duration-200 hover:text-blue"
-                  >
+                  <span className="text-custom-xs text-gray-6">
                     {blog.date}
-                  </a>
-
-                  {/* <!-- divider --> */}
+                  </span>
                   <span className="block w-px h-4 bg-gray-4"></span>
-
-                  <a
-                    href="#"
-                    className="text-custom-xs ease-out duration-200 hover:text-blue"
-                  >
-                    {blog.views}k Views
-                  </a>
+                  <span className="text-custom-xs text-gray-6">
+                    {typeof blog.views === "number" && blog.views >= 1000
+                      ? `${(blog.views / 1000).toFixed(0)}k`
+                      : blog.views}
+                    {" "}Views
+                  </span>
                 </span>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

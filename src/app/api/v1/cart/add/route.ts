@@ -17,15 +17,15 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const validatedData = addToCartSchema.parse(body);
+    let variantId = validatedData.variantId ?? null;
 
-    // Verify product exists and get details
     const product = await prisma.product.findUnique({
       where: { id: validatedData.productId },
       include: {
         images: {
-          where: { isPrimary: true },
-          take: 1,
+          orderBy: { displayOrder: "asc" },
         },
+        variants: true,
       },
     });
 
@@ -37,19 +37,46 @@ export async function POST(request: NextRequest) {
       return errorResponse("Product is not available", 400);
     }
 
-    if (product.stockQuantity < validatedData.quantity) {
-      return errorResponse("Insufficient stock", 400);
+    let unitPrice: number;
+    let title: string;
+    let imageUrl: string | undefined;
+    const primary =
+      product.images.find((im) => im.isPrimary) || product.images[0];
+
+    if (product.variants.length > 0 && !variantId) {
+      const def = product.variants.find((v) => v.isDefault) || product.variants[0];
+      variantId = def.id;
     }
 
-    const price = product.discountedPrice || product.price;
+    if (variantId) {
+      const variant = product.variants.find((v) => v.id === variantId);
+      if (!variant) {
+        return errorResponse("Variant not found", 404);
+      }
+      if (variant.stockQuantity < validatedData.quantity) {
+        return errorResponse("Insufficient stock for this variant", 400);
+      }
+      unitPrice = Number(variant.discountedPrice ?? variant.price);
+      title = `${product.title} — ${variant.name}`;
+      imageUrl = primary?.imageUrl;
+    } else {
+      if (product.stockQuantity < validatedData.quantity) {
+        return errorResponse("Insufficient stock", 400);
+      }
+      unitPrice = Number(product.discountedPrice ?? product.price);
+      title = product.title;
+      imageUrl = primary?.imageUrl;
+    }
+
     const sessionId = getSessionId(request);
 
     addToCart(sessionId, {
       productId: product.id,
+      variantId,
       quantity: validatedData.quantity,
-      unitPrice: Number(price),
-      title: product.title,
-      imageUrl: product.images[0]?.imageUrl,
+      unitPrice,
+      title,
+      imageUrl,
     });
 
     const cart = await getCartWithProducts(sessionId);
@@ -58,7 +85,7 @@ export async function POST(request: NextRequest) {
     response.cookies.set("cart-session-id", sessionId, {
       httpOnly: true,
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7,
     });
 
     return response;

@@ -512,6 +512,184 @@ POST /payments/esewa/failure
 (Called by eSewa - internal use)
 ```
 
+## Health Check
+
+#### Get Health Status
+```
+GET /api/health
+Access: Public (no auth)
+Response: {
+  "status": "ok" | "error",
+  "timestamp": "ISO string",
+  "database": "connected" | "disconnected"
+}
+Returns 503 if database is disconnected.
+```
+
+## CMS APIs (Public)
+
+#### Get Site Settings
+```
+GET /cms/settings
+Query Parameters:
+  - group: string (optional)
+  - key: string (optional)
+Returns public settings as key-value map.
+```
+
+#### Get Content Blocks
+```
+GET /cms/content-blocks
+Query Parameters:
+  - identifier: string (optional) - Get specific block
+```
+
+#### Get Banners
+```
+GET /cms/banners
+```
+
+#### Get Promotions
+```
+GET /cms/promotions
+Query Parameters:
+  - position: string (e.g., "banner", "countdown")
+  - limit: number
+```
+
+#### Get Testimonials
+```
+GET /testimonials
+Query Parameters:
+  - limit: number
+```
+
+## User APIs (continued)
+
+### Notifications
+
+#### List Notifications
+```
+GET /user/notifications
+Query Parameters:
+  - page: number
+  - limit: number
+```
+
+#### Mark Notification as Read
+```
+PUT /user/notifications/[id]/read
+```
+
+#### Mark All as Read
+```
+PUT /user/notifications/read-all
+```
+
+#### Delete Notification
+```
+DELETE /user/notifications/[id]
+```
+
+#### Get Unread Count
+```
+GET /user/notifications/unread-count
+```
+
+## Product APIs
+
+### Product Feedback (Reviews)
+```
+GET /products/[id]/feedback
+POST /products/[id]/feedback
+Body: { "rating": number, "content": "string" }
+PUT /products/[id]/feedback/[feedbackId]
+DELETE /products/[id]/feedback/[feedbackId]
+POST /products/[id]/feedback/[feedbackId]/helpful
+```
+
+### Product Q&A
+```
+GET /products/[id]/questions
+POST /products/[id]/questions
+Body: { "question": "string" }
+POST /products/[id]/questions/[questionId]/answers/[answerId]/helpful
+```
+
+### Product Variants
+```
+GET /products/[id]/variants
+GET /products/[id]/variants/[variantId]
+```
+
+## Other Public APIs
+
+#### Search
+```
+GET /search
+Query Parameters:
+  - q: string
+  - limit: number
+```
+
+#### Submit Contact
+```
+POST /contacts
+Body: { "name": "string", "email": "string", "subject": "string", "message": "string" }
+```
+
+#### Newsletter
+```
+POST /newsletter/subscribe
+Body: { "email": "string" }
+POST /newsletter/unsubscribe
+POST /newsletter/verify
+```
+
+## Admin CMS APIs
+
+#### Site Settings
+```
+GET /admin/cms/settings
+POST /admin/cms/settings
+Body: { "key": "string", "value": "string", "type": "text|number|boolean|json|url|email", "group": "string", "isPublic": boolean }
+PUT /admin/cms/settings/[id]
+Body: { "value": "string", "type": "string", "group": "string", "isPublic": boolean }
+DELETE /admin/cms/settings/[id]
+```
+
+#### Banners
+```
+GET /admin/cms/banners
+POST /admin/cms/banners
+PUT /admin/cms/banners/[id]
+DELETE /admin/cms/banners/[id]
+```
+
+#### Promotions
+```
+GET /admin/cms/promotions
+POST /admin/cms/promotions
+PUT /admin/cms/promotions/[id]
+DELETE /admin/cms/promotions/[id]
+```
+
+#### Content Blocks
+```
+GET /admin/cms/content-blocks
+POST /admin/cms/content-blocks
+PUT /admin/cms/content-blocks/[id]
+DELETE /admin/cms/content-blocks/[id]
+```
+
+#### Testimonials
+```
+GET /admin/testimonials
+POST /admin/testimonials
+PUT /admin/testimonials/[id]
+DELETE /admin/testimonials/[id]
+```
+
 ## Status Codes
 
 - `200` - Success
@@ -522,3 +700,4 @@ POST /payments/esewa/failure
 - `404` - Not Found
 - `429` - Too Many Requests
 - `500` - Internal Server Error
+- `503` - Service Unavailable (e.g., health check when DB down)

@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Save, Shield, Package, MapPin, Heart, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getPermissionsByResource, getDefaultPermissionsForRole } from "@/lib/utils/permissions";
+import type { Permission } from "@/lib/validations/user.schema";
 
 interface User {
   id: string;
@@ -152,7 +152,7 @@ export default function EditUserPage() {
     });
   };
 
-  const handlePermissionToggle = (permission: string) => {
+  const handlePermissionToggle = (permission: Permission) => {
     setFormData((prev) => {
       const permissions = prev.permissions.includes(permission)
         ? prev.permissions.filter((p) => p !== permission)
@@ -293,16 +293,17 @@ export default function EditUserPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>
-                <Select
+                <select
                   id="role"
                   name="role"
                   value={formData.role}
                   onChange={(e) => handleRoleChange(e.target.value)}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="customer">Customer</option>
                   <option value="staff">Staff</option>
                   <option value="admin">Admin</option>
-                </Select>
+                </select>
               </div>
 
               <div className="space-y-2">

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
 
-const CustomSelect = ({ options }) => {
+const CustomSelect = ({ options, onSelect, onChange }: { options: any[]; onSelect?: (option: any) => void; onChange?: (option: any) => void }) => {
+  const callback = onSelect || onChange;
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedOption, setSelectedOption] = useState(options[0]);
+  const [selectedOption, setSelectedOption] = useState(options?.[0]);
   const selectRef = useRef(null);
 
-  // Function to close the dropdown when a click occurs outside the component
   const handleClickOutside = (event) => {
     if (selectRef.current && !selectRef.current.contains(event.target)) {
       setIsOpen(false);
@@ -13,14 +13,15 @@ const CustomSelect = ({ options }) => {
   };
 
   useEffect(() => {
-    // Add a click event listener to the document
     document.addEventListener("click", handleClickOutside);
-
-    // Clean up the event listener when the component unmounts
-    return () => {
-      document.removeEventListener("click", handleClickOutside);
-    };
+    return () => document.removeEventListener("click", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (options?.[0] && !selectedOption) {
+      setSelectedOption(options[0]);
+    }
+  }, [options]);
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
@@ -28,6 +29,7 @@ const CustomSelect = ({ options }) => {
 
   const handleOptionClick = (option) => {
     setSelectedOption(option);
+    callback?.(option);
     toggleDropdown();
   };
 

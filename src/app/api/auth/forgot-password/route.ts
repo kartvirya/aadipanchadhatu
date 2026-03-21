@@ -34,13 +34,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // TODO: Send password reset email
-    // const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${resetToken}`;
-    // await sendPasswordResetEmail(user.email, resetUrl);
+    const { sendTransactionalEmail, appBaseUrl } = await import("@/lib/email/mailer");
+    const base = appBaseUrl();
+    await sendTransactionalEmail({
+      to: user.email,
+      subject: "Reset your SB Vision password",
+      text: `Hi,\n\nReset your password using this link (valid 1 hour):\n${base}/reset-password?token=${resetToken}\n\nIf you did not request this, ignore this email.`,
+    });
 
     return successResponse({
       message: "If an account with that email exists, a password reset link has been sent.",
-      // For development only - remove in production
       ...(process.env.NODE_ENV === "development" && { resetToken }),
     });
   } catch (error: any) {

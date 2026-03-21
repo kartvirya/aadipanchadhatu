@@ -1,22 +1,31 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 
 import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
-import {
-  removeItemFromCart,
-  selectTotalPrice,
-} from "@/redux/features/cart-slice";
-import { useAppSelector } from "@/redux/store";
+import { selectTotalPrice } from "@/redux/features/cart-slice";
+import { useAppDispatch, useAppSelector } from "@/redux/store";
 import { useSelector } from "react-redux";
 import SingleItem from "./SingleItem";
 import Link from "next/link";
 import EmptyCart from "./EmptyCart";
+import { syncCartFromServer } from "@/lib/cart/sync-client";
 
 const CartSidebarModal = () => {
+  const dispatch = useAppDispatch();
   const { isCartModalOpen, closeCartModal } = useCartModalContext();
   const cartItems = useAppSelector((state) => state.cartReducer.items);
 
   const totalPrice = useSelector(selectTotalPrice);
+
+  useEffect(() => {
+    syncCartFromServer(dispatch);
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (isCartModalOpen) {
+      syncCartFromServer(dispatch);
+    }
+  }, [dispatch, isCartModalOpen]);
 
   useEffect(() => {
     // closing modal while clicking outside
@@ -78,11 +87,10 @@ const CartSidebarModal = () => {
             <div className="flex flex-col gap-6">
               {/* <!-- cart item --> */}
               {cartItems.length > 0 ? (
-                cartItems.map((item, key) => (
+                cartItems.map((item) => (
                   <SingleItem
-                    key={key}
+                    key={`${item.id}-${item.variantId ?? ""}`}
                     item={item}
-                    removeItemFromCart={removeItemFromCart}
                   />
                 ))
               ) : (
@@ -95,7 +103,9 @@ const CartSidebarModal = () => {
             <div className="flex items-center justify-between gap-5 mb-6">
               <p className="font-medium text-xl text-dark">Subtotal:</p>
 
-              <p className="font-medium text-xl text-dark">${totalPrice}</p>
+              <p className="font-medium text-xl text-dark">
+                Rs {totalPrice.toFixed(2)}
+              </p>
             </div>
 
             <div className="flex items-center gap-4">

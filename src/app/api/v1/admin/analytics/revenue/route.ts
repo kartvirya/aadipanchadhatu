@@ -53,10 +53,10 @@ export async function GET(req: NextRequest) {
       },
       select: {
         id: true,
-        total: true,
+        totalAmount: true,
         subtotal: true,
         shippingCost: true,
-        discount: true,
+        discountAmount: true,
         createdAt: true,
       },
       orderBy: {
@@ -90,7 +90,7 @@ export async function GET(req: NextRequest) {
         };
       }
 
-      revenueByPeriod[key].revenue += Number(order.total);
+      revenueByPeriod[key].revenue += Number(order.totalAmount);
       revenueByPeriod[key].orders += 1;
     });
 
@@ -103,7 +103,7 @@ export async function GET(req: NextRequest) {
     const timeSeries = Object.values(revenueByPeriod);
 
     // Calculate totals
-    const totalRevenue = orders.reduce((sum, order) => sum + Number(order.total), 0);
+    const totalRevenue = orders.reduce((sum, order) => sum + Number(order.totalAmount), 0);
     const totalOrders = orders.length;
     const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
@@ -123,7 +123,7 @@ export async function GET(req: NextRequest) {
     });
 
     const previousRevenue = previousOrders.reduce(
-      (sum, order) => sum + Number(order.total),
+      (sum, order) => sum + Number(order.totalAmount),
       0
     );
     const revenueGrowth =

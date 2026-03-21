@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { calculateShippingCost } from "@/lib/integrations/elitelogistics/client";
+import type { ShippingAddress } from "@/lib/integrations/elitelogistics/types";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { z } from "zod";
 
@@ -22,9 +23,20 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validatedData = calculateShippingSchema.parse(body);
 
+    const destination: ShippingAddress = {
+      name: validatedData.destination.name,
+      phone: validatedData.destination.phone,
+      addressLine1: validatedData.destination.addressLine1,
+      addressLine2: validatedData.destination.addressLine2,
+      city: validatedData.destination.city,
+      state: validatedData.destination.state,
+      postalCode: validatedData.destination.postalCode,
+      country: validatedData.destination.country ?? "Nepal",
+    };
+
     const result = await calculateShippingCost({
       weight: validatedData.weight,
-      destination: validatedData.destination,
+      destination,
     });
 
     return successResponse(result);

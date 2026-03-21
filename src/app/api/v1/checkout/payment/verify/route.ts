@@ -54,16 +54,7 @@ export async function POST(request: NextRequest) {
           },
         });
 
-        // Clear user's cart after successful payment
-        if (order.userId) {
-          await prisma.cartItem.deleteMany({
-            where: {
-              cart: {
-                userId: order.userId,
-              },
-            },
-          });
-        }
+        // Cart is stored in-memory/Redux; frontend clears it on success page
 
         return successResponse({
           message: "Payment verified successfully",

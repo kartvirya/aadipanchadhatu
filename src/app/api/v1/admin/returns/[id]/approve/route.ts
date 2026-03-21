@@ -86,8 +86,37 @@ export async function POST(
       },
     });
 
-    // TODO: Initiate refund process
-    // TODO: Send notification to customer
+    const { restoreStock, restoreVariantStock } = await import('@/lib/services/inventory.service');
+    for (const ri of updatedReturn.items) {
+      const snap = ri.orderItem.productSnapshot as { variantId?: string };
+      try {
+        if (snap?.variantId) {
+          await restoreVariantStock(snap.variantId, ri.quantity, 'return', returnId);
+        } else if (ri.orderItem.productId) {
+          await restoreStock(ri.orderItem.productId, ri.quantity, 'return', returnId);
+        }
+      } catch (e) {
+        console.error('Restock on return approve:', e);
+      }
+    }
+
+    if (updatedReturn.user?.email) {
+      const { sendTransactionalEmail } = await import('@/lib/email/mailer');
+      await sendTransactionalEmail({
+        to: updatedReturn.user.email,
+        subject: `Return approved — order ${updatedReturn.order.orderNumber}`,
+        text: `Hi ${updatedReturn.user.fullName || 'customer'},\n\nYour return for order ${updatedReturn.order.orderNumber} has been approved. Refund amount: ${refundAmount}. If you paid digitally, please allow time for the refund to appear on your statement.`,
+      });
+    }
+    if (updatedReturn.userId) {
+      const { notifyUser } = await import('@/lib/notifications/user-notification');
+      await notifyUser(updatedReturn.userId, {
+        type: 'order',
+        title: 'Return approved',
+        message: `Your return for order ${updatedReturn.order.orderNumber} was approved.`,
+        link: '/my-account',
+      });
+    }
 
     return NextResponse.json(
       successResponse({

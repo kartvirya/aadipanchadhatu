@@ -137,6 +137,31 @@ async function main() {
   });
   console.log('✅ Blog created:', blog.title);
 
+  // Create test coupon for checkout
+  const now = new Date();
+  const validFrom = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const validUntil = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  await prisma.coupon.upsert({
+    where: { code: 'SAVE10' },
+    update: {},
+    create: {
+      code: 'SAVE10',
+      discountType: 'percentage',
+      discountValue: 10,
+      minimumAmount: 500,
+      maximumDiscount: 500,
+      usageLimit: 100,
+      validFrom,
+      validUntil,
+      isActive: true,
+    },
+  });
+  console.log('✅ Test coupon created: SAVE10 (10% off, min Rs 500)');
+
+  // Seed CMS content (banners, promotions, content blocks, testimonials)
+  const seedContentManagement = require('./seed-content');
+  await seedContentManagement(prisma);
+
   console.log('\n🎉 Database seed completed successfully!');
   console.log('\n📝 Login credentials:');
   console.log('   Admin: admin@sbvision.com.np / admin123');

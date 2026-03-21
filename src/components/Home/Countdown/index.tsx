@@ -1,6 +1,5 @@
-"use client";
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
+// Re-export dynamic countdown component
+export { default } from './DynamicCountdown';
 
 const CounDown = () => {
   const [days, setDays] = useState(0);

@@ -17,12 +17,13 @@ export async function DELETE(
   try {
     const resolvedParams = await params;
     const sessionId = getSessionId(request);
+    const variantId = request.nextUrl.searchParams.get("variantId");
 
     if (!sessionId) {
       return errorResponse("Cart not found", 404);
     }
 
-    removeFromCart(sessionId, resolvedParams.productId);
+    removeFromCart(sessionId, resolvedParams.productId, variantId || null);
     const cart = await getCartWithProducts(sessionId);
 
     return successResponse(cart, "Item removed from cart");

@@ -52,6 +52,7 @@ model User {
   processedReturns      OrderReturn[] @relation("ProcessedReturns")
   recentlyViewed        RecentlyViewed[]
   notifications         Notification[]
+  productComparisons    ProductComparison[]
 
   @@index([role])
   @@index([isActive])
@@ -126,6 +127,7 @@ model Product {
   wishlistItems         WishlistItem[]
   feedbacks             ProductFeedback[]
   recentlyViewed        RecentlyViewed[]
+  productComparisons    ProductComparison[]
 
   @@index([slug])
   @@index([categoryId])
@@ -457,4 +459,122 @@ model NewsletterSubscription {
   @@index([email])
   @@index([isActive])
   @@map("newsletter_subscriptions")
+}
+
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique // 'company_name', 'contact_email', 'phone', 'address', etc.
+  value     String   @db.Text
+  type      String   @default("text") // 'text', 'number', 'boolean', 'json', 'url', 'email'
+  group     String?  // 'contact', 'social', 'business', etc.
+  isPublic  Boolean  @default(true) @map("is_public") // Whether visible to frontend
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([key])
+  @@index([group])
+  @@index([isPublic])
+  @@map("site_settings")
+}
+
+model Banner {
+  id          String    @id @default(uuid())
+  type        String    @default("hero") // 'hero', 'promo', 'announcement'
+  title       String
+  subtitle    String?
+  description String?   @db.Text
+  imageUrl    String    @map("image_url")
+  linkUrl     String?   @map("link_url")
+  buttonText  String?   @map("button_text")
+  position    String?   @default("center") // 'left', 'center', 'right'
+  isActive    Boolean   @default(true) @map("is_active")
+  displayOrder Int      @default(0) @map("display_order")
+  startDate   DateTime? @map("start_date")
+  endDate     DateTime? @map("end_date")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@index([type])
+  @@index([isActive])
+  @@index([displayOrder])
+  @@index([startDate, endDate])
+  @@map("banners")
+}
+
+model Promotion {
+  id              String    @id @default(uuid())
+  title           String
+  description     String?   @db.Text
+  discountType    String    @default("percentage") // 'percentage', 'fixed', 'bogo'
+  discountValue   Decimal?  @map("discount_value") @db.Decimal(10, 2)
+  imageUrl        String?   @map("image_url")
+  linkUrl         String?   @map("link_url")
+  buttonText      String?   @map("button_text")
+  backgroundColor String?   @map("background_color") @default("#F5F5F7")
+  textColor      String?   @map("text_color") @default("#000000")
+  position       String    @default("banner") // 'banner', 'sidebar', 'popup'
+  isActive       Boolean   @default(true) @map("is_active")
+  displayOrder   Int       @default(0) @map("display_order")
+  startDate      DateTime? @map("start_date")
+  endDate        DateTime? @map("end_date")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([position])
+  @@index([isActive])
+  @@index([displayOrder])
+  @@index([startDate, endDate])
+  @@map("promotions")
+}
+
+model ContentBlock {
+  id         String    @id @default(uuid())
+  identifier String    @unique // 'hero_section', 'countdown_offer', 'newsletter_cta'
+  title      String
+  content    Json?     // Flexible content structure
+  imageUrl   String?   @map("image_url")
+  metadata   Json?     // Additional configuration data
+  isActive   Boolean   @default(true) @map("is_active")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@index([isActive])
+  @@map("content_blocks")
+}
+
+model Testimonial {
+  id           String   @id @default(uuid())
+  customerName String   @map("customer_name")
+  customerRole String?  @map("customer_role")
+  customerImage String? @map("customer_image")
+  review       String   @db.Text
+  rating       Int      @default(5) // 1-5 stars
+  displayOrder Int      @default(1) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive])
+  @@index([displayOrder])
+  @@map("testimonials")
+}
+
+model ProductComparison {
+  id           String   @id @default(uuid())
+  userId       String?  @map("user_id")
+  sessionId    String?  @map("session_id")
+  productId    String   @map("product_id")
+  addedAt      DateTime @default(now()) @map("added_at")
+
+  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@unique([sessionId, productId])
+  @@index([userId])
+  @@index([sessionId])
+  @@index([productId])
+  @@index([addedAt])
+  @@map("product_comparisons")
 }

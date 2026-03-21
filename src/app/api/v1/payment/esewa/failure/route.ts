@@ -12,9 +12,6 @@ export async function GET(request: NextRequest) {
         where: { id: pid },
         data: {
           paymentStatus: "failed",
-          paymentDetails: {
-            error: "Payment cancelled by user",
-          },
         },
       });
     }

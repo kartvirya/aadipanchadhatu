@@ -87,7 +87,7 @@ export async function getInventoryTransactions(
 export async function adjustInventory(
   productId: string,
   quantity: number,
-  transactionType: "purchase" | "adjustment" | "return",
+  transactionType: "purchase" | "adjustment" | "return" | "sale",
   notes?: string,
   createdById?: string,
   referenceType?: string,
@@ -108,6 +108,8 @@ export async function adjustInventory(
     newQuantity += quantity;
   } else if (transactionType === "adjustment") {
     newQuantity = quantity; // Adjustment sets absolute value
+  } else if (transactionType === "sale") {
+    newQuantity += quantity; // quantity is negative for deductStock
   }
 
   if (newQuantity < 0) {
@@ -215,4 +217,58 @@ export async function restoreStock(
     referenceType,
     referenceId
   );
+}
+
+export async function deductVariantStock(
+  variantId: string,
+  quantity: number,
+  referenceType: string,
+  referenceId: string
+) {
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: variantId },
+    include: { product: true },
+  });
+  if (!variant) throw new Error("Variant not found");
+  if (variant.stockQuantity < quantity) throw new Error("Insufficient variant stock");
+  await prisma.productVariant.update({
+    where: { id: variantId },
+    data: { stockQuantity: variant.stockQuantity - quantity },
+  });
+  await prisma.inventoryTransaction.create({
+    data: {
+      productId: variant.productId,
+      transactionType: "sale",
+      quantity: -quantity,
+      referenceType,
+      referenceId,
+      notes: `Variant ${variant.sku} (${variant.name})`,
+    },
+  });
+}
+
+export async function restoreVariantStock(
+  variantId: string,
+  quantity: number,
+  referenceType: string,
+  referenceId: string
+) {
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: variantId },
+  });
+  if (!variant) throw new Error("Variant not found");
+  await prisma.productVariant.update({
+    where: { id: variantId },
+    data: { stockQuantity: variant.stockQuantity + quantity },
+  });
+  await prisma.inventoryTransaction.create({
+    data: {
+      productId: variant.productId,
+      transactionType: "return",
+      quantity,
+      referenceType,
+      referenceId,
+      notes: `Variant restocked ${variant.sku}`,
+    },
+  });
 }

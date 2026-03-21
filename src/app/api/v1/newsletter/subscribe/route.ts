@@ -40,16 +40,18 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // TODO: Send verification email with token
-      const verificationLink = `${process.env.NEXT_PUBLIC_APP_URL}/newsletter/verify?token=${token}`;
+      const { sendTransactionalEmail, appBaseUrl } = await import('@/lib/email/mailer');
+      const verificationLink = `${appBaseUrl()}/newsletter/verify?token=${token}`;
+      await sendTransactionalEmail({
+        to: subscription.email,
+        subject: 'Confirm your newsletter subscription',
+        text: `Please confirm: ${verificationLink}`,
+      });
 
       return NextResponse.json(
         successResponse({
           message: 'Subscription reactivated. Please check your email to verify.',
-          subscription: {
-            email: subscription.email,
-            verificationLink, // Remove in production
-          },
+          subscription: { email: subscription.email },
         })
       );
     }
@@ -65,16 +67,18 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // TODO: Send verification email
-    const verificationLink = `${process.env.NEXT_PUBLIC_APP_URL}/newsletter/verify?token=${token}`;
+    const { sendTransactionalEmail, appBaseUrl } = await import('@/lib/email/mailer');
+    const verificationLink = `${appBaseUrl()}/newsletter/verify?token=${token}`;
+    await sendTransactionalEmail({
+      to: subscription.email,
+      subject: 'Confirm your newsletter subscription',
+      text: `Please confirm: ${verificationLink}`,
+    });
 
     return NextResponse.json(
       successResponse({
         message: 'Subscription successful! Please check your email to verify.',
-        subscription: {
-          email: subscription.email,
-          verificationLink, // Remove in production
-        },
+        subscription: { email: subscription.email },
       }),
       { status: 201 }
     );

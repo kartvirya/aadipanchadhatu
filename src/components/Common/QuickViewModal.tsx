@@ -3,7 +3,10 @@ import React, { useEffect, useState } from "react";
 
 import { useModalContext } from "@/app/context/QuickViewModalContext";
 import { AppDispatch, useAppSelector } from "@/redux/store";
-import { addItemToCart } from "@/redux/features/cart-slice";
+import {
+  addProductToServerCart,
+  syncCartFromServer,
+} from "@/lib/cart/sync-client";
 import { useDispatch } from "react-redux";
 import Image from "next/image";
 import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
@@ -29,16 +32,16 @@ const QuickViewModal = () => {
     openPreviewModal();
   };
 
-  // add to cart
-  const handleAddToCart = () => {
-    dispatch(
-      addItemToCart({
-        ...product,
-        quantity,
-      })
-    );
-
-    closeModal();
+  const handleAddToCart = async () => {
+    const id = product.id ?? product.slug;
+    if (!id) return;
+    try {
+      await addProductToServerCart(String(id), quantity);
+      await syncCartFromServer(dispatch);
+      closeModal();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Could not add to cart");
+    }
   };
 
   useEffect(() => {

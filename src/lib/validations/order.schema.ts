@@ -22,6 +22,7 @@ export const createOrderSchema = z.object({
     country: z.string().default("Nepal"),
   }),
   paymentMethod: z.enum(["esewa", "cod"]),
+  shippingCost: z.number().min(0).optional(),
   notes: z.string().optional(),
   couponCode: z.string().optional(),
 });

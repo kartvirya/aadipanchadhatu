@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -403,24 +402,26 @@ export default function AdminBlogs() {
                   className="pl-10"
                 />
               </div>
-              <Select
+              <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Status</option>
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
                 <option value="archived">Archived</option>
-              </Select>
-              <Select
+              </select>
+              <select
                 value={categoryFilter}
                 onChange={(e) => {
                   setCategoryFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Categories</option>
                 {blogCategories.map((cat) => (
@@ -428,13 +429,14 @@ export default function AdminBlogs() {
                     {cat.name}
                   </option>
                 ))}
-              </Select>
-              <Select
+              </select>
+              <select
                 value={authorFilter}
                 onChange={(e) => {
                   setAuthorFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Authors</option>
                 {authors.map((author) => (
@@ -442,14 +444,15 @@ export default function AdminBlogs() {
                     {author.fullName || author.email}
                   </option>
                 ))}
-              </Select>
-              <Select
+              </select>
+              <select
                 value={`${sortBy}-${sortOrder}`}
                 onChange={(e) => {
                   const [by, order] = e.target.value.split("-");
                   setSortBy(by);
                   setSortOrder(order as "asc" | "desc");
                 }}
+                className="h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="createdAt-desc">Newest First</option>
                 <option value="createdAt-asc">Oldest First</option>
@@ -460,7 +463,7 @@ export default function AdminBlogs() {
                 <option value="publishedAt-desc">Recently Published</option>
                 <option value="readingTime-asc">Shortest Read</option>
                 <option value="readingTime-desc">Longest Read</option>
-              </Select>
+              </select>
             </div>
 
             {/* Advanced Filters */}
@@ -505,17 +508,18 @@ export default function AdminBlogs() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Featured</Label>
-                    <Select
+                    <select
                       value={featuredFilter}
                       onChange={(e) => {
                         setFeaturedFilter(e.target.value);
                         setPage(1);
                       }}
+                      className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
                       <option value="">All</option>
                       <option value="true">Featured Only</option>
                       <option value="false">Not Featured</option>
-                    </Select>
+                    </select>
                   </div>
 
                   <div className="space-y-2">
@@ -806,12 +810,12 @@ export default function AdminBlogs() {
                       </TableCell>
                       <TableCell>
                         {editingBlog === blog.id ? (
-                          <Select
+                          <select
                             value={editValues.status || ""}
                             onChange={(e) =>
                               setEditValues({ ...editValues, status: e.target.value })
                             }
-                            className="w-32"
+                            className="w-32 h-9 rounded-md border border-input bg-background px-2 py-1 text-sm"
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
                                 handleQuickEditSave(blog.id);
@@ -823,7 +827,7 @@ export default function AdminBlogs() {
                             <option value="draft">Draft</option>
                             <option value="published">Published</option>
                             <option value="archived">Archived</option>
-                          </Select>
+                          </select>
                         ) : (
                           <button
                             type="button"

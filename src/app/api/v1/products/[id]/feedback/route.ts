@@ -33,6 +33,7 @@ export async function GET(
           id: true,
           rating: true,
           content: true,
+          helpfulCount: true,
           createdAt: true,
           user: {
             select: {

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -352,47 +351,59 @@ export default function AdminUsers() {
                   className="pl-10"
                 />
               </div>
-              <Select
+              <select
+                id="roleFilter"
+                name="roleFilter"
                 value={roleFilter}
                 onChange={(e) => {
                   setRoleFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Roles</option>
                 <option value="customer">Customer</option>
                 <option value="staff">Staff</option>
                 <option value="admin">Admin</option>
-              </Select>
-              <Select
+              </select>
+              <select
+                id="statusFilter"
+                name="statusFilter"
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Status</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
-              </Select>
-              <Select
+              </select>
+              <select
+                id="verifiedFilter"
+                name="verifiedFilter"
                 value={verifiedFilter}
                 onChange={(e) => {
                   setVerifiedFilter(e.target.value);
                   setPage(1);
                 }}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="">All Verification</option>
                 <option value="verified">Verified</option>
                 <option value="unverified">Unverified</option>
-              </Select>
-              <Select
+              </select>
+              <select
+                id="sortBy"
+                name="sortBy"
                 value={`${sortBy}-${sortOrder}`}
                 onChange={(e) => {
                   const [by, order] = e.target.value.split("-");
                   setSortBy(by);
                   setSortOrder(order as "asc" | "desc");
                 }}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
                 <option value="createdAt-desc">Newest First</option>
                 <option value="createdAt-asc">Oldest First</option>
@@ -402,7 +413,7 @@ export default function AdminUsers() {
                 <option value="fullName-desc">Name Z-A</option>
                 <option value="role-asc">Role A-Z</option>
                 <option value="role-desc">Role Z-A</option>
-              </Select>
+              </select>
             </div>
 
             {/* Advanced Filters */}
@@ -473,20 +484,22 @@ export default function AdminUsers() {
                 {selectedUsers.length} user(s) selected
               </span>
               <div className="flex gap-2">
-                <Select
+                <select
+                  id="bulkRoleSelect"
+                  name="bulkRoleSelect"
                   value=""
                   onChange={(e) => {
                     if (e.target.value) {
                       handleBulkRoleUpdate(e.target.value);
                     }
                   }}
-                  className="w-40"
+                  className="h-10 w-40 rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">Change Role...</option>
                   <option value="customer">Set as Customer</option>
                   <option value="staff">Set as Staff</option>
                   <option value="admin">Set as Admin</option>
-                </Select>
+                </select>
                 <Button
                   variant="outline"
                   size="sm"
@@ -675,12 +688,13 @@ export default function AdminUsers() {
                       </TableCell>
                       <TableCell>
                         {editingUser === user.id ? (
-                          <Select
+                          <select
+                            id={`role-edit-${user.id}`}
+                            name={`role-edit-${user.id}`}
                             value={editValues.role || ""}
                             onChange={(e) =>
                               setEditValues({ ...editValues, role: e.target.value })
                             }
-                            className="w-32"
                             onKeyDown={(e) => {
                               if (e.key === "Enter") {
                                 handleQuickEditSave(user.id);
@@ -688,11 +702,12 @@ export default function AdminUsers() {
                                 handleQuickEditCancel();
                               }
                             }}
+                            className="h-10 w-32 rounded-md border border-input bg-background px-3 py-2 text-sm"
                           >
                             <option value="customer">Customer</option>
                             <option value="staff">Staff</option>
                             <option value="admin">Admin</option>
-                          </Select>
+                          </select>
                         ) : (
                           <Badge
                             variant={getRoleVariant(user.role) as any}

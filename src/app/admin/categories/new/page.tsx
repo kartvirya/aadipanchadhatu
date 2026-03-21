@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ImageDropzone from "@/components/admin/ImageDropzone";
 import { ArrowLeft, Save } from "lucide-react";
@@ -203,11 +202,12 @@ export default function NewCategoryPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="parentId">Parent Category</Label>
-                <Select
+                <select
                   id="parentId"
                   name="parentId"
                   value={formData.parentId}
                   onChange={handleChange}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">No Parent (Top Level)</option>
                   {categories
@@ -217,7 +217,7 @@ export default function NewCategoryPage() {
                         {cat.name}
                       </option>
                     ))}
-                </Select>
+                </select>
               </div>
 
               <div className="space-y-2">
@@ -237,15 +237,16 @@ export default function NewCategoryPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="isActive">Status</Label>
-                <Select
+                <select
                   id="isActive"
                   name="isActive"
                   value={formData.isActive}
                   onChange={handleChange}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="true">Active</option>
                   <option value="false">Inactive</option>
-                </Select>
+                </select>
               </div>
             </div>
           </CardContent>

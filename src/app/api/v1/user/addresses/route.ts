@@ -55,8 +55,17 @@ export async function POST(request: NextRequest) {
 
     const address = await prisma.address.create({
       data: {
-        ...validatedData,
         userId: user.id,
+        type: validatedData.type,
+        fullName: validatedData.fullName,
+        phone: validatedData.phone,
+        addressLine1: validatedData.addressLine1,
+        addressLine2: validatedData.addressLine2 ?? null,
+        city: validatedData.city,
+        state: validatedData.state ?? null,
+        postalCode: validatedData.postalCode,
+        country: validatedData.country ?? "Nepal",
+        isDefault: validatedData.isDefault ?? false,
       },
     });
 

@@ -2,11 +2,14 @@
 import React, { useState } from "react";
 
 interface CouponProps {
+  subtotal?: number;
   onApplyCoupon?: (discount: number) => void;
+  onCouponCodeChange?: (code: string) => void;
 }
 
-const Coupon = ({ onApplyCoupon }: CouponProps) => {
+const Coupon = ({ subtotal = 0, onApplyCoupon, onCouponCodeChange }: CouponProps) => {
   const [couponCode, setCouponCode] = useState("");
+  const [appliedCode, setAppliedCode] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -21,14 +24,21 @@ const Coupon = ({ onApplyCoupon }: CouponProps) => {
     }
 
     try {
-      // TODO: Call coupon validation API
-      // For now, simulate a hardcoded coupon
-      if (couponCode.toUpperCase() === "SAVE10") {
-        const discount = 10; // $10 discount
+      const res = await fetch("/api/v1/checkout/coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponCode.trim(), amount: subtotal }),
+      });
+      const data = await res.json();
+
+      if (data.success && data.data?.discountAmount != null) {
+        const discount = Number(data.data.discountAmount);
         onApplyCoupon?.(discount);
-        setSuccess("Coupon applied successfully!");
+        setAppliedCode(couponCode.trim());
+        onCouponCodeChange?.(couponCode.trim());
+        setSuccess(`Coupon applied! You save Rs ${discount.toFixed(2)}`);
       } else {
-        setError("Invalid coupon code");
+        setError(data.message || "Invalid coupon code");
       }
     } catch (err) {
       setError("Failed to apply coupon");

@@ -7,6 +7,7 @@ const bulkUpdateSchema = z.object({
   updates: z.array(
     z.object({
       productId: z.string().uuid(),
+      variantId: z.string().uuid().optional().nullable(),
       quantity: z.number().int().min(0), // 0 means remove item
     })
   ),
@@ -33,11 +34,14 @@ export async function PUT(request: NextRequest) {
     // Process all updates
     for (const update of updates) {
       if (update.quantity === 0) {
-        // Remove item if quantity is 0
-        removeFromCart(sessionId, update.productId);
+        removeFromCart(sessionId, update.productId, update.variantId ?? null);
       } else {
-        // Update quantity
-        updateCartItem(sessionId, update.productId, update.quantity);
+        updateCartItem(
+          sessionId,
+          update.productId,
+          update.quantity,
+          update.variantId ?? null
+        );
       }
     }
 

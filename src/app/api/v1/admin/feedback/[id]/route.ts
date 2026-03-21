@@ -27,7 +27,11 @@ export async function GET(
             id: true,
             title: true,
             slug: true,
-            mainImage: true,
+            images: {
+              where: { isPrimary: true },
+              take: 1,
+              select: { imageUrl: true },
+            },
           },
         },
         user: {

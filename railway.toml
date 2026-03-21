@@ -1,0 +1,18 @@
+# Railway Configuration
+# This file configures the deployment for Railway.app
+
+[build]
+  command = "npm run build"
+
+[deploy]
+  startCommand = "npm run start"
+
+[env]
+  # Node.js version
+  NODE_VERSION = "18"
+  
+  # Enable Prisma migrations on deploy
+  RAILWAY_RUN_BUILD_COMMAND = "true"
+  
+  # Prisma generate command
+  DATABASE_PRIVATE_URL = "${{RAILWAY_PRIVATE_DOMAIN}}"

@@ -22,7 +22,7 @@ export function rateLimit(
 
     // Clean up old records periodically
     if (requestCounts.size > 10000) {
-      for (const [key, value] of requestCounts.entries()) {
+      for (const [key, value] of Array.from(requestCounts.entries())) {
         if (now > value.resetTime) {
           requestCounts.delete(key);
         }

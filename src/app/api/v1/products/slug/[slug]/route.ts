@@ -10,7 +10,7 @@ export async function GET(
     const resolvedParams = await params;
     const product = await getProductBySlug(resolvedParams.slug);
 
-    if (!product) {
+    if (!product || product.status !== "published") {
       return notFoundResponse("Product not found");
     }
 

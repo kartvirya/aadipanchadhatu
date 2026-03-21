@@ -96,7 +96,16 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const validatedData = createUserSchema.parse(body);
+    const validatedData = createUserSchema.parse(body) as {
+      email: string;
+      password: string;
+      fullName?: string;
+      phone?: string;
+      role?: string;
+      permissions?: string[];
+      emailVerified?: boolean;
+      isActive?: boolean;
+    };
 
     const user = await createUser(validatedData);
 

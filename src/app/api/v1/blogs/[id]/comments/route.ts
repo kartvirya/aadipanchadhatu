@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { z } from "zod";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/config";
 
 // Comment creation schema
 const createCommentSchema = z.object({
@@ -14,7 +16,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: blogId } = params;
+    const { id: blogId } = await params;
 
     if (!blogId) {
       return NextResponse.json(
@@ -61,7 +63,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id: blogId } = params;
+    const { id: blogId } = await params;
     const body = await request.json();
 
     if (!blogId) {
@@ -71,8 +73,9 @@ export async function POST(
       );
     }
 
-    // Validate request body
     const validatedData = createCommentSchema.parse(body);
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id || validatedData.userId || null;
 
     // Check if blog exists
     const blog = await prisma.blog.findUnique({
@@ -91,7 +94,7 @@ export async function POST(
       data: {
         blogId,
         content: validatedData.content,
-        userId: validatedData.userId || null,
+        userId,
         status: "pending", // Comments need approval by default
       },
       include: {
