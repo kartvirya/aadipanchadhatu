@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = 'force-dynamic';
 
 import { useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, Search, Filter, X, Upload, Star } from "lucide-react";

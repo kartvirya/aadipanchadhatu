@@ -1,3 +1,4 @@
+export const dynamic = 'force-dynamic';
 import { prisma } from "@/lib/db/client";
 import { Star, ThumbsUp, ThumbsDown } from "lucide-react";
 import Link from "next/link";
