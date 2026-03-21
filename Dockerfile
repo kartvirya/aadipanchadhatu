@@ -1,4 +1,5 @@
 # Use Node.js 20 Alpine for smaller image size
+# Cache bust: 2026-03-21
 FROM node:20-alpine AS base
 
 # Install dependencies only when needed
