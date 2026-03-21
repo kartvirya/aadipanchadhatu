@@ -9,6 +9,8 @@ WORKDIR /app
 # Install dependencies based on the preferred package manager
 COPY package*.json ./
 COPY pnpm-lock.yaml* ./
+# Copy prisma schema so postinstall can run prisma generate
+COPY prisma ./prisma
 RUN \
   if [ -f pnpm-lock.yaml ]; then \
     corepack enable pnpm && pnpm install --frozen-lockfile; \
@@ -18,18 +20,21 @@ RUN \
 
 # Rebuild the source code only when needed
 FROM base AS builder
+RUN apk add --no-cache openssl
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Generate Prisma Client
-RUN npx prisma generate
+# Generate Prisma Client (schema is already present from COPY . .)
+RUN npx prisma generate && \
+    node -e "try{const p=require('path');const f=require('fs');const cp=p.dirname(require.resolve('@prisma/client/package.json'));const dst=p.join(cp,'.prisma');if(!f.existsSync(dst))f.symlinkSync('../../.prisma',dst);}catch(e){console.log('symlink:',e.message)}"
 
 # Build the application
 RUN npm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
+RUN apk add --no-cache openssl
 WORKDIR /app
 
 ENV NODE_ENV production
