@@ -1,6 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -13,26 +13,17 @@ export default function AdminLayout({
 }) {
   const { data: session, status } = useSession();
   const router = useRouter();
-  const pathname = usePathname();
 
+  // Middleware already sends unauthenticated users to /signin. Do not
+  // router.replace to signin here — useSession can lag the JWT and caused
+  // spurious /signin?callbackUrl=… (and long URLs). Only handle wrong role.
   useEffect(() => {
-    if (status === "loading") return;
-
-    if (!session) {
-      const returnTo =
-        typeof window !== "undefined"
-          ? `${window.location.origin}${pathname || "/admin"}`
-          : pathname || "/admin";
-      router.push(
-        `/signin?callbackUrl=${encodeURIComponent(returnTo)}`
-      );
-      return;
-    }
+    if (status !== "authenticated" || !session) return;
 
     if (session.user.role !== "admin" && session.user.role !== "staff") {
-      router.push("/");
+      router.replace("/");
     }
-  }, [session, status, router, pathname]);
+  }, [session, status, router]);
 
   if (status === "loading") {
     return (
@@ -42,7 +33,11 @@ export default function AdminLayout({
     );
   }
 
-  if (!session || (session.user.role !== "admin" && session.user.role !== "staff")) {
+  if (
+    status !== "authenticated" ||
+    !session ||
+    (session.user.role !== "admin" && session.user.role !== "staff")
+  ) {
     return null;
   }
 
