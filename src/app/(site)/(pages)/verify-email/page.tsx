@@ -23,9 +23,7 @@ function VerifyEmailInner() {
       .then((r) => r.json())
       .then((data) => {
         if (data.success) {
-          setMsg(
-            data.data?.message || data.message || "Email verified."
-          );
+          setMsg(data.message || "Email verified.");
         } else {
           setErr(data.message || "Verification failed.");
         }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { registerSchema } from "@/lib/validations/auth.schema";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
+import { normalizeEmail } from "@/lib/auth/email";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 
@@ -9,10 +10,10 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const validatedData = registerSchema.parse(body);
+    const email = normalizeEmail(validatedData.email);
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email: validatedData.email },
+    const existingUser = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: "insensitive" } },
     });
 
     if (existingUser) {
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user.create({
       data: {
         fullName: validatedData.fullName,
-        email: validatedData.email,
+        email,
         passwordHash: hashedPassword,
         phone: validatedData.phone,
         emailVerified: false,
@@ -47,24 +48,65 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const { sendTransactionalEmail, appBaseUrl } = await import("@/lib/email/mailer");
+    const { sendTransactionalEmail, appBaseUrl, verificationEmailContent } =
+      await import("@/lib/email/mailer");
     const base = appBaseUrl();
-    await sendTransactionalEmail({
-      to: user.email,
-      subject: "Verify your SB Vision account",
-      text: `Hi ${user.fullName || ""},\n\nPlease verify your email by opening:\n${base}/verify-email?token=${emailVerificationToken}\n\nIf you did not register, ignore this message.`,
-    });
+    const verifyUrl = base
+      ? `${base}/verify-email?token=${emailVerificationToken}`
+      : "";
 
-    return successResponse(
-      { user },
-      "Registration successful! Please check your email to verify your account.",
-      201
-    );
+    let emailSent = false;
+    if (!verifyUrl) {
+      console.error(
+        "[register] Skipping verification email: no public app URL (set NEXTAUTH_URL or NEXT_PUBLIC_APP_URL to your Railway HTTPS URL)."
+      );
+    } else {
+      const { subject, text, html } = verificationEmailContent({
+        fullName: user.fullName,
+        verifyUrl,
+      });
+      try {
+        const result = await sendTransactionalEmail({
+          to: user.email,
+          subject,
+          text,
+          html,
+        });
+        emailSent = result.sent;
+        if (!emailSent) {
+          console.warn(
+            "[register] Verification email not sent; set SMTP_HOST and EMAIL_FROM on Railway."
+          );
+        }
+      } catch (mailErr) {
+        console.error("[register] Failed to send verification email:", mailErr);
+      }
+    }
+
+    const payload: {
+      user: typeof user;
+      emailSent: boolean;
+      verificationUrl?: string;
+    } = { user, emailSent };
+
+    if (!emailSent && process.env.NODE_ENV === "development") {
+      payload.verificationUrl = verifyUrl;
+    }
+
+    const regMessage =
+      emailSent
+        ? "Registration successful! Please check your email to verify your account."
+        : !verifyUrl
+          ? "Account created. Set NEXTAUTH_URL / NEXT_PUBLIC_APP_URL on Railway so verification links work, and configure SMTP to send email."
+          : "Account created. Email could not be sent — configure SMTP on Railway (SMTP_HOST, EMAIL_FROM).";
+
+    return successResponse(payload, regMessage, 201);
   } catch (error: any) {
     console.error("Registration error:", error);
-    
+
     if (error.name === "ZodError") {
-      return errorResponse(error.errors[0].message, 400);
+      const first = error.issues?.[0]?.message || error.errors?.[0]?.message;
+      return errorResponse(first || "Invalid input", 400);
     }
 
     return errorResponse(

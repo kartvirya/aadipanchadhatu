@@ -17,6 +17,7 @@ const Signup = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [devVerifyUrl, setDevVerifyUrl] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,10 +63,16 @@ const Signup = () => {
         data?.message ||
           "Registration successful! Please check your email to verify your account."
       );
+      setDevVerifyUrl(
+        typeof data?.data?.verificationUrl === "string"
+          ? data.data.verificationUrl
+          : null
+      );
 
+      const delay = data?.data?.verificationUrl ? 8000 : 1500;
       setTimeout(() => {
         router.push("/signin");
-      }, 1500);
+      }, delay);
     } catch (err) {
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);
@@ -167,6 +174,20 @@ const Signup = () => {
               {success && (
                 <div className="mb-5 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700">
                   {success}
+                </div>
+              )}
+
+              {devVerifyUrl && (
+                <div className="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-sm">
+                  <p className="font-medium mb-2">
+                    Development only: no SMTP — use this link to verify your email:
+                  </p>
+                  <a
+                    href={devVerifyUrl}
+                    className="text-blue underline break-all block"
+                  >
+                    {devVerifyUrl}
+                  </a>
                 </div>
               )}
 

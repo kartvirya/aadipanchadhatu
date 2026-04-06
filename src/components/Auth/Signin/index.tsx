@@ -12,6 +12,8 @@ const Signin = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resendMsg, setResendMsg] = useState("");
+  const [resendLoading, setResendLoading] = useState(false);
 
   const callbackUrl = searchParams.get("callbackUrl") || searchParams.get("redirect") || "/";
   // Extract pathname if it's a full URL
@@ -42,6 +44,28 @@ const Signin = () => {
     } catch (err) {
       setError("An error occurred. Please try again.");
       setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email.trim()) {
+      setResendMsg("Enter your email above first.");
+      return;
+    }
+    setResendMsg("");
+    setResendLoading(true);
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await res.json();
+      setResendMsg(data?.message || "Done.");
+    } catch {
+      setResendMsg("Could not send. Try again later.");
+    } finally {
+      setResendLoading(false);
     }
   };
 
@@ -115,6 +139,22 @@ const Signin = () => {
                 >
                   Forget your password?
                 </a>
+
+                <div className="mt-4 text-center text-sm text-dark-4">
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resendLoading}
+                    className="underline hover:text-dark disabled:opacity-50"
+                  >
+                    {resendLoading
+                      ? "Sending…"
+                      : "Resend verification email"}
+                  </button>
+                  {resendMsg && (
+                    <p className="mt-2 text-dark text-xs">{resendMsg}</p>
+                  )}
+                </div>
 
                 <span className="relative z-1 block font-medium text-center mt-4.5">
                   <span className="block absolute -z-1 left-0 top-1/2 h-px w-full bg-gray-3"></span>

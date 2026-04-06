@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
+import { appBaseUrl, isEmailConfigured } from "@/lib/email/mailer";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -28,10 +29,13 @@ export async function GET() {
         deployment: process.env.RAILWAY_DEPLOYMENT_ID || 'unknown',
       },
       services: {
-        nextAuth: process.env.NEXTAUTH_URL ? 'configured' : 'not configured',
-        esewa: process.env.NEXT_PUBLIC_ESEWA_MERCHANT_CODE ? 'configured' : 'not configured',
-        smtp: process.env.SMTP_HOST ? 'configured' : 'not configured',
-      }
+        nextAuth: process.env.NEXTAUTH_URL ? "configured" : "not configured",
+        publicAppUrl: appBaseUrl() ? "configured" : "not configured",
+        esewa: process.env.NEXT_PUBLIC_ESEWA_MERCHANT_CODE
+          ? "configured"
+          : "not configured",
+        smtp: isEmailConfigured() ? "configured" : "not configured",
+      },
     };
 
     return NextResponse.json(healthStatus, { status: 200 });

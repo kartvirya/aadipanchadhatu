@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { prisma } from "@/lib/db/client";
 import bcrypt from "bcryptjs";
+import { normalizeEmail } from "@/lib/auth/email";
 
 // Fix for NextAuth types
 declare module "next-auth" {
@@ -23,11 +24,15 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
+        const email = normalizeEmail(credentials.email);
+
+        const user = await prisma.user.findFirst({
+          where: {
+            email: { equals: email, mode: "insensitive" },
+          },
         });
 
-        if (!user) {
+        if (!user || !user.isActive) {
           return null;
         }
 

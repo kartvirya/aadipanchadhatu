@@ -32,14 +32,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return successResponse({
-      message: "Email verified successfully! You can now login to your account.",
-    });
+    return successResponse(
+      { verified: true },
+      "Email verified successfully! You can now sign in to your account."
+    );
   } catch (error: any) {
     console.error("Email verification error:", error);
     
     if (error.name === "ZodError") {
-      return errorResponse(error.errors[0].message, 400);
+      const first = error.issues?.[0]?.message || error.errors?.[0]?.message;
+      return errorResponse(first || "Invalid input", 400);
     }
 
     return errorResponse(
