@@ -23,6 +23,7 @@ function normalizeEmail(email) {
 }
 
 async function main() {
+  console.log("[create-admin] starting…");
   const email = normalizeEmail(process.env.ADMIN_EMAIL || "admin@sbvision.com.np");
   const password = process.env.ADMIN_PASSWORD;
 

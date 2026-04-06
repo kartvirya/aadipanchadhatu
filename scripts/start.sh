@@ -10,11 +10,16 @@ else
   echo "📦 Running database migrations..."
   prisma migrate deploy --schema=/app/prisma/schema.prisma || echo "⚠️  Migration failed — continuing startup anyway"
 
-  # Production admin (Railway): not at image build time — DATABASE_URL exists here.
-  # Set AUTO_SEED_ADMIN=true and ADMIN_PASSWORD on the service for first deploy, then remove or set false.
-  if [ "$AUTO_SEED_ADMIN" = "true" ] && [ -n "$ADMIN_PASSWORD" ]; then
+  # Production admin (Railway): runs after migrate. Needs ADMIN_PASSWORD + AUTO_SEED_ADMIN true/1/yes.
+  case "$AUTO_SEED_ADMIN" in
+    true|True|TRUE|1|yes|Yes|YES) admin_seed=1 ;;
+    *) admin_seed=0 ;;
+  esac
+  if [ "$admin_seed" = "1" ] && [ -n "$ADMIN_PASSWORD" ]; then
     echo "👤 AUTO_SEED_ADMIN: ensuring admin user..."
-    node /app/create-admin.js || echo "⚠️  Admin bootstrap failed — check logs / ADMIN_EMAIL / ADMIN_PASSWORD"
+    node /app/create-admin.js || echo "⚠️  Admin bootstrap failed — see stderr above"
+  elif [ "$admin_seed" = "1" ] && [ -z "$ADMIN_PASSWORD" ]; then
+    echo "⚠️  AUTO_SEED_ADMIN is set but ADMIN_PASSWORD is empty — skipping admin bootstrap"
   fi
 fi
 

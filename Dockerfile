@@ -63,6 +63,9 @@ RUN chmod +x ./start.sh
 # One-off admin bootstrap: railway run node create-admin.js (needs ADMIN_PASSWORD, DATABASE_URL)
 COPY --from=builder /app/scripts/create-admin.js ./create-admin.js
 
+# Standalone trace omits bcryptjs (used only in API routes’ bundled chunks) — create-admin needs it at runtime
+RUN cd /app && npm install bcryptjs@2.4.3 --no-save --omit=dev --no-audit --no-fund
+
 USER nextjs
 
 EXPOSE 3000
