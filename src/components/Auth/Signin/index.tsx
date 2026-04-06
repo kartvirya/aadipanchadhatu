@@ -3,10 +3,29 @@ import Breadcrumb from "@/components/Common/Breadcrumb";
 import Link from "next/link";
 import React, { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+
+/** Same-origin only — avoids open redirects */
+function postLoginHref(raw: string): string {
+  const origin =
+    typeof window !== "undefined" ? window.location.origin : "";
+  let path = "/";
+  try {
+    if (raw.startsWith("http://") || raw.startsWith("https://")) {
+      const u = new URL(raw);
+      if (u.origin === origin) {
+        path = `${u.pathname}${u.search}${u.hash}` || "/";
+      }
+    } else {
+      path = raw.startsWith("/") ? raw : `/${raw}`;
+    }
+  } catch {
+    path = "/";
+  }
+  return `${origin}${path}`;
+}
 
 const Signin = () => {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,11 +34,8 @@ const Signin = () => {
   const [resendMsg, setResendMsg] = useState("");
   const [resendLoading, setResendLoading] = useState(false);
 
-  const callbackUrl = searchParams.get("callbackUrl") || searchParams.get("redirect") || "/";
-  // Extract pathname if it's a full URL
-  const redirect = callbackUrl.startsWith("http") 
-    ? new URL(callbackUrl).pathname 
-    : callbackUrl;
+  const callbackUrl =
+    searchParams.get("callbackUrl") || searchParams.get("redirect") || "/";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,19 +43,20 @@ const Signin = () => {
     setLoading(true);
 
     try {
+      const afterLogin = postLoginHref(callbackUrl);
       const result = await signIn("credentials", {
         email,
         password,
         redirect: false,
+        callbackUrl: afterLogin,
       });
 
       if (result?.error) {
         setError("Invalid email or password");
         setLoading(false);
       } else if (result?.ok) {
-        // Redirect to the intended page or admin
-        router.push(redirect);
-        router.refresh();
+        // Full navigation so Set-Cookie session is sent before middleware runs (client router.push races middleware).
+        window.location.assign(postLoginHref(callbackUrl));
       }
     } catch (err) {
       setError("An error occurred. Please try again.");
