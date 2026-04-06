@@ -48,19 +48,24 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const { sendTransactionalEmail, appBaseUrl, verificationEmailContent } =
+    const { appBaseUrl, verificationEmailContent, isEmailConfigured } =
       await import("@/lib/email/mailer");
     const base = appBaseUrl();
     const verifyUrl = base
       ? `${base}/verify-email?token=${emailVerificationToken}`
       : "";
 
-    let emailSent = false;
-    if (!verifyUrl) {
-      console.error(
-        "[register] Skipping verification email: no public app URL (set NEXTAUTH_URL or NEXT_PUBLIC_APP_URL to your Railway HTTPS URL)."
-      );
-    } else {
+    const smtpReady = isEmailConfigured();
+
+    // Do not await SMTP: it often adds several seconds or hangs on timeouts in production.
+    void (async () => {
+      const { sendTransactionalEmail } = await import("@/lib/email/mailer");
+      if (!verifyUrl) {
+        console.error(
+          "[register] Skipping verification email: no public app URL (set NEXTAUTH_URL or NEXT_PUBLIC_APP_URL)."
+        );
+        return;
+      }
       const { subject, text, html } = verificationEmailContent({
         fullName: user.fullName,
         verifyUrl,
@@ -72,33 +77,32 @@ export async function POST(req: NextRequest) {
           text,
           html,
         });
-        emailSent = result.sent;
-        if (!emailSent) {
+        if (!result.sent) {
           console.warn(
-            "[register] Verification email not sent; set SMTP_HOST and EMAIL_FROM on Railway."
+            "[register] Verification email skipped; set SMTP_HOST and EMAIL_FROM."
           );
         }
       } catch (mailErr) {
-        console.error("[register] Failed to send verification email:", mailErr);
+        console.error("[register] Verification email failed:", mailErr);
       }
-    }
+    })();
 
     const payload: {
       user: typeof user;
       emailSent: boolean;
       verificationUrl?: string;
-    } = { user, emailSent };
+    } = { user, emailSent: smtpReady };
 
-    if (!emailSent && process.env.NODE_ENV === "development") {
+    if (process.env.NODE_ENV === "development" && verifyUrl) {
       payload.verificationUrl = verifyUrl;
     }
 
     const regMessage =
-      emailSent
+      smtpReady && verifyUrl
         ? "Registration successful! Please check your email to verify your account."
         : !verifyUrl
           ? "Account created. Set NEXTAUTH_URL / NEXT_PUBLIC_APP_URL on Railway so verification links work, and configure SMTP to send email."
-          : "Account created. Email could not be sent — configure SMTP on Railway (SMTP_HOST, EMAIL_FROM).";
+          : "Account created. Configure SMTP (SMTP_HOST, EMAIL_FROM) to receive the verification email, or use Resend verification in development.";
 
     return successResponse(payload, regMessage, 201);
   } catch (error: any) {

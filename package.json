@@ -12,6 +12,7 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
+    "create-admin": "node scripts/create-admin.js",
     "db:reset": "prisma migrate reset",
     "type-check": "tsc --noEmit",
     "railway:build": "npm run build",
