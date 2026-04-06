@@ -1,6 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useEffect } from "react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -13,19 +13,26 @@ export default function AdminLayout({
 }) {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (status === "loading") return;
 
     if (!session) {
-      router.push("/signin?callbackUrl=/admin");
+      const returnTo =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${pathname || "/admin"}`
+          : pathname || "/admin";
+      router.push(
+        `/signin?callbackUrl=${encodeURIComponent(returnTo)}`
+      );
       return;
     }
 
     if (session.user.role !== "admin" && session.user.role !== "staff") {
       router.push("/");
     }
-  }, [session, status, router]);
+  }, [session, status, router, pathname]);
 
   if (status === "loading") {
     return (

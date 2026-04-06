@@ -26,13 +26,10 @@ export default withAuth(
           return true;
         }
 
-        // Protected routes require authentication
+        // Must be signed in. Do not return false for wrong admin role here — that
+        // sends users to /signin again (looks like a redirect loop). Role checks
+        // run in middleware above (redirect non-admins to /).
         if (!token) {
-          return false;
-        }
-
-        // Admin routes require admin role
-        if ((isAdminRoute || isAdminApi) && token.role !== "admin" && token.role !== "staff") {
           return false;
         }
 
