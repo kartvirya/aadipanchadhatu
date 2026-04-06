@@ -17,7 +17,7 @@ else
   esac
   if [ "$admin_seed" = "1" ] && [ -n "$ADMIN_PASSWORD" ]; then
     echo "👤 AUTO_SEED_ADMIN: ensuring admin user..."
-    node /app/create-admin.js || echo "⚠️  Admin bootstrap failed — see stderr above"
+    NODE_PATH=/opt/admin-deps/node_modules${NODE_PATH:+:$NODE_PATH} node /app/create-admin.js || echo "⚠️  Admin bootstrap failed — see stderr above"
   elif [ "$admin_seed" = "1" ] && [ -z "$ADMIN_PASSWORD" ]; then
     echo "⚠️  AUTO_SEED_ADMIN is set but ADMIN_PASSWORD is empty — skipping admin bootstrap"
   fi
