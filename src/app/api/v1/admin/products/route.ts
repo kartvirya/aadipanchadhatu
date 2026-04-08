@@ -7,7 +7,7 @@ import {
 } from "@/lib/services/product.service";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { generateSlug } from "@/lib/utils/slug";
-import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
+import { prisma } from "@/lib/db/client";
 
 export async function GET(request: NextRequest) {
   try {
@@ -61,7 +61,15 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     await requireAdmin();
-    const advanced = await hasAdvancedInventoryColumns();
+    // Keep local DBs without migrations working with current Prisma model.
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "reserved_quantity" INTEGER NOT NULL DEFAULT 0
+    `);
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "available_quantity" INTEGER NOT NULL DEFAULT 0
+    `);
 
     const body = await request.json();
     const validatedData = createProductSchema.parse(body);
@@ -76,12 +84,6 @@ export async function POST(request: NextRequest) {
       slug,
       price: validatedData.price,
       stockQuantity: validatedData.stockQuantity,
-      ...(advanced
-        ? {
-            reservedQuantity: 0,
-            availableQuantity: validatedData.stockQuantity,
-          }
-        : {}),
       lowStockThreshold: validatedData.lowStockThreshold,
       status: validatedData.status,
     };

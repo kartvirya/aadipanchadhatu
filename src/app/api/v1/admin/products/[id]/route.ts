@@ -50,6 +50,14 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "reserved_quantity" INTEGER NOT NULL DEFAULT 0
+    `);
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "available_quantity" INTEGER NOT NULL DEFAULT 0
+    `);
     const advanced = await hasAdvancedInventoryColumns();
     // Check authentication directly (avoid redirect in API routes)
     const session = await getServerSession(authOptions);
@@ -106,7 +114,20 @@ export async function PUT(
       updateData.availableQuantity = validatedData.stockQuantity - reserved;
     }
 
-    const product = await updateProduct(id, updateData);
+    let product;
+    try {
+      product = await updateProduct(id, updateData);
+    } catch (error: any) {
+      if (
+        error?.code === "P2022" &&
+        String(error?.meta?.column || "").includes("available_quantity")
+      ) {
+        delete updateData.availableQuantity;
+        product = await updateProduct(id, updateData);
+      } else {
+        throw error;
+      }
+    }
 
     return successResponse(product, "Product updated successfully");
   } catch (error: any) {
