@@ -12,6 +12,8 @@ import {
   errorResponse,
   notFoundResponse,
 } from "@/lib/utils/api-response";
+import { prisma } from "@/lib/db/client";
+import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
 
 export async function GET(
   request: NextRequest,
@@ -48,6 +50,7 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const advanced = await hasAdvancedInventoryColumns();
     // Check authentication directly (avoid redirect in API routes)
     const session = await getServerSession(authOptions);
     
@@ -86,6 +89,21 @@ export async function PUT(
       updateData.category = validatedData.categoryId
         ? { connect: { id: validatedData.categoryId } }
         : { disconnect: true };
+    }
+
+    if (advanced && validatedData.stockQuantity !== undefined) {
+      const existing = await prisma.product.findUnique({
+        where: { id },
+        select: { reservedQuantity: true },
+      });
+      const reserved = existing?.reservedQuantity ?? 0;
+      if (validatedData.stockQuantity < reserved) {
+        return errorResponse(
+          `Stock quantity cannot be below reserved quantity (${reserved})`,
+          400
+        );
+      }
+      updateData.availableQuantity = validatedData.stockQuantity - reserved;
     }
 
     const product = await updateProduct(id, updateData);

@@ -6,6 +6,7 @@ import { z } from "zod";
 
 const adjustInventorySchema = z.object({
   productId: z.string().uuid(),
+  variantId: z.string().uuid().optional(),
   quantity: z.number().int(),
   transactionType: z.enum(["purchase", "adjustment", "return"]),
   notes: z.string().optional(),
@@ -26,7 +27,8 @@ export async function POST(request: NextRequest) {
       validatedData.notes,
       user.id,
       validatedData.referenceType,
-      validatedData.referenceId
+      validatedData.referenceId,
+      validatedData.variantId
     );
 
     return successResponse(transaction, "Inventory adjusted successfully");

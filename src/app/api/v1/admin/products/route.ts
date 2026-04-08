@@ -7,6 +7,7 @@ import {
 } from "@/lib/services/product.service";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { generateSlug } from "@/lib/utils/slug";
+import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
 
 export async function GET(request: NextRequest) {
   try {
@@ -60,6 +61,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     await requireAdmin();
+    const advanced = await hasAdvancedInventoryColumns();
 
     const body = await request.json();
     const validatedData = createProductSchema.parse(body);
@@ -74,6 +76,12 @@ export async function POST(request: NextRequest) {
       slug,
       price: validatedData.price,
       stockQuantity: validatedData.stockQuantity,
+      ...(advanced
+        ? {
+            reservedQuantity: 0,
+            availableQuantity: validatedData.stockQuantity,
+          }
+        : {}),
       lowStockThreshold: validatedData.lowStockThreshold,
       status: validatedData.status,
     };

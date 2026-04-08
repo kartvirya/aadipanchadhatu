@@ -45,6 +45,8 @@ model User {
   addresses             Address[]
   wishlistItems         WishlistItem[]
   inventoryTransactions InventoryTransaction[]
+  createdTransfers      InventoryTransfer[] @relation("transfer_created_by")
+  completedTransfers    InventoryTransfer[] @relation("transfer_completed_by")
   blogs                 Blog[]
   blogComments          BlogComment[]
   productFeedbacks      ProductFeedback[]
@@ -110,6 +112,8 @@ model Product {
   price             Decimal  @db.Decimal(10, 2)
   discountedPrice   Decimal? @map("discounted_price") @db.Decimal(10, 2)
   stockQuantity     Int      @default(0) @map("stock_quantity")
+  reservedQuantity  Int      @default(0) @map("reserved_quantity")
+  availableQuantity Int      @default(0) @map("available_quantity")
   lowStockThreshold Int      @default(10) @map("low_stock_threshold")
   status            String   @default("draft") // 'draft', 'published', 'archived'
   categoryId        String?  @map("category_id")
@@ -126,6 +130,9 @@ model Product {
   variants              ProductVariant[]
   orderItems            OrderItem[]
   inventoryTransactions InventoryTransaction[]
+  reservations          InventoryReservation[]
+  inventoryStocks       InventoryStock[]
+  inventoryTransfers    InventoryTransfer[]
   wishlistItems         WishlistItem[]
   feedbacks             ProductFeedback[]
   recentlyViewed        RecentlyViewed[]
@@ -197,6 +204,7 @@ model Order {
   user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
   items OrderItem[]
   returns OrderReturn[]
+  reservations InventoryReservation[]
 
   @@index([orderNumber])
   @@index([userId])
@@ -241,6 +249,87 @@ model InventoryTransaction {
   @@index([productId])
   @@index([referenceType, referenceId])
   @@map("inventory_transactions")
+}
+
+model InventoryReservation {
+  id         String   @id @default(uuid())
+  productId  String   @map("product_id")
+  orderId    String?  @map("order_id")
+  sessionId  String?  @map("session_id")
+  quantity   Int
+  status     String   @default("reserved") // 'reserved', 'consumed', 'released', 'expired'
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order   Order?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([productId, status])
+  @@index([sessionId, status])
+  @@index([orderId, status])
+  @@index([expiresAt, status])
+  @@map("inventory_reservations")
+}
+
+model InventoryLocation {
+  id          String   @id @default(uuid())
+  name        String
+  code        String   @unique
+  description String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  stocks         InventoryStock[]
+  transfersFrom  InventoryTransfer[] @relation("transfer_from_location")
+  transfersTo    InventoryTransfer[] @relation("transfer_to_location")
+
+  @@index([code])
+  @@map("inventory_locations")
+}
+
+model InventoryStock {
+  id             String   @id @default(uuid())
+  productId      String   @map("product_id")
+  locationId     String   @map("location_id")
+  onHandQuantity Int      @default(0) @map("on_hand_quantity")
+  reservedQuantity Int    @default(0) @map("reserved_quantity")
+  availableQuantity Int   @default(0) @map("available_quantity")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  product  Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  location InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, locationId])
+  @@index([locationId])
+  @@index([productId])
+  @@map("inventory_stocks")
+}
+
+model InventoryTransfer {
+  id             String   @id @default(uuid())
+  productId      String   @map("product_id")
+  fromLocationId String   @map("from_location_id")
+  toLocationId   String   @map("to_location_id")
+  quantity       Int
+  status         String   @default("pending") // 'pending', 'completed', 'cancelled'
+  notes          String?  @db.Text
+  createdById    String?  @map("created_by")
+  completedById  String?  @map("completed_by")
+  createdAt      DateTime @default(now()) @map("created_at")
+  completedAt    DateTime? @map("completed_at")
+
+  product      Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fromLocation InventoryLocation @relation("transfer_from_location", fields: [fromLocationId], references: [id], onDelete: Cascade)
+  toLocation   InventoryLocation @relation("transfer_to_location", fields: [toLocationId], references: [id], onDelete: Cascade)
+  createdBy    User?             @relation("transfer_created_by", fields: [createdById], references: [id], onDelete: SetNull)
+  completedBy  User?             @relation("transfer_completed_by", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@index([productId, status])
+  @@index([fromLocationId, status])
+  @@index([toLocationId, status])
+  @@map("inventory_transfers")
 }
 
 model Blog {

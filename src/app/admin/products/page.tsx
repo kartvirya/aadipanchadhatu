@@ -67,6 +67,10 @@ interface Product {
 export default function AdminProducts() {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
+  const [inventoryProducts, setInventoryProducts] = useState<
+    Array<{ id: string; title: string; sku: string }>
+  >([]);
+  const [selectedInventoryProduct, setSelectedInventoryProduct] = useState("");
   const [loading, setLoading] = useState(true);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -87,6 +91,7 @@ export default function AdminProducts() {
   useEffect(() => {
     fetchProducts();
     fetchCategories();
+    fetchInventoryProducts();
   }, [page, searchQuery, statusFilter, categoryFilter, stockFilter, sortBy, sortOrder]);
 
   const fetchProducts = async () => {
@@ -139,6 +144,19 @@ export default function AdminProducts() {
       }
     } catch (error) {
       console.error("Failed to fetch categories", error);
+    }
+  };
+
+  const fetchInventoryProducts = async () => {
+    try {
+      const res = await fetch("/api/v1/admin/inventory?limit=1000");
+      const data = await res.json();
+      if (data.success) {
+        const list = data.data?.data || [];
+        setInventoryProducts(list);
+      }
+    } catch (error) {
+      console.error("Failed to fetch inventory products", error);
     }
   };
 
@@ -299,12 +317,36 @@ export default function AdminProducts() {
             Manage your product catalog, inventory, and pricing
           </p>
         </div>
-        <Link href="/admin/products/new">
-          <Button>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Product
+        <div className="flex items-center gap-2">
+          <select
+            value={selectedInventoryProduct}
+            onChange={(e) => setSelectedInventoryProduct(e.target.value)}
+            className="h-10 min-w-[280px] rounded-md border border-input bg-background px-3 py-2 text-sm"
+          >
+            <option value="">Choose from inventory product list</option>
+            {inventoryProducts.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title} ({p.sku})
+              </option>
+            ))}
+          </select>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              if (!selectedInventoryProduct) return;
+              router.push(`/admin/products/${selectedInventoryProduct}`);
+            }}
+          >
+            Add from Inventory
           </Button>
-        </Link>
+          <Link href="/admin/products/new">
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Product
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Filters & Search */}

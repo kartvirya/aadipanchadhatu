@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { getCartWithProducts } from "@/lib/services/cart.service";
 import { z } from "zod";
+import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
 
 const checkoutSummarySchema = z.object({
   couponCode: z.string().optional(),
@@ -20,6 +21,7 @@ function getSessionId(request: NextRequest): string {
 
 export async function POST(request: NextRequest) {
   try {
+    const advanced = await hasAdvancedInventoryColumns();
     const body = await request.json();
     const { couponCode, shippingMethod, city } = checkoutSummarySchema.parse(body);
     
@@ -46,6 +48,31 @@ export async function POST(request: NextRequest) {
         imageUrl: item.imageUrl,
       };
     }).filter(Boolean);
+
+    // Pre-check available stock (on-hand minus active reservations).
+    for (const item of cartItems) {
+      if (!item) continue;
+      const product = await prisma.product.findUnique({
+        where: { id: item.productId },
+        select: {
+          title: true,
+          stockQuantity: true,
+          ...(advanced ? { availableQuantity: true } : {}),
+        } as any,
+      });
+      if (!product) {
+        return errorResponse(`Product not found for item ${item.productId}`, 400);
+      }
+      const available = advanced
+        ? ((product as any).availableQuantity ?? product.stockQuantity)
+        : product.stockQuantity;
+      if (available < item.quantity) {
+        return errorResponse(
+          `Insufficient available stock for ${product.title}. Only ${available} left.`,
+          400
+        );
+      }
+    }
 
     // Calculate shipping cost
     let shippingCost = 100; // Standard shipping

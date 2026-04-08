@@ -1,0 +1,251 @@
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+
+function parseAddress(address: unknown): Record<string, any> {
+  if (!address) return {};
+  if (typeof address === "string") {
+    try {
+      return JSON.parse(address);
+    } catch {
+      return { addressLine1: address };
+    }
+  }
+  if (typeof address === "object") return address as Record<string, any>;
+  return {};
+}
+
+function money(value: any) {
+  return `NPR ${Number(value || 0).toLocaleString()}`;
+}
+
+export default function AdminOrderDetailPage() {
+  const params = useParams<{ id: string }>();
+  const id = typeof params?.id === "string" ? params.id : "";
+  const [order, setOrder] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const res = await fetch(`/api/v1/admin/orders/${id}`, {
+          cache: "no-store",
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data?.success) {
+          throw new Error(data?.message || "Failed to load order");
+        }
+
+        if (!cancelled) {
+          setOrder(data.data);
+        }
+      } catch (e: any) {
+        if (!cancelled) {
+          setError(e?.message || "Failed to load order");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const shippingAddress = useMemo(
+    () => parseAddress(order?.shippingAddress),
+    [order?.shippingAddress]
+  );
+  const billingAddress = useMemo(
+    () => parseAddress(order?.billingAddress),
+    [order?.billingAddress]
+  );
+
+  if (!id) {
+    return <div className="text-sm text-red-600">Invalid order URL.</div>;
+  }
+
+  if (loading) {
+    return <div className="text-sm text-gray-600">Loading order...</div>;
+  }
+
+  if (error || !order) {
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-red-600">{error || "Order not found."}</p>
+        <Link
+          href="/admin/orders"
+          className="inline-block rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Back to orders
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">
+            Order #{order.orderNumber}
+          </h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Placed on {new Date(order.createdAt).toLocaleString()}
+          </p>
+        </div>
+        <Link
+          href="/admin/orders"
+          className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Back to orders
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 bg-white rounded-lg shadow p-5">
+          <h2 className="text-lg font-semibold mb-4">Items</h2>
+          <div className="space-y-4">
+            {order.items.map((item) => {
+              const snapshot = (item.productSnapshot || {}) as any;
+              const title = snapshot.title || item.product?.title || "Product";
+              const sku = snapshot.sku || item.product?.sku || "N/A";
+              const image =
+                snapshot.images?.[0]?.imageUrl ||
+                snapshot.images?.[0] ||
+                item.product?.images?.[0]?.imageUrl;
+
+              return (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-4 border rounded-lg p-3"
+                >
+                  {image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={image}
+                      alt={title}
+                      className="h-16 w-16 rounded object-cover border"
+                    />
+                  ) : (
+                    <div className="h-16 w-16 rounded bg-gray-100 border" />
+                  )}
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900">{title}</p>
+                    <p className="text-sm text-gray-500">SKU: {sku}</p>
+                    <p className="text-sm text-gray-500">
+                      {money(item.unitPrice)} x {item.quantity}
+                    </p>
+                  </div>
+                  <div className="font-semibold text-gray-900">
+                    {money(item.totalPrice)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="bg-white rounded-lg shadow p-5">
+            <h2 className="text-lg font-semibold mb-3">Summary</h2>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-600">Status</span>
+                <span className="font-medium capitalize">{order.status}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Payment</span>
+                <span className="font-medium capitalize">
+                  {order.paymentStatus}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Method</span>
+                <span className="font-medium capitalize">
+                  {order.paymentMethod || "N/A"}
+                </span>
+              </div>
+              <hr />
+              <div className="flex justify-between">
+                <span className="text-gray-600">Subtotal</span>
+                <span>{money(order.subtotal)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Shipping</span>
+                <span>{money(order.shippingCost)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Discount</span>
+                <span>-{money(order.discountAmount)}</span>
+              </div>
+              <div className="flex justify-between text-base font-semibold pt-1">
+                <span>Total</span>
+                <span>{money(order.totalAmount)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-5">
+            <h2 className="text-lg font-semibold mb-3">Customer</h2>
+            <div className="text-sm space-y-1">
+              <p className="font-medium text-gray-900">
+                {order.user?.fullName || "Guest"}
+              </p>
+              <p className="text-gray-600">{order.user?.email || "N/A"}</p>
+              <p className="text-gray-600">{order.user?.phone || ""}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-lg shadow p-5">
+          <h2 className="text-lg font-semibold mb-3">Shipping Address</h2>
+          <div className="text-sm text-gray-700">
+            <p>{shippingAddress.fullName}</p>
+            <p>{shippingAddress.addressLine1}</p>
+            {shippingAddress.addressLine2 && <p>{shippingAddress.addressLine2}</p>}
+            <p>
+              {shippingAddress.city}
+              {shippingAddress.state ? `, ${shippingAddress.state}` : ""}
+              {shippingAddress.postalCode ? ` ${shippingAddress.postalCode}` : ""}
+            </p>
+            <p>{shippingAddress.country || "Nepal"}</p>
+            {shippingAddress.phone && <p>Phone: {shippingAddress.phone}</p>}
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-5">
+          <h2 className="text-lg font-semibold mb-3">Billing Address</h2>
+          <div className="text-sm text-gray-700">
+            <p>{billingAddress.fullName}</p>
+            <p>{billingAddress.addressLine1}</p>
+            {billingAddress.addressLine2 && <p>{billingAddress.addressLine2}</p>}
+            <p>
+              {billingAddress.city}
+              {billingAddress.state ? `, ${billingAddress.state}` : ""}
+              {billingAddress.postalCode ? ` ${billingAddress.postalCode}` : ""}
+            </p>
+            <p>{billingAddress.country || "Nepal"}</p>
+            {billingAddress.phone && <p>Phone: {billingAddress.phone}</p>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

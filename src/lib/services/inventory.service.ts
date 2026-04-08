@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/client";
 import { Prisma } from "@prisma/client";
 import { getPaginationParams, getPaginationResponse } from "@/lib/utils/pagination";
+import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
 
 export interface InventoryFilters {
   productId?: string;
@@ -13,8 +14,14 @@ export async function getInventory(
   limit = 20
 ) {
   const { page: pageNum, limit: limitNum } = getPaginationParams(page, limit);
+  const advanced = await hasAdvancedInventoryColumns();
 
   const where: Prisma.ProductWhereInput = {
+    // Inventory list should only include products that were explicitly added
+    // through at least one inventory transaction.
+    inventoryTransactions: {
+      some: {},
+    },
     ...(filters.productId && { id: filters.productId }),
     ...(filters.lowStock && {
       stockQuantity: {
@@ -31,6 +38,7 @@ export async function getInventory(
         sku: true,
         title: true,
         stockQuantity: true,
+        ...(advanced ? { reservedQuantity: true, availableQuantity: true } : {}),
         lowStockThreshold: true,
         status: true,
       },
@@ -91,19 +99,79 @@ export async function adjustInventory(
   notes?: string,
   createdById?: string,
   referenceType?: string,
-  referenceId?: string
+  referenceId?: string,
+  variantId?: string
 ) {
+  const advanced = await hasAdvancedInventoryColumns();
+  if (variantId) {
+    const variant = await prisma.productVariant.findUnique({
+      where: { id: variantId },
+      select: { id: true, productId: true, stockQuantity: true, name: true, sku: true },
+    });
+    if (!variant || variant.productId !== productId) {
+      throw new Error("Variant not found for selected product");
+    }
+
+    let nextVariantQty = variant.stockQuantity;
+    if (transactionType === "purchase" || transactionType === "return") {
+      nextVariantQty += quantity;
+    } else if (transactionType === "adjustment") {
+      nextVariantQty = quantity;
+    } else if (transactionType === "sale") {
+      nextVariantQty += quantity;
+    }
+    if (nextVariantQty < 0) {
+      throw new Error("Insufficient variant stock");
+    }
+
+    await prisma.productVariant.update({
+      where: { id: variantId },
+      data: { stockQuantity: nextVariantQty },
+    });
+
+    const transaction = await prisma.inventoryTransaction.create({
+      data: {
+        productId,
+        transactionType,
+        quantity: transactionType === "adjustment" ? nextVariantQty : quantity,
+        referenceType,
+        referenceId,
+        notes: `Variant ${variant.name} (${variant.sku})${notes ? ` | ${notes}` : ""}`,
+        createdById,
+      },
+      include: {
+        product: true,
+        createdBy: {
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+          },
+        },
+      },
+    });
+    return transaction;
+  }
+
   // Get current stock
-  const product = await prisma.product.findUnique({
+  const product = (await prisma.product.findUnique({
     where: { id: productId },
-  });
+    select: {
+      id: true,
+      stockQuantity: true,
+      ...(advanced ? { reservedQuantity: true } : {}),
+    } as any,
+  })) as any;
 
   if (!product) {
     throw new Error("Product not found");
   }
 
   // Calculate new quantity
-  let newQuantity = product.stockQuantity;
+  let newQuantity: number = Number(product.stockQuantity ?? 0);
+  const reservedQuantity: number = advanced
+    ? Number(product.reservedQuantity ?? 0)
+    : 0;
   if (transactionType === "purchase" || transactionType === "return") {
     newQuantity += quantity;
   } else if (transactionType === "adjustment") {
@@ -115,11 +183,17 @@ export async function adjustInventory(
   if (newQuantity < 0) {
     throw new Error("Insufficient stock");
   }
+  if (newQuantity < reservedQuantity) {
+    throw new Error("Adjusted stock cannot be below reserved quantity");
+  }
 
   // Update product stock
   await prisma.product.update({
     where: { id: productId },
-    data: { stockQuantity: newQuantity },
+    data: {
+      stockQuantity: newQuantity,
+      ...(advanced ? { availableQuantity: newQuantity - reservedQuantity } : {}),
+    },
   });
 
   // Create transaction record
@@ -151,6 +225,9 @@ export async function adjustInventory(
 export async function getLowStockProducts() {
   return prisma.product.findMany({
     where: {
+      inventoryTransactions: {
+        some: {},
+      },
       stockQuantity: {
         lte: prisma.product.fields.lowStockThreshold,
       },
@@ -168,21 +245,134 @@ export async function getLowStockProducts() {
 }
 
 export async function reserveStock(productId: string, quantity: number) {
-  const product = await prisma.product.findUnique({
-    where: { id: productId },
+  const advanced = await hasAdvancedInventoryColumns();
+  if (quantity <= 0) throw new Error("Quantity must be positive");
+  if (!advanced) {
+    const p = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { stockQuantity: true },
+    });
+    return Boolean(p && p.stockQuantity >= quantity);
+  }
+  const result = await prisma.product.updateMany({
+    where: {
+      id: productId,
+      availableQuantity: {
+        gte: quantity,
+      },
+    },
+    data: {
+      reservedQuantity: { increment: quantity },
+      availableQuantity: { decrement: quantity },
+    },
   });
+  return result.count === 1;
+}
 
-  if (!product) {
-    throw new Error("Product not found");
+export async function reserveStockForCheckout(
+  items: Array<{ productId: string; quantity: number }>,
+  sessionId: string,
+  ttlMinutes = 30
+) {
+  const advanced = await hasAdvancedInventoryColumns();
+  if (!advanced) {
+    for (const item of items) {
+      const p = await prisma.product.findUnique({
+        where: { id: item.productId },
+        select: { stockQuantity: true },
+      });
+      if (!p || p.stockQuantity < item.quantity) {
+        throw new Error("Insufficient stock");
+      }
+    }
+    return;
   }
+  const expiresAt = new Date(Date.now() + ttlMinutes * 60 * 1000);
+  return prisma.$transaction(async (tx) => {
+    for (const item of items) {
+      if (item.quantity <= 0) continue;
+      const updated = await tx.product.updateMany({
+        where: {
+          id: item.productId,
+          availableQuantity: { gte: item.quantity },
+        },
+        data: {
+          reservedQuantity: { increment: item.quantity },
+          availableQuantity: { decrement: item.quantity },
+        },
+      });
+      if (updated.count !== 1) {
+        throw new Error("Insufficient stock");
+      }
 
-  if (product.stockQuantity < quantity) {
-    throw new Error("Insufficient stock");
-  }
+      await tx.inventoryReservation.create({
+        data: {
+          productId: item.productId,
+          sessionId,
+          quantity: item.quantity,
+          status: "reserved",
+          expiresAt,
+        },
+      });
+    }
+  });
+}
 
-  // In a real system, you might want to create a reservation record
-  // For now, we'll just check availability
-  return true;
+export async function consumeReservationsForOrder(sessionId: string, orderId: string) {
+  const advanced = await hasAdvancedInventoryColumns();
+  if (!advanced) return;
+  return prisma.$transaction(async (tx) => {
+    const reservations = await tx.inventoryReservation.findMany({
+      where: {
+        sessionId,
+        status: "reserved",
+      },
+    });
+
+    for (const reservation of reservations) {
+      await tx.product.update({
+        where: { id: reservation.productId },
+        data: {
+          stockQuantity: { decrement: reservation.quantity },
+          reservedQuantity: { decrement: reservation.quantity },
+        },
+      });
+
+      await tx.inventoryReservation.update({
+        where: { id: reservation.id },
+        data: {
+          status: "consumed",
+          orderId,
+        },
+      });
+    }
+  });
+}
+
+export async function releaseReservationsForSession(sessionId: string) {
+  const advanced = await hasAdvancedInventoryColumns();
+  if (!advanced) return;
+  return prisma.$transaction(async (tx) => {
+    const reservations = await tx.inventoryReservation.findMany({
+      where: {
+        sessionId,
+        status: "reserved",
+      },
+    });
+    for (const reservation of reservations) {
+      await tx.product.update({
+        where: { id: reservation.productId },
+        data: {
+          reservedQuantity: { decrement: reservation.quantity },
+          availableQuantity: { increment: reservation.quantity },
+        },
+      });
+      await tx.inventoryReservation.update({
+        where: { id: reservation.id },
+        data: { status: "released" },
+      });
+    }
+  });
 }
 
 export async function deductStock(

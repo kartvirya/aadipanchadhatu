@@ -2,6 +2,11 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { getCartWithProducts, clearCart } from "@/lib/services/cart.service";
+import {
+  reserveStockForCheckout,
+  consumeReservationsForOrder,
+  releaseReservationsForSession,
+} from "@/lib/services/inventory.service";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
@@ -109,71 +114,79 @@ export async function POST(request: NextRequest) {
     const totalAmount = subtotal + shippingCost - discountAmount;
     const orderNumber = generateOrderNumber();
 
+    // Reserve first, then consume to avoid overselling under concurrency.
+    await reserveStockForCheckout(
+      cartItems
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        .map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+        })),
+      sessionId
+    );
+
     // Create order in database
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        userId: session?.user?.id || null,
-        status: "pending",
-        paymentStatus: "pending",
-        paymentMethod: validatedData.paymentMethod,
-        subtotal,
-        shippingCost,
-        discountAmount,
-        totalAmount,
-        shippingAddress: validatedData.shippingAddress,
-        billingAddress: validatedData.billingAddress,
-        notes: validatedData.notes,
-        items: {
-          create: orderItems.map((item) => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            unitPrice: item.unitPrice,
-            totalPrice: item.totalPrice,
-            productSnapshot: item.productSnapshot,
-          })),
+    let order: any;
+    try {
+      order = await prisma.order.create({
+        data: {
+          orderNumber,
+          userId: session?.user?.id || null,
+          status: "pending",
+          paymentStatus: "pending",
+          paymentMethod: validatedData.paymentMethod,
+          subtotal,
+          shippingCost,
+          discountAmount,
+          totalAmount,
+          shippingAddress: validatedData.shippingAddress,
+          billingAddress: validatedData.billingAddress,
+          notes: validatedData.notes,
+          items: {
+            create: orderItems.map((item) => ({
+              productId: item.productId,
+              quantity: item.quantity,
+              unitPrice: item.unitPrice,
+              totalPrice: item.totalPrice,
+              productSnapshot: item.productSnapshot,
+            })),
+          },
         },
-      },
-      include: {
-        items: {
-          include: {
-            product: {
-              include: {
-                images: {
-                  where: { isPrimary: true },
-                  take: 1,
+        include: {
+          items: {
+            include: {
+              product: {
+                include: {
+                  images: {
+                    where: { isPrimary: true },
+                    take: 1,
+                  },
                 },
               },
             },
           },
         },
-      },
-    });
+      });
 
-    // Update inventory
+      await consumeReservationsForOrder(sessionId, order.id);
+    } catch (consumeError) {
+      await releaseReservationsForSession(sessionId);
+      throw consumeError;
+    }
+
+    // Log inventory transactions after successful consume
     for (const item of cartItems) {
-      if (item) {
-        await prisma.product.update({
-          where: { id: item.productId },
-          data: {
-            stockQuantity: {
-              decrement: item.quantity,
-            },
-          },
-        });
-
-        // Log inventory transaction
-        await prisma.inventoryTransaction.create({
-          data: {
-            productId: item.productId,
-            transactionType: "sale",
-            quantity: -item.quantity,
-            referenceType: "order",
-            referenceId: order.id,
-            createdById: session?.user?.id || null,
-          },
-        });
-      }
+      if (!item) continue;
+      await prisma.inventoryTransaction.create({
+        data: {
+          productId: item.productId,
+          transactionType: "sale",
+          quantity: -item.quantity,
+          referenceType: "order",
+          referenceId: order.id,
+          createdById: session?.user?.id || null,
+        },
+      });
     }
 
     // Clear cart after successful order creation
