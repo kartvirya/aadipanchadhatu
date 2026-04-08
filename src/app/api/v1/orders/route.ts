@@ -166,14 +166,18 @@ export async function POST(request: NextRequest) {
     // Calculate discount if coupon provided
     let discountAmount = 0;
     if (validatedData.couponCode) {
+      const normalizedCouponCode = validatedData.couponCode.trim().toUpperCase();
       const coupon = await prisma.coupon.findUnique({
-        where: { code: validatedData.couponCode },
+        where: { code: normalizedCouponCode },
       });
 
       if (coupon && coupon.isActive) {
         const now = new Date();
         if (now >= coupon.validFrom && now <= coupon.validUntil) {
-          if (!coupon.usageLimit || coupon.usedCount < coupon.usageLimit) {
+          if (
+            (!coupon.minimumAmount || subtotal >= Number(coupon.minimumAmount)) &&
+            (!coupon.usageLimit || coupon.usedCount < coupon.usageLimit)
+          ) {
             if (coupon.discountType === "percentage") {
               discountAmount = (subtotal * Number(coupon.discountValue)) / 100;
               if (coupon.maximumDiscount) {
@@ -182,6 +186,7 @@ export async function POST(request: NextRequest) {
             } else {
               discountAmount = Number(coupon.discountValue);
             }
+            discountAmount = Math.min(discountAmount, subtotal);
           }
         }
       }

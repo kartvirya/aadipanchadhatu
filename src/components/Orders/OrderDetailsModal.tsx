@@ -38,6 +38,7 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
   const [error, setError] = useState<string | null>(null);
   const [returnDetails, setReturnDetails] = useState<any>(null);
   const [loadingReturn, setLoadingReturn] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const fetchOrderDetails = async () => {
     if (!orderId || loading) return;
@@ -94,6 +95,28 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
 
   const handleReturnRequestSuccess = () => {
     fetchReturnDetails(); // Refresh return details after successful submission
+  };
+
+  const handleCancelOrder = async () => {
+    if (!order?.id || isCancelling) return;
+    if (!confirm("Are you sure you want to cancel this order?")) return;
+
+    setIsCancelling(true);
+    try {
+      const response = await fetch(`/api/v1/user/orders/${order.id}/cancel`, {
+        method: "POST",
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to cancel order");
+      }
+      await fetchOrderDetails();
+      alert("Order cancelled successfully");
+    } catch (err: any) {
+      alert(err?.message || "Failed to cancel order");
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -170,8 +193,13 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
               </div>
               <div className="flex gap-2">
                 {canCancelOrder && (
-                  <Button variant="outline" size="sm">
-                    Cancel Order
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCancelOrder}
+                    disabled={isCancelling}
+                  >
+                    {isCancelling ? "Cancelling..." : "Cancel Order"}
                   </Button>
                 )}
                 {canRequestReturn && (
