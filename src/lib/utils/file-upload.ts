@@ -1,10 +1,15 @@
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { randomBytes } from "crypto";
+import { existsSync } from "fs";
 
 function getUploadRootDir(): string {
-  // For Railway volume mounts, set FILE_UPLOAD_ROOT_DIR=/uploads
-  return process.env.FILE_UPLOAD_ROOT_DIR || join(process.cwd(), "public");
+  // For Railway volume mounts, set FILE_UPLOAD_ROOT_DIR=/uploads.
+  // If not set but /uploads exists, auto-use it.
+  const envRoot = process.env.FILE_UPLOAD_ROOT_DIR;
+  if (envRoot) return envRoot;
+  if (existsSync("/uploads")) return "/uploads";
+  return join(process.cwd(), "public");
 }
 
 function getPublicUploadBase(): string {
@@ -36,8 +41,9 @@ export async function saveUploadedFile(
   const filepath = join(uploadDir, filename);
   await writeFile(filepath, buffer);
 
+  const usingPublicRoot = rootDir === join(process.cwd(), "public");
   // If using default /public root, serve as static file.
-  if (!process.env.FILE_UPLOAD_ROOT_DIR) {
+  if (usingPublicRoot) {
     return `/${safeDirectory}/${filename}`;
   }
 
