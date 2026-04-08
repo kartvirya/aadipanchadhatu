@@ -32,7 +32,6 @@ export async function saveUploadedFile(
   const extension = file.name.split(".").pop();
   const filename = `${randomBytes(16).toString("hex")}.${extension}`;
   const safeDirectory = directory.replace(/^\/+/, "");
-  const publicRoot = join(process.cwd(), "public");
   let chosenRoot: string | null = null;
 
   let lastError: unknown = null;
@@ -55,13 +54,8 @@ export async function saveUploadedFile(
       : new Error("Failed to save uploaded file");
   }
 
-  const usingPublicRoot = chosenRoot === publicRoot;
-  // If using default /public root, serve as static file.
-  if (usingPublicRoot) {
-    return `/${safeDirectory}/${filename}`;
-  }
-
-  // Otherwise serve via file API route.
+  // Always serve through file API route to avoid route collisions
+  // like /blogs/<file>.png being interpreted as a page route.
   const base = getPublicUploadBase().replace(/\/+$/, "");
   return `${base}/${safeDirectory}/${filename}`;
 }
