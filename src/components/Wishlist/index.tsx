@@ -29,13 +29,13 @@ export const Wishlist = () => {
     }
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/wishlist", { credentials: "include" });
+      const res = await fetch("/api/v1/user/wishlist", { credentials: "include" });
       const json = await res.json();
-      if (!json.success || !json.data?.items) {
+      if (!json.success || !Array.isArray(json.data)) {
         setItems([]);
         return;
       }
-      const mapped: WishRow[] = json.data.items.map((row: any) => {
+      const mapped: WishRow[] = json.data.map((row: any) => {
         const p = row.product;
         const img =
           p?.images?.find((i: any) => i.isPrimary) || p?.images?.[0];
