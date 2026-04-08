@@ -165,31 +165,43 @@ export async function POST(request: NextRequest) {
 
     // Calculate discount if coupon provided
     let discountAmount = 0;
+    let appliedCouponId: string | null = null;
     if (validatedData.couponCode) {
       const normalizedCouponCode = validatedData.couponCode.trim().toUpperCase();
       const coupon = await prisma.coupon.findUnique({
         where: { code: normalizedCouponCode },
       });
 
-      if (coupon && coupon.isActive) {
-        const now = new Date();
-        if (now >= coupon.validFrom && now <= coupon.validUntil) {
-          if (
-            (!coupon.minimumAmount || subtotal >= Number(coupon.minimumAmount)) &&
-            (!coupon.usageLimit || coupon.usedCount < coupon.usageLimit)
-          ) {
-            if (coupon.discountType === "percentage") {
-              discountAmount = (subtotal * Number(coupon.discountValue)) / 100;
-              if (coupon.maximumDiscount) {
-                discountAmount = Math.min(discountAmount, Number(coupon.maximumDiscount));
-              }
-            } else {
-              discountAmount = Number(coupon.discountValue);
-            }
-            discountAmount = Math.min(discountAmount, subtotal);
-          }
-        }
+      if (!coupon) {
+        return errorResponse("Invalid coupon code", 400);
       }
+      if (!coupon.isActive) {
+        return errorResponse("Coupon is not active", 400);
+      }
+      const now = new Date();
+      if (now < coupon.validFrom || now > coupon.validUntil) {
+        return errorResponse("Coupon has expired", 400);
+      }
+      if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+        return errorResponse("Coupon usage limit reached", 400);
+      }
+      if (coupon.minimumAmount && subtotal < Number(coupon.minimumAmount)) {
+        return errorResponse(
+          `Minimum order amount is NPR ${coupon.minimumAmount}`,
+          400
+        );
+      }
+
+      if (coupon.discountType === "percentage") {
+        discountAmount = (subtotal * Number(coupon.discountValue)) / 100;
+        if (coupon.maximumDiscount) {
+          discountAmount = Math.min(discountAmount, Number(coupon.maximumDiscount));
+        }
+      } else {
+        discountAmount = Number(coupon.discountValue);
+      }
+      discountAmount = Math.min(discountAmount, subtotal);
+      appliedCouponId = coupon.id;
     }
 
     const shippingCost = validatedData.shippingCost ?? 100;
@@ -205,6 +217,13 @@ export async function POST(request: NextRequest) {
       discountAmount,
       notes: validatedData.notes,
     });
+
+    if (appliedCouponId) {
+      await prisma.coupon.update({
+        where: { id: appliedCouponId },
+        data: { usedCount: { increment: 1 } },
+      });
+    }
 
     if (validatedData.paymentMethod === "cod") {
       const { deductStock, deductVariantStock } = await import(

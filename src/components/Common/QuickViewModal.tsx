@@ -12,6 +12,7 @@ import Image from "next/image";
 import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
 import { resetQuickView } from "@/redux/features/quickView-slice";
 import { updateproductDetails } from "@/redux/features/product-details";
+import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 
 const QuickViewModal = () => {
   const { isModalOpen, closeModal } = useModalContext();
@@ -41,6 +42,39 @@ const QuickViewModal = () => {
       closeModal();
     } catch (e) {
       alert(e instanceof Error ? e.message : "Could not add to cart");
+    }
+  };
+
+  const handleAddToWishlist = async () => {
+    const id = product.id ?? product.slug;
+    if (!id) return;
+    try {
+      const response = await fetch("/api/v1/user/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ productId: id }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to add to wishlist");
+      }
+      dispatch(
+        addItemToWishlist({
+          id,
+          title: product.title || "Product",
+          price: Number(product.price || 0),
+          discountedPrice: product.discountedPrice
+            ? Number(product.discountedPrice)
+            : undefined,
+          imgs: product.imgs,
+          status: "available",
+          quantity: 1,
+        })
+      );
+      alert("Added to wishlist");
+    } catch (e: any) {
+      alert(e?.message || "Please login to add wishlist items");
     }
   };
 
@@ -404,6 +438,7 @@ const QuickViewModal = () => {
                 </button>
 
                 <button
+                  onClick={handleAddToWishlist}
                   className={`inline-flex items-center gap-2 font-medium text-white bg-dark py-3 px-6 rounded-md ease-out duration-200 hover:bg-opacity-95 `}
                 >
                   <svg

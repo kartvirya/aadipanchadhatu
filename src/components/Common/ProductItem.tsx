@@ -33,14 +33,28 @@ const ProductItem = ({ item }: { item: Product }) => {
     }
   };
 
-  const handleItemToWishList = () => {
-    dispatch(
-      addItemToWishlist({
-        ...item,
-        status: "available",
-        quantity: 1,
-      })
-    );
+  const handleItemToWishList = async () => {
+    try {
+      const response = await fetch("/api/v1/user/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ productId: item.id }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to add to wishlist");
+      }
+      dispatch(
+        addItemToWishlist({
+          ...item,
+          status: "available",
+          quantity: 1,
+        })
+      );
+    } catch (e: any) {
+      alert(e?.message || "Please login to add wishlist items");
+    }
   };
 
   const handleProductDetails = () => {
