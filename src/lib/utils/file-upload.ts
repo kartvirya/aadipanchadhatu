@@ -2,6 +2,16 @@ import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { randomBytes } from "crypto";
 
+function getUploadRootDir(): string {
+  // For Railway volume mounts, set FILE_UPLOAD_ROOT_DIR=/uploads
+  return process.env.FILE_UPLOAD_ROOT_DIR || join(process.cwd(), "public");
+}
+
+function getPublicUploadBase(): string {
+  // If files are outside /public, expose through API route
+  return process.env.FILE_UPLOAD_PUBLIC_BASE || "/api/v1/files";
+}
+
 export async function saveUploadedFile(
   file: File,
   directory: string = "uploads"
@@ -12,7 +22,9 @@ export async function saveUploadedFile(
   // Generate unique filename
   const extension = file.name.split(".").pop();
   const filename = `${randomBytes(16).toString("hex")}.${extension}`;
-  const uploadDir = join(process.cwd(), "public", directory);
+  const rootDir = getUploadRootDir();
+  const safeDirectory = directory.replace(/^\/+/, "");
+  const uploadDir = join(rootDir, safeDirectory);
 
   // Create directory if it doesn't exist
   try {
@@ -24,7 +36,14 @@ export async function saveUploadedFile(
   const filepath = join(uploadDir, filename);
   await writeFile(filepath, buffer);
 
-  return `/${directory}/${filename}`;
+  // If using default /public root, serve as static file.
+  if (!process.env.FILE_UPLOAD_ROOT_DIR) {
+    return `/${safeDirectory}/${filename}`;
+  }
+
+  // Otherwise serve via file API route.
+  const base = getPublicUploadBase().replace(/\/+$/, "");
+  return `${base}/${safeDirectory}/${filename}`;
 }
 
 export function validateImageFile(
