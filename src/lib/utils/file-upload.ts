@@ -3,13 +3,17 @@ import { join } from "path";
 import { randomBytes } from "crypto";
 import { existsSync } from "fs";
 
-function getUploadRootDir(): string {
-  // For Railway volume mounts, set FILE_UPLOAD_ROOT_DIR=/uploads.
-  // If not set but /uploads exists, auto-use it.
-  const envRoot = process.env.FILE_UPLOAD_ROOT_DIR;
-  if (envRoot) return envRoot;
-  if (existsSync("/uploads")) return "/uploads";
-  return join(process.cwd(), "public");
+function getUploadRootCandidates(): string[] {
+  const candidates: string[] = [];
+  if (process.env.FILE_UPLOAD_ROOT_DIR) {
+    candidates.push(process.env.FILE_UPLOAD_ROOT_DIR);
+  }
+  if (existsSync("/uploads")) {
+    candidates.push("/uploads");
+  }
+  candidates.push(join(process.cwd(), "public"));
+  candidates.push("/tmp/uploads");
+  return Array.from(new Set(candidates));
 }
 
 function getPublicUploadBase(): string {
@@ -27,21 +31,31 @@ export async function saveUploadedFile(
   // Generate unique filename
   const extension = file.name.split(".").pop();
   const filename = `${randomBytes(16).toString("hex")}.${extension}`;
-  const rootDir = getUploadRootDir();
   const safeDirectory = directory.replace(/^\/+/, "");
-  const uploadDir = join(rootDir, safeDirectory);
+  const publicRoot = join(process.cwd(), "public");
+  let chosenRoot: string | null = null;
 
-  // Create directory if it doesn't exist
-  try {
-    await mkdir(uploadDir, { recursive: true });
-  } catch (error) {
-    // Directory might already exist
+  let lastError: unknown = null;
+  for (const rootDir of getUploadRootCandidates()) {
+    try {
+      const uploadDir = join(rootDir, safeDirectory);
+      await mkdir(uploadDir, { recursive: true });
+      const filepath = join(uploadDir, filename);
+      await writeFile(filepath, buffer);
+      chosenRoot = rootDir;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
   }
 
-  const filepath = join(uploadDir, filename);
-  await writeFile(filepath, buffer);
+  if (!chosenRoot) {
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Failed to save uploaded file");
+  }
 
-  const usingPublicRoot = rootDir === join(process.cwd(), "public");
+  const usingPublicRoot = chosenRoot === publicRoot;
   // If using default /public root, serve as static file.
   if (usingPublicRoot) {
     return `/${safeDirectory}/${filename}`;

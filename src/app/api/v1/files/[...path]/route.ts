@@ -4,11 +4,17 @@ import { stat } from "fs/promises";
 import { join, normalize } from "path";
 import { existsSync } from "fs";
 
-function getUploadRootDir(): string {
-  const envRoot = process.env.FILE_UPLOAD_ROOT_DIR;
-  if (envRoot) return envRoot;
-  if (existsSync("/uploads")) return "/uploads";
-  return join(process.cwd(), "public");
+function getUploadRootCandidates(): string[] {
+  const candidates: string[] = [];
+  if (process.env.FILE_UPLOAD_ROOT_DIR) {
+    candidates.push(process.env.FILE_UPLOAD_ROOT_DIR);
+  }
+  if (existsSync("/uploads")) {
+    candidates.push("/uploads");
+  }
+  candidates.push(join(process.cwd(), "public"));
+  candidates.push("/tmp/uploads");
+  return Array.from(new Set(candidates));
 }
 
 function getMimeType(filePath: string): string {
@@ -31,29 +37,35 @@ export async function GET(
       return new NextResponse("Not found", { status: 404 });
     }
 
-    const root = getUploadRootDir();
-    const normalizedParts = [...path];
-    // Backward compatibility: old URLs were /api/v1/files/uploads/<type>/<file>
-    if (root === "/uploads" && normalizedParts[0] === "uploads") {
-      normalizedParts.shift();
+    const relativePath = normalize(path.join("/")).replace(/^(\.\.(\/|\\|$))+/, "");
+
+    for (const root of getUploadRootCandidates()) {
+      const rawParts = relativePath.split("/").filter(Boolean);
+      // Backward compatibility: old URLs were /api/v1/files/uploads/<type>/<file>
+      if (root === "/uploads" && rawParts[0] === "uploads") {
+        rawParts.shift();
+      }
+      const safeRelativePath = rawParts.join("/");
+      const absolutePath = join(root, safeRelativePath);
+
+      if (!absolutePath.startsWith(root)) continue;
+
+      try {
+        await stat(absolutePath);
+        const stream = createReadStream(absolutePath);
+        return new NextResponse(stream as any, {
+          status: 200,
+          headers: {
+            "Content-Type": getMimeType(absolutePath),
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      } catch {
+        // Try next root candidate
+      }
     }
-    const relativePath = normalize(normalizedParts.join("/")).replace(/^(\.\.(\/|\\|$))+/, "");
-    const absolutePath = join(root, relativePath);
 
-    if (!absolutePath.startsWith(root)) {
-      return new NextResponse("Invalid path", { status: 400 });
-    }
-
-    await stat(absolutePath);
-    const stream = createReadStream(absolutePath);
-
-    return new NextResponse(stream as any, {
-      status: 200,
-      headers: {
-        "Content-Type": getMimeType(absolutePath),
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
-    });
+    return new NextResponse("Not found", { status: 404 });
   } catch {
     return new NextResponse("Not found", { status: 404 });
   }
