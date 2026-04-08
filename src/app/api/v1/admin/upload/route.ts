@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
 
     // Determine directory based on type
     const type = formData.get("type")?.toString() || "products";
-    const directory = `uploads/${type}`;
+    const directory = type;
 
     // Save file
     const fileUrl = await saveUploadedFile(file, directory);

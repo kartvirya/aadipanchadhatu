@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { createReadStream } from "fs";
 import { stat } from "fs/promises";
 import { join, normalize } from "path";
+import { existsSync } from "fs";
 
 function getUploadRootDir(): string {
-  return process.env.FILE_UPLOAD_ROOT_DIR || join(process.cwd(), "public");
+  const envRoot = process.env.FILE_UPLOAD_ROOT_DIR;
+  if (envRoot) return envRoot;
+  if (existsSync("/uploads")) return "/uploads";
+  return join(process.cwd(), "public");
 }
 
 function getMimeType(filePath: string): string {
@@ -28,7 +32,12 @@ export async function GET(
     }
 
     const root = getUploadRootDir();
-    const relativePath = normalize(path.join("/")).replace(/^(\.\.(\/|\\|$))+/, "");
+    const normalizedParts = [...path];
+    // Backward compatibility: old URLs were /api/v1/files/uploads/<type>/<file>
+    if (root === "/uploads" && normalizedParts[0] === "uploads") {
+      normalizedParts.shift();
+    }
+    const relativePath = normalize(normalizedParts.join("/")).replace(/^(\.\.(\/|\\|$))+/, "");
     const absolutePath = join(root, relativePath);
 
     if (!absolutePath.startsWith(root)) {
