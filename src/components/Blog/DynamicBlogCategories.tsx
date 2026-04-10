@@ -52,7 +52,7 @@ export default function DynamicBlogCategories() {
           {categories.map((cat) => (
             <li key={cat.id}>
               <Link
-                href={`/blogs?category=${cat.slug || cat.id}`}
+                href={`/blogs/blog-grid-with-sidebar?categoryId=${cat.id}`}
                 className="flex justify-between items-center text-dark ease-out duration-200 hover:text-blue"
               >
                 {cat.name}

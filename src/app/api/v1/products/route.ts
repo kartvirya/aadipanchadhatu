@@ -6,14 +6,20 @@ import { errorResponse } from "@/lib/utils/api-response";
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
+    const sortParam = searchParams.get("sort") || undefined;
+    const sortByFromSort =
+      sortParam?.startsWith("-") ? sortParam.slice(1) : sortParam;
+    const sortOrderFromSort = sortParam?.startsWith("-") ? "desc" : "asc";
     const query = {
       page: searchParams.get("page") || undefined,
       limit: searchParams.get("limit") || undefined,
       categoryId: searchParams.get("categoryId") || undefined,
       status: searchParams.get("status") || "published",
       search: searchParams.get("search") || undefined,
-      sortBy: searchParams.get("sortBy") || undefined,
-      sortOrder: searchParams.get("sortOrder") || undefined,
+      sortBy: searchParams.get("sortBy") || sortByFromSort || undefined,
+      sortOrder:
+        searchParams.get("sortOrder") ||
+        (sortByFromSort ? sortOrderFromSort : undefined),
       minPrice: searchParams.get("minPrice") || undefined,
       maxPrice: searchParams.get("maxPrice") || undefined,
       minStock: searchParams.get("minStock") || undefined,

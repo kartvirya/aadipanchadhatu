@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
       maxPrice: searchParams.get("maxPrice") || undefined,
       minStock: searchParams.get("minStock") || undefined,
       maxStock: searchParams.get("maxStock") || undefined,
+      lowStock: searchParams.get("lowStock") || undefined,
       dateFrom: searchParams.get("dateFrom") || undefined,
       dateTo: searchParams.get("dateTo") || undefined,
     };
@@ -42,6 +43,7 @@ export async function GET(request: NextRequest) {
         maxPrice: validatedQuery.maxPrice,
         minStock: validatedQuery.minStock,
         maxStock: validatedQuery.maxStock,
+        lowStock: validatedQuery.lowStock,
         dateFrom: validatedQuery.dateFrom,
         dateTo: validatedQuery.dateTo,
       },

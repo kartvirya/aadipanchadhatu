@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Breadcrumb from "../Common/Breadcrumb";
 import CustomSelect from "./CustomSelect";
 import CategoryDropdown from "./CategoryDropdown";
@@ -12,6 +13,11 @@ import SingleGridItem from "../Shop/SingleGridItem";
 import SingleListItem from "../Shop/SingleListItem";
 
 const ShopWithSidebar = () => {
+  const isUuid = (value: string) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value
+    );
+  const searchParams = useSearchParams();
   const [productStyle, setProductStyle] = useState("grid");
   const [productSidebar, setProductSidebar] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
@@ -29,6 +35,7 @@ const ShopWithSidebar = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [priceRange, setPriceRange] = useState({ min: 0, max: 10000 });
   const [sortBy, setSortBy] = useState('-createdAt');
+  const [searchTerm, setSearchTerm] = useState<string>("");
 
   const handleStickyMenu = () => {
     if (window.scrollY >= 80) {
@@ -43,8 +50,10 @@ const ShopWithSidebar = () => {
     { label: "Best Selling", value: "-soldCount" },
     { label: "Price: Low to High", value: "price" },
     { label: "Price: High to Low", value: "-price" },
-    { label: "Name: A-Z", value: "name" },
-    { label: "Name: Z-A", value: "-name" },
+    { label: "Name: A-Z", value: "title" },
+    { label: "Name: Z-A", value: "-title" },
+    { label: "Stock: Low to High", value: "stockQuantity" },
+    { label: "Stock: High to Low", value: "-stockQuantity" },
   ];
 
   // Fetch products
@@ -55,10 +64,11 @@ const ShopWithSidebar = () => {
         const response = await fetchProducts({
           page,
           limit,
-          categoryId: selectedCategory || undefined,
+          categoryId: selectedCategory && isUuid(selectedCategory) ? selectedCategory : undefined,
           minPrice: priceRange.min,
           maxPrice: priceRange.max,
           sort: sortBy,
+          search: searchTerm || undefined,
           inStock: true,
         });
         
@@ -81,7 +91,7 @@ const ShopWithSidebar = () => {
     };
 
     loadProducts();
-  }, [page, selectedCategory, priceRange, sortBy]);
+  }, [page, selectedCategory, priceRange, sortBy, searchTerm]);
 
   // Fetch categories
   useEffect(() => {
@@ -92,10 +102,36 @@ const ShopWithSidebar = () => {
           const mappedCategories = response.data.map((cat: any) => ({
             name: cat.name,
             id: cat.id,
+            slug: cat.slug,
             products: cat._count?.products || 0,
             isRefined: cat.id === selectedCategory,
           }));
           setCategories(mappedCategories);
+
+          const categoryIdFromQuery = searchParams.get("category");
+          const categoryTitleFromQuery = searchParams.get("categoryTitle");
+          if (categoryIdFromQuery) {
+            if (isUuid(categoryIdFromQuery)) {
+              setSelectedCategory(categoryIdFromQuery);
+            } else {
+              const matchedCategoryBySlug = mappedCategories.find(
+                (cat: any) =>
+                  String(cat.slug || "").toLowerCase() ===
+                  categoryIdFromQuery.toLowerCase()
+              );
+              if (matchedCategoryBySlug) {
+                setSelectedCategory(matchedCategoryBySlug.id);
+              }
+            }
+          } else if (categoryTitleFromQuery) {
+            const matchedCategory = mappedCategories.find(
+              (cat: any) =>
+                String(cat.name).toLowerCase() === categoryTitleFromQuery.toLowerCase()
+            );
+            if (matchedCategory) {
+              setSelectedCategory(matchedCategory.id);
+            }
+          }
         }
       } catch (error) {
         console.error('Failed to load categories:', error);
@@ -103,7 +139,12 @@ const ShopWithSidebar = () => {
     };
 
     loadCategories();
-  }, [selectedCategory]);
+  }, [searchParams]);
+
+  useEffect(() => {
+    const query = searchParams.get("search");
+    setSearchTerm(query ? query.trim() : "");
+  }, [searchParams]);
 
   const handleSortChange = (option: any) => {
     setSortBy(option.value);
@@ -200,7 +241,13 @@ const ShopWithSidebar = () => {
                   <div className="bg-white shadow-1 rounded-lg py-4 px-5">
                     <div className="flex items-center justify-between">
                       <p>Filters:</p>
-                      <button className="text-blue">Clean All</button>
+                      <button
+                        type="button"
+                        className="text-blue"
+                        onClick={clearFilters}
+                      >
+                        Clean All
+                      </button>
                     </div>
                   </div>
 
@@ -237,6 +284,11 @@ const ShopWithSidebar = () => {
                   {/* <!-- top bar left --> */}
                   <div className="flex flex-wrap items-center gap-4">
                     <CustomSelect options={options} onSelect={handleSortChange} />
+                    {searchTerm && (
+                      <p className="text-sm text-dark-4">
+                        Search: <span className="font-medium text-dark">{searchTerm}</span>
+                      </p>
+                    )}
 
                     <p>
                       Showing <span className="text-dark">{products.length} of {total}</span>{" "}
@@ -401,74 +453,43 @@ const ShopWithSidebar = () => {
                       </button>
                     </li>
 
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] bg-blue text-white hover:text-white hover:bg-blue"
-                      >
-                        1
-                      </a>
-                    </li>
-
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                      >
-                        2
-                      </a>
-                    </li>
-
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                      >
-                        3
-                      </a>
-                    </li>
-
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                      >
-                        4
-                      </a>
-                    </li>
-
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                      >
-                        5
-                      </a>
-                    </li>
-
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                      >
-                        ...
-                      </a>
-                    </li>
-
-                    <li>
-                      <a
-                        href="#"
-                        className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                      >
-                        10
-                      </a>
-                    </li>
+                    {Array.from({ length: totalPages }, (_, i) => i + 1)
+                      .filter(
+                        (pageNumber) =>
+                          pageNumber === 1 ||
+                          pageNumber === totalPages ||
+                          Math.abs(pageNumber - page) <= 1
+                      )
+                      .map((pageNumber, index, arr) => (
+                        <React.Fragment key={pageNumber}>
+                          {index > 0 && arr[index - 1] !== pageNumber - 1 && (
+                            <li>
+                              <span className="flex py-1.5 px-3.5">...</span>
+                            </li>
+                          )}
+                          <li>
+                            <button
+                              type="button"
+                              onClick={() => setPage(pageNumber)}
+                              className={`flex py-1.5 px-3.5 duration-200 rounded-[3px] ${
+                                page === pageNumber
+                                  ? "bg-blue text-white hover:text-white hover:bg-blue"
+                                  : "hover:text-white hover:bg-blue"
+                              }`}
+                            >
+                              {pageNumber}
+                            </button>
+                          </li>
+                        </React.Fragment>
+                      ))}
 
                     <li>
                       <button
                         id="paginationLeft"
                         aria-label="button for pagination left"
                         type="button"
+                        disabled={page === totalPages}
+                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                         className="flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] hover:text-white hover:bg-blue disabled:text-gray-4"
                       >
                         <svg

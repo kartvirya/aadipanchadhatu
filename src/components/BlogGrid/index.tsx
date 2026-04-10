@@ -102,74 +102,43 @@ const BlogGrid = () => {
                   </button>
                 </li>
 
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] bg-blue text-white hover:text-white hover:bg-blue"
-                  >
-                    1
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                  >
-                    2
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                  >
-                    3
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                  >
-                    4
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                  >
-                    5
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                  >
-                    ...
-                  </a>
-                </li>
-
-                <li>
-                  <a
-                    href="#"
-                    className="flex py-1.5 px-3.5 duration-200 rounded-[3px] hover:text-white hover:bg-blue"
-                  >
-                    10
-                  </a>
-                </li>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1)
+                    .filter(
+                      (pageNumber) =>
+                        pageNumber === 1 ||
+                        pageNumber === totalPages ||
+                        Math.abs(pageNumber - page) <= 1
+                    )
+                    .map((pageNumber, index, arr) => (
+                      <React.Fragment key={pageNumber}>
+                        {index > 0 && arr[index - 1] !== pageNumber - 1 && (
+                          <li>
+                            <span className="flex py-1.5 px-3.5">...</span>
+                          </li>
+                        )}
+                        <li>
+                          <button
+                            type="button"
+                            onClick={() => setPage(pageNumber)}
+                            className={`flex py-1.5 px-3.5 duration-200 rounded-[3px] ${
+                              page === pageNumber
+                                ? "bg-blue text-white hover:text-white hover:bg-blue"
+                                : "hover:text-white hover:bg-blue"
+                            }`}
+                          >
+                            {pageNumber}
+                          </button>
+                        </li>
+                      </React.Fragment>
+                    ))}
 
                 <li>
                   <button
                     id="paginationLeft"
                     aria-label="button for pagination left"
                     type="button"
+                    disabled={page === totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     className="flex items-center justify-center w-8 h-9 ease-out duration-200 rounded-[3px] hover:text-white hover:bg-blue disabled:text-gray-4"
                   >
                     <svg

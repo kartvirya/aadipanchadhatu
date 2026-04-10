@@ -33,12 +33,16 @@ export const productQuerySchema = z.object({
   categoryId: z.string().uuid().optional(),
   status: z.enum(["draft", "published", "archived"]).optional(),
   search: z.string().optional(),
-  sortBy: z.enum(["price", "createdAt", "title"]).optional(),
+  sortBy: z.enum(["price", "createdAt", "title", "stockQuantity", "soldCount"]).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
   minPrice: z.string().optional().transform((val) => (val ? parseFloat(val) : undefined)),
   maxPrice: z.string().optional().transform((val) => (val ? parseFloat(val) : undefined)),
   minStock: z.string().optional().transform((val) => (val ? parseInt(val) : undefined)),
   maxStock: z.string().optional().transform((val) => (val ? parseInt(val) : undefined)),
+  lowStock: z
+    .string()
+    .optional()
+    .transform((val) => (val === "true" ? true : val === "false" ? false : undefined)),
   dateFrom: z.string().optional().transform((val) => (val ? new Date(val) : undefined)),
   dateTo: z.string().optional().transform((val) => (val ? new Date(val) : undefined)),
   inStock: z.string().optional().transform((val) => val === 'true' ? true : val === 'false' ? false : undefined),

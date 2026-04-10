@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import CustomSelect from "./CustomSelect";
 import { menuData } from "./menuData";
@@ -27,7 +28,9 @@ const Header = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState("0");
   const { openCartModal } = useCartModalContext();
+  const router = useRouter();
 
   const product = useAppSelector((state) => state.cartReducer.items);
   const totalPrice = useSelector(selectTotalPrice);
@@ -71,6 +74,19 @@ const Header = () => {
     ];
   }, [categories, categoriesLoading, categoriesError]);
 
+  const handleSearch = () => {
+    const query = searchQuery.trim();
+    const params = new URLSearchParams();
+
+    if (query) params.set("search", query);
+    if (selectedCategoryId !== "0") params.set("category", selectedCategoryId);
+
+    const url = params.toString()
+      ? `/shop-with-sidebar?${params.toString()}`
+      : "/shop-with-sidebar";
+    router.push(url);
+  };
+
   return (
     <header
       className={`fixed left-0 top-0 w-full z-9999 bg-white transition-all duration-300 ${
@@ -98,22 +114,33 @@ const Header = () => {
           </nav>
 
           {/* Search - compact */}
-          <div className="hidden sm:flex flex-1 max-w-[280px] min-w-0">
+          <div className="hidden sm:flex flex-1 max-w-[520px] min-w-0">
             <div className="flex items-center w-full border border-gray-3 rounded-md overflow-hidden bg-gray-1">
               <CustomSelect
                 options={options}
                 disabled={categoriesLoading || !!categoriesError}
-                onSelect={() => {}}
+                onSelect={(option) => setSelectedCategoryId(option.value)}
               />
               <span className="w-px h-5 bg-gray-4" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSearch();
+                  }
+                }}
                 placeholder="Search..."
                 className="flex-1 min-w-0 py-2 px-3 text-sm bg-transparent outline-none"
               />
-              <button type="button" aria-label="Search" className="p-2 hover:text-blue">
+              <button
+                type="button"
+                aria-label="Search"
+                className="p-2 hover:text-blue"
+                onClick={handleSearch}
+              >
                 <svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor">
                   <path d="M17.27 15.67L12.63 11.9c1.4-1.7 1.4-4.2-.2-5.8-1.3-1.3-3-1.9-4.8-1.9s-3.5.6-4.8 1.9c-2.6 2.6-2.6 6.9 0 9.5 1.3 1.3 3 1.9 4.8 1.9 1.4 0 2.8-.4 4-1.2l4.64 3.77c.3.2.6.3 1 .3.4 0 .8-.2 1.1-.5.4-.3.5-.7.5-1.1 0-.4-.2-.8-.5-1.1zM7.2 13.4c-1.5 0-2.9-.6-3.9-1.6-2.1-2.1-2.1-5.5 0-7.6 1-1 2.4-1.6 3.9-1.6s2.9.6 3.9 1.6c2.1 2.1 2.1 5.5 0 7.6-1 1-2.4 1.6-3.9 1.6z" />
                 </svg>
@@ -144,7 +171,7 @@ const Header = () => {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" />
               </svg>
-              <span className="hidden sm:inline text-sm font-medium">${totalPrice}</span>
+              <span className="hidden sm:inline text-sm font-medium">Rs {Number(totalPrice || 0).toFixed(2)}</span>
               {product.length > 0 && (
                 <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-medium text-white bg-blue rounded-full">
                   {product.length}

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface CouponProps {
   subtotal?: number;
@@ -12,6 +12,14 @@ const Coupon = ({ subtotal = 0, onApplyCoupon, onCouponCodeChange }: CouponProps
   const [appliedCode, setAppliedCode] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    if (!appliedCode) return;
+    setAppliedCode("");
+    setSuccess("");
+    onApplyCoupon?.(0);
+    onCouponCodeChange?.("");
+  }, [subtotal, appliedCode, onApplyCoupon, onCouponCodeChange]);
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,15 +40,23 @@ const Coupon = ({ subtotal = 0, onApplyCoupon, onCouponCodeChange }: CouponProps
       const data = await res.json();
 
       if (data.success && data.data?.discountAmount != null) {
-        const discount = Number(data.data.discountAmount);
+        const discount = Math.min(Number(data.data.discountAmount), subtotal);
+        const normalizedCode = String(data.data.code || couponCode).trim().toUpperCase();
         onApplyCoupon?.(discount);
-        setAppliedCode(couponCode.trim());
-        onCouponCodeChange?.(couponCode.trim());
+        setAppliedCode(normalizedCode);
+        onCouponCodeChange?.(normalizedCode);
         setSuccess(`Coupon applied! You save Rs ${discount.toFixed(2)}`);
+        setCouponCode(normalizedCode);
       } else {
+        onApplyCoupon?.(0);
+        onCouponCodeChange?.("");
+        setAppliedCode("");
         setError(data.message || "Invalid coupon code");
       }
     } catch (err) {
+      onApplyCoupon?.(0);
+      onCouponCodeChange?.("");
+      setAppliedCode("");
       setError("Failed to apply coupon");
     }
   };

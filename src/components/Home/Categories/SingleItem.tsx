@@ -1,18 +1,24 @@
 import { Category } from "@/types/category";
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const SingleItem = ({ item }: { item: Category }) => {
   return (
-    <a href="#" className="group flex flex-col items-center">
+    <Link
+      href={`/shop-with-sidebar?categoryTitle=${encodeURIComponent(item.title)}`}
+      className="group flex flex-col items-center"
+    >
       {/* Circle container */}
       <div className="w-32 h-32 rounded-full bg-[#F2F3F8] flex items-center justify-center overflow-hidden mb-4">
         {/* Image fills the circle */}
         <Image
           src={item.img}
-          alt="Category"
-          width={128} // match container size for better quality
-          height={128}
+          alt={item.title}
+          width={256}
+          height={256}
+          quality={90}
+          sizes="(max-width: 768px) 96px, 128px"
           className="object-cover w-full h-full rounded-full"
         />
       </div>
@@ -23,7 +29,7 @@ const SingleItem = ({ item }: { item: Category }) => {
           {item.title}
         </h3>
       </div>
-    </a>
+    </Link>
   );
 };
 

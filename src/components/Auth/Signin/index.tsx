@@ -150,12 +150,12 @@ const Signin = () => {
                   {loading ? "Signing in..." : "Sign in to account"}
                 </button>
 
-                <a
-                  href="#"
+                <Link
+                  href="/reset-password"
                   className="block text-center text-dark-4 mt-4.5 ease-out duration-200 hover:text-dark"
                 >
                   Forget your password?
-                </a>
+                </Link>
 
                 <div className="mt-4 text-center text-sm text-dark-4">
                   <button

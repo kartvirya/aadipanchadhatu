@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Breadcrumb from "../Common/Breadcrumb";
 import Image from "next/image";
+import Link from "next/link";
 import Newsletter from "../Common/Newsletter";
 import RecentlyViewdItems from "./DynamicRecentlyViewd";
 import ProductReviews from "./ProductReviews";
@@ -231,9 +232,9 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
         <Breadcrumb title="Product" pages={["Shop"]} />
         <section className="py-24 text-center px-4">
           <p className="text-dark mb-4">{remoteError}</p>
-          <a href="/shop-with-sidebar" className="text-blue font-medium">
+          <Link href="/shop-with-sidebar" className="text-blue font-medium">
             Continue shopping
-          </a>
+          </Link>
         </section>
       </>
     );
@@ -250,9 +251,9 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
         <section className="py-24 text-center text-dark-2 px-4">
           Select a product from the shop or open a product link.
           <div className="mt-4">
-            <a href="/shop-with-sidebar" className="text-blue font-medium">
+            <Link href="/shop-with-sidebar" className="text-blue font-medium">
               Go to shop
-            </a>
+            </Link>
           </div>
         </section>
       ) : (
@@ -859,8 +860,8 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
                         Add to Cart
                       </button>
 
-                      <a
-                        href="#"
+                      <button
+                        type="button"
                         className="flex items-center justify-center w-12 h-12 rounded-md border border-gray-3 ease-out duration-200 hover:text-white hover:bg-dark hover:border-transparent"
                       >
                         <svg
@@ -878,7 +879,7 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
                             fill=""
                           />
                         </svg>
-                      </a>
+                      </button>
 
                       {product?.id && (
                         <button

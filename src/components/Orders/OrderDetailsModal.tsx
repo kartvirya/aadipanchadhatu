@@ -297,7 +297,10 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
                 <div className="space-y-4">
                   {order.items?.map((item: any, index: number) => {
                     const product = item.productSnapshot || item.product || {};
-                    const primaryImage = product.images?.[0]?.imageUrl || product.images?.[0] || null;
+                    const productImages = (product.images || [])
+                      .map((img: any) => img?.imageUrl || img)
+                      .filter(Boolean);
+                    const primaryImage = productImages[0] || null;
                     
                     return (
                       <div key={item.id || index} className="flex gap-4 py-3 border-b last:border-b-0">
@@ -313,6 +316,18 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
                           <p className="text-sm text-muted-foreground">
                             SKU: {product.sku || 'N/A'}
                           </p>
+                          {productImages.length > 1 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {productImages.slice(1, 5).map((img: string, idx: number) => (
+                                <img
+                                  key={`${item.id || index}-thumb-${idx}`}
+                                  src={img}
+                                  alt={`${product.title || "Product"} ${idx + 2}`}
+                                  className="h-10 w-10 rounded border object-cover"
+                                />
+                              ))}
+                            </div>
+                          )}
                           <div className="flex items-center justify-between mt-2">
                             <p className="text-sm">
                               Rs. {Number(item.unitPrice).toLocaleString()} × {item.quantity}

@@ -42,7 +42,12 @@ export const blogQuerySchema = z.object({
   categoryId: z.string().uuid().optional(),
   authorId: z.string().uuid().optional(),
   status: z.enum(["draft", "published", "archived"]).optional(),
-  isFeatured: z.string().optional().transform((val) => val === "true"),
+  isFeatured: z
+    .string()
+    .optional()
+    .transform((val) =>
+      val === undefined ? undefined : val === "true"
+    ),
   search: z.string().optional(),
   sortBy: z.enum(["title", "createdAt", "publishedAt", "views", "readingTime"]).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),

@@ -14,6 +14,7 @@ type WishRow = {
   slug?: string;
   imageUrl?: string;
   stockQuantity?: number;
+  lowStockThreshold?: number;
 };
 
 export const Wishlist = () => {
@@ -48,6 +49,7 @@ export const Wishlist = () => {
           slug: p?.slug,
           imageUrl: img?.imageUrl,
           stockQuantity: p?.stockQuantity ?? 0,
+          lowStockThreshold: p?.lowStockThreshold ?? 0,
         };
       });
       setItems(mapped);

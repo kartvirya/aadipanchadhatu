@@ -22,6 +22,7 @@ const SingleItem = ({
     slug?: string;
     imageUrl?: string;
     stockQuantity?: number;
+    lowStockThreshold?: number;
   };
   onRemoved?: () => void;
 }) => {
@@ -36,6 +37,7 @@ const SingleItem = ({
   };
 
   const handleAddToCart = async () => {
+    if ((item.stockQuantity ?? 0) <= 0) return;
     try {
       await addProductToServerCart(item.productId, 1);
       await syncCartFromServer(dispatch);
@@ -88,8 +90,8 @@ const SingleItem = ({
 
             <div>
               <h3 className="text-dark ease-out duration-200 hover:text-blue">
-                {item.slug ? (
-                  <Link href={`/shop-details/${item.slug}`}>{item.title}</Link>
+                {item.slug || item.productId ? (
+                  <Link href={`/shop-details/${item.slug || item.productId}`}>{item.title}</Link>
                 ) : (
                   <span>{item.title}</span>
                 )}
@@ -109,7 +111,11 @@ const SingleItem = ({
       <div className="min-w-[265px]">
         <div className="flex items-center gap-1.5">
           {(item.stockQuantity ?? 0) > 0 ? (
-            <span className="text-green">In Stock</span>
+            (item.stockQuantity ?? 0) <= (item.lowStockThreshold ?? 0) ? (
+              <span className="text-yellow-600">Low Stock</span>
+            ) : (
+              <span className="text-green">In Stock</span>
+            )
           ) : (
             <>
               <svg
@@ -143,6 +149,7 @@ const SingleItem = ({
       <div className="min-w-[150px] flex justify-end">
         <button
           onClick={() => handleAddToCart()}
+          disabled={(item.stockQuantity ?? 0) <= 0}
           className="inline-flex text-dark hover:text-white bg-gray-1 border border-gray-3 py-2.5 px-6 rounded-md ease-out duration-200 hover:bg-blue hover:border-gray-3"
         >
           Add to Cart

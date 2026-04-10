@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 interface SiteSettings {
   [key: string]: string;
@@ -71,6 +72,28 @@ const Footer = () => {
     }
   };
 
+  const normalizeInternalLink = (url: string) => {
+    const normalized = (url || "").trim();
+    if (!normalized) return "/";
+    const clean = normalized.endsWith("/") && normalized !== "/" ? normalized.slice(0, -1) : normalized;
+    const map: Record<string, string> = {
+      "/account": "/my-account",
+      "/myaccount": "/my-account",
+      "/shop": "/shop-with-sidebar",
+      "/shop-without-sidebar": "/shop-with-sidebar",
+      "/privacy": "/privacy-policy",
+      "/privacy-policy-page": "/privacy-policy",
+      "/refund": "/refund-policy",
+      "/refund-policy-page": "/refund-policy",
+      "/terms": "/terms-of-use",
+      "/terms-and-conditions": "/terms-of-use",
+      "/terms-of-service": "/terms-of-use",
+      "/login": "/signin",
+      "/register": "/signin",
+    };
+    return map[clean] || clean;
+  };
+
   const socialLinksBlock = getContentBlock('footer-social-links');
   const socialLinks = socialLinksBlock ? parseJsonSafely(socialLinksBlock.content, []) : [
     { name: 'Facebook', url: 'https://www.facebook.com/', icon: 'facebook' },
@@ -79,18 +102,18 @@ const Footer = () => {
 
   const accountMenuBlock = getContentBlock('footer-account-menu');
   const accountMenu = accountMenuBlock ? parseJsonSafely(accountMenuBlock.content, []) : [
-    { name: 'My Account', url: '/account' },
+    { name: 'My Account', url: '/my-account' },
     { name: 'Login / Register', url: '/signin' },
     { name: 'Cart', url: '/cart' },
     { name: 'Wishlist', url: '/wishlist' },
-    { name: 'Shop', url: '/shop' }
+    { name: 'Shop', url: '/shop-with-sidebar' }
   ];
 
   const quickLinksBlock = getContentBlock('footer-quick-links');
   const quickLinks = quickLinksBlock ? parseJsonSafely(quickLinksBlock.content, []) : [
-    { name: 'Privacy Policy', url: '/privacy' },
-    { name: 'Refund Policy', url: '/refund' },
-    { name: 'Terms of Use', url: '/terms' },
+    { name: 'Privacy Policy', url: '/privacy-policy' },
+    { name: 'Refund Policy', url: '/refund-policy' },
+    { name: 'Terms of Use', url: '/terms-of-use' },
     { name: "FAQ's", url: '/faq' },
     { name: 'Contact', url: '/contact' }
   ];
@@ -125,8 +148,13 @@ const Footer = () => {
     );
   }
 
-  const renderSocialIcon = (iconType: string) => {
-    switch (iconType) {
+  const renderSocialIcon = (iconType: string, social?: { name?: string; url?: string }) => {
+    const normalizedIcon = String(iconType || "").trim().toLowerCase();
+    const normalizedName = String(social?.name || "").trim().toLowerCase();
+    const normalizedUrl = String(social?.url || "").trim().toLowerCase();
+    const looksLikeInstagram =
+      normalizedName.includes("instagram") || normalizedUrl.includes("instagram.com");
+    switch (normalizedIcon) {
       case 'facebook':
         return (
           <svg className="fill-current" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -134,6 +162,8 @@ const Footer = () => {
           </svg>
         );
       case 'instagram':
+      case 'instagram-icon':
+      case 'insta':
         return (
           <svg className="fill-current" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g clipPath="url(#clip0_317_501)">
@@ -142,6 +172,9 @@ const Footer = () => {
           </svg>
         );
       default:
+        if (looksLikeInstagram) {
+          return renderSocialIcon("instagram");
+        }
         return null;
     }
   };
@@ -200,7 +233,7 @@ const Footer = () => {
                   aria-label={`${social.name} Social Link`}
                   className="flex ease-out duration-200 hover:text-blue"
                 >
-                  {renderSocialIcon(social.icon)}
+                  {renderSocialIcon(social.icon, social)}
                 </a>
               ))}
             </div>
@@ -213,9 +246,12 @@ const Footer = () => {
             <ul className="flex flex-col gap-3.5">
               {accountMenu.map((item: any, index: number) => (
                 <li key={index}>
-                  <a className="ease-out duration-200 hover:text-blue" href={item.url}>
+                  <Link
+                    className="ease-out duration-200 hover:text-blue"
+                    href={normalizeInternalLink(item.url)}
+                  >
                     {item.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -228,9 +264,12 @@ const Footer = () => {
             <ul className="flex flex-col gap-3">
               {quickLinks.map((item: any, index: number) => (
                 <li key={index}>
-                  <a className="ease-out duration-200 hover:text-blue" href={item.url}>
+                  <Link
+                    className="ease-out duration-200 hover:text-blue"
+                    href={normalizeInternalLink(item.url)}
+                  >
                     {item.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -300,14 +339,14 @@ const Footer = () => {
 
               <div className="flex flex-wrap items-center gap-6">
                 {paymentMethods.map((method: any, index: number) => (
-                  <a key={index} href="#" aria-label={`payment system with ${method.name.toLowerCase()}`}>
+                  <span key={index} aria-label={`payment system with ${method.name.toLowerCase()}`}>
                     <Image
                       src={method.image}
                       alt={method.name.toLowerCase()}
                       width={method.width}
                       height={method.height}
                     />
-                  </a>
+                  </span>
                 ))}
               </div>
             </div>

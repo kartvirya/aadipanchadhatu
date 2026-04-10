@@ -3,11 +3,12 @@ import React, { useState, useEffect, useRef } from "react";
 const CustomSelect = ({ options, onSelect, onChange }: { options: any[]; onSelect?: (option: any) => void; onChange?: (option: any) => void }) => {
   const callback = onSelect || onChange;
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedOption, setSelectedOption] = useState(options?.[0]);
-  const selectRef = useRef(null);
+  const [selectedOption, setSelectedOption] = useState(options?.[0] || null);
+  const selectRef = useRef<HTMLDivElement | null>(null);
 
-  const handleClickOutside = (event) => {
-    if (selectRef.current && !selectRef.current.contains(event.target)) {
+  const handleClickOutside = (event: MouseEvent) => {
+    const target = event.target as Node | null;
+    if (selectRef.current && target && !selectRef.current.contains(target)) {
       setIsOpen(false);
     }
   };
@@ -18,16 +19,24 @@ const CustomSelect = ({ options, onSelect, onChange }: { options: any[]; onSelec
   }, []);
 
   useEffect(() => {
-    if (options?.[0] && !selectedOption) {
+    if (!options?.length) {
+      setSelectedOption(null);
+      return;
+    }
+
+    if (
+      !selectedOption ||
+      !options.some((option) => option?.value === selectedOption?.value)
+    ) {
       setSelectedOption(options[0]);
     }
-  }, [options]);
+  }, [options, selectedOption]);
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleOptionClick = (option) => {
+  const handleOptionClick = (option: any) => {
     setSelectedOption(option);
     callback?.(option);
     toggleDropdown();
@@ -44,7 +53,7 @@ const CustomSelect = ({ options, onSelect, onChange }: { options: any[]; onSelec
         }`}
         onClick={toggleDropdown}
       >
-        {selectedOption.label}
+        {selectedOption?.label || options?.[0]?.label || "Select"}
       </div>
       <div className={`select-items ${isOpen ? "" : "select-hide"}`}>
         {options.slice(1).map((option, index) => (

@@ -34,7 +34,7 @@ const OrderSummary = () => {
               </div>
               <div>
                 <p className="text-dark text-right">
-                  ${item.discountedPrice * item.quantity}
+                  Rs {(Number(item.discountedPrice || item.price) * item.quantity).toFixed(2)}
                 </p>
               </div>
             </div>
@@ -47,7 +47,7 @@ const OrderSummary = () => {
             </div>
             <div>
               <p className="font-medium text-lg text-dark text-right">
-                ${totalPrice}
+                Rs {Number(totalPrice || 0).toFixed(2)}
               </p>
             </div>
           </div>

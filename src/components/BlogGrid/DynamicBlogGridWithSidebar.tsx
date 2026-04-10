@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Breadcrumb from "../Common/Breadcrumb";
 import BlogItem from "../Blog/BlogItem";
 import SearchForm from "../Blog/SearchForm";
@@ -20,13 +21,20 @@ function mapBlogToItem(blog: any) {
 }
 
 export default function DynamicBlogGridWithSidebar() {
+  const searchParams = useSearchParams();
   const [blogs, setBlogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const res = await fetch("/api/v1/blogs?limit=20");
+        const params = new URLSearchParams();
+        params.set("limit", "20");
+        const categoryId = searchParams.get("categoryId");
+        const search = searchParams.get("search");
+        if (categoryId) params.set("categoryId", categoryId);
+        if (search) params.set("search", search);
+        const res = await fetch(`/api/v1/blogs?${params.toString()}`);
         const data = await res.json();
         if (data.success && data.data?.data) {
           setBlogs(data.data.data);
@@ -38,7 +46,7 @@ export default function DynamicBlogGridWithSidebar() {
       }
     };
     fetchBlogs();
-  }, []);
+  }, [searchParams]);
 
   const blogItems = blogs.map(mapBlogToItem);
 

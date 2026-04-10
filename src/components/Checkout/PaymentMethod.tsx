@@ -33,10 +33,11 @@ const PaymentMethod = ({ selectedMethod, onMethodChange }: PaymentMethodProps) =
           >
             <div className="relative">
               <input
-                type="checkbox"
-                name="cash"
+                type="radio"
+                name="paymentMethod"
                 id="cash"
                 className="sr-only"
+                checked={payment === "cash"}
                 onChange={() => handlePaymentChange("cash")}
               />
               <div
@@ -73,10 +74,11 @@ const PaymentMethod = ({ selectedMethod, onMethodChange }: PaymentMethodProps) =
           >
             <div className="relative">
               <input
-                type="checkbox"
-                name="esewa"
+                type="radio"
+                name="paymentMethod"
                 id="esewa"
                 className="sr-only"
+                checked={payment === "esewa"}
                 onChange={() => handlePaymentChange("esewa")}
               />
               <div

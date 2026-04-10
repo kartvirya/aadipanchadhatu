@@ -36,13 +36,13 @@ const Checkout = () => {
     const lastName = get("lastName");
     return {
       fullName: `${firstName} ${lastName}`.trim() || "Customer",
-      phone: get("phone") || "9800000000",
-      addressLine1: get("addressLine1") || get("address") || "Address",
+      phone: get("phone"),
+      addressLine1: get("addressLine1") || get("address"),
       addressLine2: get("addressLine2") || undefined,
-      city: get("city") || get("town") || "Kathmandu",
+      city: get("city") || get("town"),
       state: get("state") || undefined,
-      postalCode: get("postalCode") || "44600",
-      country: get("country") || "Nepal",
+      postalCode: get("postalCode"),
+      country: get("country"),
     };
   };
 

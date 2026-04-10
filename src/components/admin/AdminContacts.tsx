@@ -20,6 +20,8 @@ const AdminContacts: React.FC = () => {
   const [filter, setFilter] = useState<string>("all");
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [replyMessage, setReplyMessage] = useState("");
+  const [replying, setReplying] = useState(false);
 
   useEffect(() => {
     fetchContacts();
@@ -94,10 +96,37 @@ const AdminContacts: React.FC = () => {
   const openContactModal = async (contact: Contact) => {
     setSelectedContact(contact);
     setShowModal(true);
+    setReplyMessage("");
     
     // Mark as read if it's unread
     if (contact.status === "unread") {
       await updateContactStatus(contact.id, "read");
+    }
+  };
+
+  const sendReply = async () => {
+    if (!selectedContact || !replyMessage.trim()) {
+      alert("Please enter a reply message.");
+      return;
+    }
+    try {
+      setReplying(true);
+      const response = await fetch(`/api/v1/contacts/${selectedContact.id}/reply`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: replyMessage.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to send reply");
+      }
+      setReplyMessage("");
+      await updateContactStatus(selectedContact.id, "read");
+      alert("Reply sent successfully.");
+    } catch (error: any) {
+      alert(error?.message || "Failed to send reply");
+    } finally {
+      setReplying(false);
     }
   };
 
@@ -320,6 +349,19 @@ const AdminContacts: React.FC = () => {
                   <p className="text-gray-900">{formatDate(selectedContact.createdAt)}</p>
                 </div>
               </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Reply Message
+                </label>
+                <textarea
+                  rows={5}
+                  value={replyMessage}
+                  onChange={(e) => setReplyMessage(e.target.value)}
+                  placeholder="Write your response to this message..."
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 mt-6">
@@ -330,11 +372,24 @@ const AdminContacts: React.FC = () => {
                 Close
               </button>
               <a
-                href={`mailto:${selectedContact.email}?subject=Re: ${selectedContact.subject || "Your inquiry"}&body=Hello ${selectedContact.name},%0D%0A%0D%0AThank you for contacting us.%0D%0A%0D%0A`}
+                href={`mailto:${encodeURIComponent(
+                  selectedContact.email
+                )}?subject=${encodeURIComponent(
+                  `Re: ${selectedContact.subject || "Your inquiry"}`
+                )}&body=${encodeURIComponent(
+                  `Hello ${selectedContact.name},\n\nThank you for contacting us.\n\n`
+                )}`}
                 className="px-4 py-2 bg-blue text-white rounded-md hover:bg-blue-600"
               >
                 Reply via Email
               </a>
+              <button
+                onClick={sendReply}
+                disabled={replying}
+                className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-60"
+              >
+                {replying ? "Sending..." : "Send Reply"}
+              </button>
             </div>
           </div>
         </div>

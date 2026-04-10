@@ -1,0 +1,57 @@
+🧾 Detailed Bug Report & Feature Issues Prompt
+
+I am facing multiple functional, UI/UX, and logic-related issues across the web application. Please review and fix all of the following problems with proper testing and validation:
+
+🔍 Search & Navigation Issues
+The search bar on the main page is non-functional and does not return any results when queried.
+The search bar width/length is not properly aligned with the UI, making it look inconsistent.
+Users are unable to scroll through all categories on the main page (scroll functionality is broken or limited).
+Clicking on category options redirects the user back to the top of the homepage instead of filtering or opening the category.
+💬 Contact & Communication
+The reply functionality in the contact/message section is not working, preventing responses to messages.
+💰 Pricing, Coupons & Payments
+Applying a coupon code does not deduct the price from the total amount.
+Coupons remain marked as "active" even after their expiration/validation time has passed.
+👤 Account & Page Access Issues
+The "My Account" page does not open when accessed.
+The Shop page fails to load.
+Static pages such as:
+Privacy Policy
+Refund Policy
+Terms of Use
+do not open at all.
+📦 Product Listing & Sorting Issues
+Users cannot sort or arrange products on the main page using options like:
+Best Selling
+Price (Low to High / High to Low)
+Name (A–Z / Z–A)
+Sorting by stock quantity (low to high or high to low) does not display any products.
+Newly added products in the Product section do not appear in the Inventory section.
+Product variants cannot be updated.
+🛒 Product Display & Order Issues
+In the order section, only one product image is displayed, even if multiple products exist.
+Clicking on product preview does not load the page, and returning back causes the homepage to also break (requires full refresh).
+Product prices are inconsistent:
+Admin panel shows NRP
+Frontend displays USD ($)
+🧾 Wishlist, Stock & Reviews
+Products marked as low stock are incorrectly displayed as "in stock" in the Wishlist page.
+Users are unable to submit reviews or ratings for products.
+📰 Blog & Content Management Issues
+Selecting a Featured Post causes the blog to disappear.
+Users/admins are unable to create categories for blog posts.
+🎨 UI/UX & Media Issues
+Images under "Browse by Category" are low quality or unclear.
+The Instagram logo is missing from the Help & Support section.
+📦 Orders & Admin Controls
+Order status cannot be updated or changed from the admin panel.
+🌍 Address & Localization Issues
+In the shipping and billing address section:
+The location automatically resets to Nepal
+The phone number defaults to 9800000000
+This happens even after selecting a different country or entering a new phone number
+⚠️ Expected Outcome
+All features should function as intended without breaking navigation or UI.
+Proper validation, state management, and API handling should be implemented.
+Ensure cross-page consistency, correct redirects, and accurate data reflection in both frontend and backend.
+Perform full regression testing after fixes.

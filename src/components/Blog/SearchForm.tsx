@@ -1,6 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const SearchForm = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [query, setQuery] = useState(searchParams.get("search") || "");
+
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams(searchParams.toString());
+    if (query.trim()) {
+      params.set("search", query.trim());
+    } else {
+      params.delete("search");
+    }
+    params.delete("page");
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
   return (
     <div className="shadow-1 bg-white rounded-xl">
       <div className="px-4 sm:px-6 py-4.5 border-b border-gray-3">
@@ -8,14 +26,19 @@ const SearchForm = () => {
       </div>
 
       <div className="p-4 sm:p-6">
-        <form>
+        <form onSubmit={onSubmit}>
           <div className="relative">
             <input
               type="text"
               placeholder="Search here..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               className="w-full rounded-md border border-gray-3 py-3 pl-5 pr-13 outline-none ease-out duration-200 placeholder:text-dark-5 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
             />
-            <button className="text-dark-2 absolute right-0 top-0 px-4 py-3.5 ease-out duration-200 hover:text-blue">
+            <button
+              type="submit"
+              className="text-dark-2 absolute right-0 top-0 px-4 py-3.5 ease-out duration-200 hover:text-blue"
+            >
               <svg
                 className="fill-current"
                 width="20"

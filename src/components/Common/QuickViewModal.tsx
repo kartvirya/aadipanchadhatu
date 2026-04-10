@@ -23,6 +23,14 @@ const QuickViewModal = () => {
 
   // get the product data
   const product = useAppSelector((state) => state.quickViewReducer.value);
+  const previewImages =
+    (product?.imgs?.previews && product.imgs.previews.length > 0
+      ? product.imgs.previews
+      : product?.images?.map((img: any) => img?.imageUrl).filter(Boolean)) || [];
+  const thumbnailImages =
+    (product?.imgs?.thumbnails && product.imgs.thumbnails.length > 0
+      ? product.imgs.thumbnails
+      : previewImages) || [];
 
   const [activePreview, setActivePreview] = useState(0);
 
@@ -130,7 +138,7 @@ const QuickViewModal = () => {
             <div className="max-w-[526px] w-full">
               <div className="flex gap-5">
                 <div className="flex flex-col gap-5">
-                  {product.imgs.thumbnails?.map((img, key) => (
+                  {thumbnailImages.map((img, key) => (
                     <button
                       onClick={() => setActivePreview(key)}
                       key={key}
@@ -172,9 +180,9 @@ const QuickViewModal = () => {
                       </svg>
                     </button>
 
-                    {product?.imgs?.previews?.[activePreview] && (
+                    {previewImages[activePreview] && (
                       <Image
-                        src={product.imgs.previews[activePreview]}
+                        src={previewImages[activePreview]}
                         alt="products-details"
                         width={400}
                         height={400}
@@ -352,10 +360,10 @@ const QuickViewModal = () => {
 
                   <span className="flex items-center gap-2">
                     <span className="font-semibold text-dark text-xl xl:text-heading-4">
-                      ${product.discountedPrice}
+                      Rs {Number(product.discountedPrice ?? product.price ?? 0).toFixed(2)}
                     </span>
                     <span className="font-medium text-dark-4 text-lg xl:text-2xl line-through">
-                      ${product.price}
+                      Rs {Number(product.price ?? 0).toFixed(2)}
                     </span>
                   </span>
                 </div>

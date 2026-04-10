@@ -21,7 +21,7 @@ const Orders = () => {
     createdAt: o.createdAt ? new Date(o.createdAt).toLocaleDateString() : "",
     status: o.status,
     title: o.items?.length ? `${o.items.length} item(s)` : "Order",
-    total: o.totalAmount != null ? `$${Number(o.totalAmount).toFixed(2)}` : "$0",
+    total: o.totalAmount != null ? `Rs ${Number(o.totalAmount).toFixed(2)}` : "Rs 0",
     ...o,
   });
 

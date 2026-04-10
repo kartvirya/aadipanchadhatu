@@ -6,12 +6,13 @@ export interface ProductFilters {
   categoryId?: string;
   status?: string;
   search?: string;
-  sortBy?: "price" | "createdAt" | "title";
+  sortBy?: "price" | "createdAt" | "title" | "stockQuantity" | "soldCount";
   sortOrder?: "asc" | "desc";
   minPrice?: number;
   maxPrice?: number;
   minStock?: number;
   maxStock?: number;
+  lowStock?: boolean;
   dateFrom?: Date;
   dateTo?: Date;
   inStock?: boolean;
@@ -47,6 +48,11 @@ export async function getProducts(
         ...(filters.inStock && { gt: 0 }),
       },
     },
+    ...(filters.lowStock && {
+      stockQuantity: {
+        lte: prisma.product.fields.lowStockThreshold,
+      },
+    }),
     ...(filters.dateFrom || filters.dateTo) && {
       createdAt: {
         ...(filters.dateFrom && { gte: filters.dateFrom }),
@@ -55,9 +61,18 @@ export async function getProducts(
     },
   };
 
-  const orderBy: Prisma.ProductOrderByWithRelationInput = {};
+  let orderBy: Prisma.ProductOrderByWithRelationInput = {};
   if (filters.sortBy) {
-    orderBy[filters.sortBy] = filters.sortOrder || "asc";
+    const sortOrder = filters.sortOrder || "asc";
+    if (filters.sortBy === "soldCount") {
+      orderBy = {
+        orderItems: {
+          _count: sortOrder,
+        },
+      };
+    } else {
+      orderBy[filters.sortBy] = sortOrder;
+    }
   } else {
     orderBy.createdAt = "desc";
   }
@@ -97,7 +112,7 @@ export async function getProductById(id: string) {
 }
 
 export async function getProductBySlug(slug: string) {
-  return prisma.product.findUnique({
+  const productBySlug = await prisma.product.findUnique({
     where: { slug },
     include: {
       category: true,
@@ -109,6 +124,22 @@ export async function getProductBySlug(slug: string) {
       },
     },
   });
+
+  if (productBySlug) {
+    return productBySlug;
+  }
+
+  // Fallback for legacy links that still pass product ID in slug position.
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      slug
+    );
+
+  if (!isUuid) {
+    return null;
+  }
+
+  return getProductById(slug);
 }
 
 export async function createProduct(data: Prisma.ProductCreateInput) {

@@ -1,8 +1,8 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { useCallback, useRef, useEffect, useState } from "react";
+import { Mousewheel, Keyboard, A11y } from "swiper/modules";
 import { fetchCategories } from "@/lib/api/client";
-import Image from "next/image";
 
 // Import Swiper styles
 import "swiper/css/navigation";
@@ -29,7 +29,7 @@ const Categories = () => {
       try {
         setLoading(true);
         const response = await fetchCategories({
-          limit: 20,
+          limit: 200,
           parentId: null, // Only root categories
         });
         
@@ -56,12 +56,6 @@ const Categories = () => {
 
     loadCategories();
   }, []);
-
-  useEffect(() => {
-    if (sliderRef.current && !loading) {
-      sliderRef.current.swiper.init();
-    }
-  }, [loading]);
 
   return (
     <section className="overflow-hidden pt-17.5">
@@ -153,7 +147,11 @@ const Categories = () => {
 
           <Swiper
             ref={sliderRef}
+            modules={[Mousewheel, Keyboard, A11y]}
             slidesPerView={6}
+            spaceBetween={16}
+            mousewheel={{ forceToAxis: true }}
+            keyboard={{ enabled: true }}
             breakpoints={{
               // when window width is >= 640px
               0: {
@@ -161,7 +159,6 @@ const Categories = () => {
               },
               1000: {
                 slidesPerView: 4,
-                // spaceBetween: 4,
               },
               // when window width is >= 768px
               1200: {

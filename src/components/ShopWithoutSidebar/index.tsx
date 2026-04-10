@@ -21,8 +21,10 @@ const ShopWithoutSidebar = () => {
     { label: "Best Selling", value: "-soldCount" },
     { label: "Price: Low to High", value: "price" },
     { label: "Price: High to Low", value: "-price" },
-    { label: "Name: A-Z", value: "name" },
-    { label: "Name: Z-A", value: "-name" },
+    { label: "Name: A-Z", value: "title" },
+    { label: "Name: Z-A", value: "-title" },
+    { label: "Stock: Low to High", value: "stockQuantity" },
+    { label: "Stock: High to Low", value: "-stockQuantity" },
   ];
 
   useEffect(() => {

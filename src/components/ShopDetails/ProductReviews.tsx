@@ -30,18 +30,28 @@ const ProductReviews = ({ productId, currentUserId }: ProductReviewsProps) => {
 
   useEffect(() => {
     if (!productId) return;
+    setLoading(true);
     Promise.all([
-      fetch(`/api/v1/products/${productId}/feedback`).then((r) => r.json()),
-      fetch(`/api/v1/products/${productId}/reviews/stats`).then((r) => r.json()),
-    ]).then(([fbRes, statsRes]) => {
-      if (fbRes.success && fbRes.data?.feedback) {
-        setFeedback(fbRes.data.feedback);
-      }
-      if (statsRes.success && statsRes.data) {
-        setStats(statsRes.data);
-      }
-      setLoading(false);
-    });
+      fetch(`/api/v1/products/${productId}/feedback`)
+        .then((r) => r.json())
+        .catch(() => null),
+      fetch(`/api/v1/products/${productId}/reviews/stats`)
+        .then((r) => r.json())
+        .catch(() => null),
+    ])
+      .then(([fbRes, statsRes]) => {
+        if (fbRes?.success && fbRes.data?.feedback) {
+          setFeedback(fbRes.data.feedback);
+        } else {
+          setFeedback([]);
+        }
+        if (statsRes?.success && statsRes.data) {
+          setStats(statsRes.data);
+        } else {
+          setStats(null);
+        }
+      })
+      .finally(() => setLoading(false));
   }, [productId]);
 
   const handleHelpful = async (feedbackId: string) => {

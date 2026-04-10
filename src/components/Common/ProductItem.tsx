@@ -181,11 +181,11 @@ const ProductItem = ({ item }: { item: Product }) => {
       <span className="flex items-center gap-2 font-medium text-lg">
         {item.discountedPrice && Number(item.discountedPrice) < Number(item.price) ? (
           <>
-            <span className="text-dark">${Number(item.discountedPrice).toFixed(2)}</span>
-            <span className="text-dark-4 line-through">${Number(item.price).toFixed(2)}</span>
+            <span className="text-dark">Rs {Number(item.discountedPrice).toFixed(2)}</span>
+            <span className="text-dark-4 line-through">Rs {Number(item.price).toFixed(2)}</span>
           </>
         ) : (
-          <span className="text-dark">${Number(item.price).toFixed(2)}</span>
+          <span className="text-dark">Rs {Number(item.price).toFixed(2)}</span>
         )}
       </span>
     </div>

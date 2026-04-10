@@ -33,8 +33,8 @@ const SingleItem = ({ item }: { item: any }) => {
 
         <div>
           <h3 className="font-medium text-dark mb-1 ease-out duration-200 hover:text-blue">
-            {item.slug ? (
-              <Link href={`/shop-details/${item.slug}`}>{item.title}</Link>
+            {item.slug || item.id ? (
+              <Link href={`/shop-details/${item.slug || item.id}`}>{item.title}</Link>
             ) : (
               <span>{item.title}</span>
             )}

@@ -80,7 +80,7 @@ export default function AddReviewForm({ productId, onSuccess }: AddReviewFormPro
         <h2 className="font-medium text-2xl text-dark mb-3.5">Add a Review</h2>
         <p className="text-dark-2 mb-4">
           Please{" "}
-          <Link href="/login" className="text-blue hover:underline">
+          <Link href="/signin" className="text-blue hover:underline">
             sign in
           </Link>{" "}
           to add a review.

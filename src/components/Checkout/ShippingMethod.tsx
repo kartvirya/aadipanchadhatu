@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import Image from "next/image";
 
 const ShippingMethod = () => {
   const [shippingMethod, setShippingMethod] = useState("elite");
@@ -17,10 +16,11 @@ const ShippingMethod = () => {
           >
             <div className="relative">
               <input
-                type="checkbox"
-                name="elite"
+                type="radio"
+                name="shippingMethod"
                 id="elite"
                 className="sr-only"
+                checked={shippingMethod === "elite"}
                 onChange={() => setShippingMethod("elite")}
               />
               <div
@@ -39,7 +39,7 @@ const ShippingMethod = () => {
                 </div>
 
                 <div className="border-l border-gray-4 pl-4">
-                  <p className="font-semibold text-dark">$15.00</p>
+                  <p className="font-semibold text-dark">Rs 100.00</p>
                   <p className="text-custom-xs">Elite Logistics</p>
                 </div>
               </div>

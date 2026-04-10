@@ -28,6 +28,9 @@ export default function AdminOrderDetailPage() {
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("pending");
+  const [paymentStatus, setPaymentStatus] = useState("pending");
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -48,6 +51,8 @@ export default function AdminOrderDetailPage() {
 
         if (!cancelled) {
           setOrder(data.data);
+          setStatus(data.data.status || "pending");
+          setPaymentStatus(data.data.paymentStatus || "pending");
         }
       } catch (e: any) {
         if (!cancelled) {
@@ -74,6 +79,30 @@ export default function AdminOrderDetailPage() {
     () => parseAddress(order?.billingAddress),
     [order?.billingAddress]
   );
+
+  const handleStatusUpdate = async () => {
+    if (!id) return;
+    setUpdatingStatus(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/v1/admin/orders/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status, paymentStatus }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || "Failed to update order status");
+      }
+      setOrder(data.data);
+      setStatus(data.data.status || status);
+      setPaymentStatus(data.data.paymentStatus || paymentStatus);
+    } catch (e: any) {
+      setError(e?.message || "Failed to update order status");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
 
   if (!id) {
     return <div className="text-sm text-red-600">Invalid order URL.</div>;
@@ -115,6 +144,11 @@ export default function AdminOrderDetailPage() {
           Back to orders
         </Link>
       </div>
+      {error && (
+        <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white rounded-lg shadow p-5">
@@ -128,6 +162,12 @@ export default function AdminOrderDetailPage() {
                 snapshot.images?.[0]?.imageUrl ||
                 snapshot.images?.[0] ||
                 item.product?.images?.[0]?.imageUrl;
+              const allImages = [
+                ...(snapshot.images || []),
+                ...(item.product?.images || []),
+              ]
+                .map((img: any) => img?.imageUrl || img)
+                .filter(Boolean);
 
               return (
                 <div
@@ -147,6 +187,18 @@ export default function AdminOrderDetailPage() {
                   <div className="flex-1">
                     <p className="font-medium text-gray-900">{title}</p>
                     <p className="text-sm text-gray-500">SKU: {sku}</p>
+                    {allImages.length > 1 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {allImages.slice(1, 5).map((img: string, idx: number) => (
+                          <img
+                            key={`${item.id}-thumb-${idx}`}
+                            src={img}
+                            alt={`${title} ${idx + 2}`}
+                            className="h-10 w-10 rounded border object-cover"
+                          />
+                        ))}
+                      </div>
+                    )}
                     <p className="text-sm text-gray-500">
                       {money(item.unitPrice)} x {item.quantity}
                     </p>
@@ -163,6 +215,41 @@ export default function AdminOrderDetailPage() {
         <div className="space-y-6">
           <div className="bg-white rounded-lg shadow p-5">
             <h2 className="text-lg font-semibold mb-3">Summary</h2>
+            <div className="mb-4 border-b border-gray-200 pb-4">
+              <p className="text-sm font-medium text-gray-800 mb-2">Update Order</p>
+              <div className="grid grid-cols-1 gap-2">
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="processing">Processing</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+                <select
+                  value={paymentStatus}
+                  onChange={(e) => setPaymentStatus(e.target.value)}
+                  className="rounded-md border border-gray-300 px-3 py-2 text-sm"
+                >
+                  <option value="pending">Payment Pending</option>
+                  <option value="paid">Paid</option>
+                  <option value="failed">Failed</option>
+                  <option value="refunded">Refunded</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleStatusUpdate}
+                  disabled={updatingStatus}
+                  className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {updatingStatus ? "Updating..." : "Save Status"}
+                </button>
+              </div>
+            </div>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-600">Status</span>

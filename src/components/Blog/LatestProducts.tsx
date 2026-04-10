@@ -14,7 +14,10 @@ const LatestProducts = ({ products }) => {
           {/* <!-- product item --> */}
           {products.slice(0, 3).map((product, key) => {
             const imgUrl = product.images?.[0]?.imageUrl || product.imgs?.thumbnails?.[0] || "/images/products/placeholder.png";
-            const productUrl = product.slug ? `/shop-details/${product.slug}` : "/shop-details";
+            const productPathKey = product.slug || product.id;
+            const productUrl = productPathKey
+              ? `/shop-details/${productPathKey}`
+              : "/shop-with-sidebar";
             return (
               <div className="flex items-center gap-6" key={product.id || key}>
                 <div className="flex items-center justify-center rounded-[10px] bg-gray-3 max-w-[90px] w-full h-22.5 overflow-hidden">

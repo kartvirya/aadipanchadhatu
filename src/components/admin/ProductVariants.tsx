@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +44,10 @@ export default function ProductVariants({
   });
   const [attributeKey, setAttributeKey] = useState("");
   const [attributeValue, setAttributeValue] = useState("");
+
+  useEffect(() => {
+    setVariants(initialVariants || []);
+  }, [initialVariants]);
 
   const handleAddAttribute = () => {
     if (attributeKey && attributeValue) {
@@ -439,12 +443,18 @@ export default function ProductVariants({
                         </div>
                       )}
                     <div className="flex gap-4 text-sm">
-                      <span>
-                        Price: NPR {Number(variant.price).toLocaleString()}
-                      </span>
-                      {variant.discountedPrice && (
-                        <span className="text-destructive line-through">
-                          NPR {Number(variant.discountedPrice).toLocaleString()}
+                      {variant.discountedPrice ? (
+                        <>
+                          <span className="line-through text-muted-foreground">
+                            NPR {Number(variant.price).toLocaleString()}
+                          </span>
+                          <span className="font-medium text-emerald-700">
+                            NPR {Number(variant.discountedPrice).toLocaleString()}
+                          </span>
+                        </>
+                      ) : (
+                        <span>
+                          Price: NPR {Number(variant.price).toLocaleString()}
                         </span>
                       )}
                       <span>Stock: {variant.stockQuantity}</span>

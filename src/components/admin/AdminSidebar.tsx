@@ -21,6 +21,7 @@ const menuItems = [
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
   { href: "/admin/blogs", label: "Blogs", icon: FileText },
+  { href: "/admin/blog-categories", label: "Blog Categories", icon: Tag },
   { href: "/admin/comments", label: "Comments", icon: FileText },
   { href: "/admin/feedback", label: "Feedback", icon: FileText },
   { href: "/admin/contacts", label: "Contacts", icon: FileText },

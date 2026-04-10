@@ -42,6 +42,17 @@ export default function AdminCoupons() {
     return new Date(value).toISOString();
   };
 
+  const getCouponStatus = (coupon: any) => {
+    const now = new Date();
+    const validFrom = new Date(coupon.validFrom);
+    const validUntil = new Date(coupon.validUntil);
+
+    if (!coupon.isActive) return { label: "Inactive", className: "bg-gray-100 text-gray-800" };
+    if (now < validFrom) return { label: "Scheduled", className: "bg-blue-100 text-blue-800" };
+    if (now > validUntil) return { label: "Expired", className: "bg-red-100 text-red-800" };
+    return { label: "Active", className: "bg-green-100 text-green-800" };
+  };
+
   const onCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -220,7 +231,9 @@ export default function AdminCoupons() {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {coupons.map((coupon) => (
+            {coupons.map((coupon) => {
+              const status = getCouponStatus(coupon);
+              return (
               <tr key={coupon.id}>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                   {coupon.code}
@@ -237,14 +250,8 @@ export default function AdminCoupons() {
                   {new Date(coupon.validUntil).toLocaleDateString()}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span
-                    className={`px-2 py-1 text-xs rounded ${
-                      coupon.isActive
-                        ? "bg-green-100 text-green-800"
-                        : "bg-gray-100 text-gray-800"
-                    }`}
-                  >
-                    {coupon.isActive ? "Active" : "Inactive"}
+                  <span className={`px-2 py-1 text-xs rounded ${status.className}`}>
+                    {status.label}
                   </span>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
@@ -256,7 +263,7 @@ export default function AdminCoupons() {
                   </a>
                 </td>
               </tr>
-            ))}
+            )})}
           </tbody>
         </table>
       </div>

@@ -112,7 +112,7 @@ export default function NewProductPage() {
         title: formData.title.trim(),
         slug: slug,
         price: parseFloat(formData.price),
-        stockQuantity: parseInt(formData.stockQuantity) || 0,
+        stockQuantity: 0,
         lowStockThreshold: parseInt(formData.lowStockThreshold) || 10,
         status: formData.status,
       };
@@ -165,6 +165,7 @@ export default function NewProductPage() {
 
       if (data.success) {
         const newProductId = data.data.id;
+        const initialStock = parseInt(formData.stockQuantity, 10) || 0;
         setProductId(newProductId);
 
         // Add images if any were provided
@@ -187,6 +188,25 @@ export default function NewProductPage() {
             console.error("Failed to add images:", imgError);
             // Continue anyway - images can be added later
           }
+        }
+
+        // Record initial stock as inventory transaction so it appears in inventory list
+        try {
+          await fetch("/api/v1/admin/inventory/adjust", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              productId: newProductId,
+              quantity: initialStock,
+              transactionType: "purchase",
+              notes:
+                initialStock === 0
+                  ? "Product registered in inventory (0 initial stock)"
+                  : "Initial stock on product creation",
+            }),
+          });
+        } catch (invError) {
+          console.error("Failed to create initial inventory transaction:", invError);
         }
 
         // Don't redirect immediately if we want to allow adding variants

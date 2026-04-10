@@ -51,9 +51,12 @@ const Billing = () => {
               name="country"
               id="countryName"
               required
-              defaultValue="Nepal"
+              defaultValue=""
               className="w-full bg-gray-1 rounded-md border border-gray-3 text-dark-4 py-3 pl-5 pr-9 duration-200 appearance-none outline-none focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
             >
+              <option value="" disabled>
+                Select Country
+              </option>
               <option value="Nepal">Nepal</option>
               <option value="India">India</option>
               <option value="Australia">Australia</option>
@@ -148,7 +151,7 @@ const Billing = () => {
             name="phone"
             id="phone"
             required
-            placeholder="9800000000"
+            placeholder="Enter phone number"
             className="rounded-md border border-gray-3 bg-gray-1 placeholder:text-dark-5 w-full py-2.5 px-5 outline-none duration-200 focus:border-transparent focus:shadow-input focus:ring-2 focus:ring-blue/20"
           />
         </div>
