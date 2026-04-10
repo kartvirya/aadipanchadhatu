@@ -51,6 +51,7 @@ interface Banner {
 }
 
 interface BannerForm {
+  type: string;
   title: string;
   subtitle: string;
   description: string;
@@ -63,13 +64,14 @@ interface BannerForm {
 }
 
 const initialForm: BannerForm = {
+  type: "hero",
   title: "",
   subtitle: "",
   description: "",
   imageUrl: "",
   linkUrl: "",
   buttonText: "",
-  position: "hero",
+  position: "center",
   displayOrder: 1,
   isActive: true,
 };
@@ -82,14 +84,25 @@ export default function BannersPage() {
   const [form, setForm] = useState<BannerForm>(initialForm);
   const [submitting, setSubmitting] = useState(false);
 
+  const parseApiResponse = async (response: Response) => {
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      const text = await response.text();
+      throw new Error(text.startsWith("<!DOCTYPE") ? "Unexpected non-JSON API response" : text || "Invalid API response");
+    }
+    return response.json();
+  };
+
   const fetchBanners = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/v1/cms/banners/admin');
-      const data = await response.json();
+      const response = await fetch("/api/v1/admin/cms/banners");
+      const data = await parseApiResponse(response);
       
-      if (data.success) {
+      if (response.ok && data.success) {
         setBanners(data.data.banners || []);
+      } else {
+        throw new Error(data.message || "Failed to fetch banners");
       }
     } catch (error) {
       console.error('Error fetching banners:', error);
@@ -108,8 +121,8 @@ export default function BannersPage() {
 
     try {
       const url = editingBanner 
-        ? `/api/v1/cms/banners/admin/${editingBanner.id}`
-        : '/api/v1/cms/banners/admin';
+        ? `/api/v1/admin/cms/banners/${editingBanner.id}`
+        : "/api/v1/admin/cms/banners";
       
       const method = editingBanner ? 'PUT' : 'POST';
       
@@ -121,9 +134,9 @@ export default function BannersPage() {
         body: JSON.stringify(form),
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       
-      if (data.success) {
+      if (response.ok && data.success) {
         await fetchBanners();
         setIsDialogOpen(false);
         setEditingBanner(null);
@@ -143,6 +156,7 @@ export default function BannersPage() {
     setEditingBanner(banner);
     setForm({
       title: banner.title,
+      type: (banner as any).type || "hero",
       subtitle: banner.subtitle || "",
       description: banner.description || "",
       imageUrl: banner.imageUrl,
@@ -159,13 +173,13 @@ export default function BannersPage() {
     if (!confirm('Are you sure you want to delete this banner?')) return;
 
     try {
-      const response = await fetch(`/api/v1/cms/banners/admin/${id}`, {
+      const response = await fetch(`/api/v1/admin/cms/banners/${id}`, {
         method: 'DELETE',
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       
-      if (data.success) {
+      if (response.ok && data.success) {
         await fetchBanners();
       } else {
         alert(data.message || 'Failed to delete banner');
@@ -178,7 +192,7 @@ export default function BannersPage() {
 
   const toggleActive = async (id: string, isActive: boolean) => {
     try {
-      const response = await fetch(`/api/v1/cms/banners/admin/${id}`, {
+      const response = await fetch(`/api/v1/admin/cms/banners/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -186,9 +200,9 @@ export default function BannersPage() {
         body: JSON.stringify({ isActive: !isActive }),
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       
-      if (data.success) {
+      if (response.ok && data.success) {
         await fetchBanners();
       } else {
         alert(data.message || 'Failed to update banner');
@@ -285,15 +299,30 @@ export default function BannersPage() {
                 </div>
                 <div className="grid grid-cols-3 gap-4">
                   <div>
+                    <Label htmlFor="type">Type</Label>
+                    <Select value={form.type} onValueChange={(value) => setForm({ ...form, type: value })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="hero">Hero</SelectItem>
+                        <SelectItem value="promo">Promo</SelectItem>
+                        <SelectItem value="secondary">Secondary</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
                     <Label htmlFor="position">Position</Label>
                     <Select value={form.position} onValueChange={(value) => setForm({ ...form, position: value })}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="hero">Hero</SelectItem>
-                        <SelectItem value="secondary">Secondary</SelectItem>
-                        <SelectItem value="sidebar">Sidebar</SelectItem>
+                        <SelectItem value="left">Left</SelectItem>
+                        <SelectItem value="center">Center</SelectItem>
+                        <SelectItem value="right">Right</SelectItem>
+                        <SelectItem value="main">Main</SelectItem>
+                        <SelectItem value="side">Side</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

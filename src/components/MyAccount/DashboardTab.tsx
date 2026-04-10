@@ -32,14 +32,20 @@ export default function DashboardTab() {
     Promise.all([
       fetch("/api/v1/user/profile").then((r) => r.json()),
       fetch("/api/v1/user/orders?limit=5").then((r) => r.json()),
-    ]).then(([profileRes, ordersRes]) => {
-      if (profileRes.success && profileRes.data) setProfile(profileRes.data);
-      if (ordersRes.success && ordersRes.data) {
-        const orders = ordersRes.data.data ?? ordersRes.data.orders ?? ordersRes.data;
-        setRecentOrders(Array.isArray(orders) ? orders : []);
-      }
-      setLoading(false);
-    });
+    ])
+      .then(([profileRes, ordersRes]) => {
+        if (profileRes.success && profileRes.data) setProfile(profileRes.data);
+        if (ordersRes.success && ordersRes.data) {
+          const orders = ordersRes.data.data ?? ordersRes.data.orders ?? ordersRes.data;
+          setRecentOrders(Array.isArray(orders) ? orders : []);
+        } else {
+          setRecentOrders([]);
+        }
+      })
+      .catch(() => {
+        setRecentOrders([]);
+      })
+      .finally(() => setLoading(false));
   }, [session?.user?.id]);
 
   if (loading) return <p className="text-dark-2">Loading...</p>;
@@ -59,8 +65,7 @@ export default function DashboardTab() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link
-          href="/my-account"
-          onClick={(e) => e.preventDefault()}
+          href="/my-account?tab=orders"
           className="block p-4 rounded-lg border border-gray-3 bg-gray-1 hover:border-blue transition-colors"
         >
           <p className="text-2xl font-bold text-dark">{profile?._count?.orders ?? 0}</p>
@@ -97,7 +102,7 @@ export default function DashboardTab() {
                   </p>
                 </div>
                 <p className="font-medium text-dark">
-                  ${typeof order.totalAmount === "string" ? order.totalAmount : Number(order.totalAmount).toFixed(2)}
+                  Rs {typeof order.totalAmount === "string" ? Number(order.totalAmount).toFixed(2) : Number(order.totalAmount).toFixed(2)}
                 </p>
               </div>
             ))}

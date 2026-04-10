@@ -20,35 +20,16 @@ export default function DynamicRecentlyViewd() {
         const res = await fetch("/api/v1/user/recently-viewed");
         const data = await res.json();
         
-        if (data.success && data.data && data.data.length > 0) {
-          // Extract products from recently viewed items
-          const recentlyViewedProducts = data.data
-            .filter((item: any) => item.product)
-            .map((item: any) => item.product)
-            .slice(0, 8); // Limit to 8 products
+        const recentlyViewedRaw = data?.data?.products;
+        if (data.success && Array.isArray(recentlyViewedRaw) && recentlyViewedRaw.length > 0) {
+          const recentlyViewedProducts = recentlyViewedRaw.slice(0, 8);
           setProducts(recentlyViewedProducts);
         } else {
-          // Fallback to latest products if no recently viewed items
-          const fallbackRes = await fetch("/api/v1/products?limit=8&sortBy=createdAt&sortOrder=desc");
-          const fallbackData = await fallbackRes.json();
-          if (fallbackData.success && fallbackData.data) {
-            const items = Array.isArray(fallbackData.data) ? fallbackData.data : [];
-            setProducts(items);
-          }
+          setProducts([]);
         }
       } catch (err) {
         console.error("Failed to fetch recently viewed products:", err);
-        // Fallback to latest products on error
-        try {
-          const fallbackRes = await fetch("/api/v1/products?limit=8&sortBy=createdAt&sortOrder=desc");
-          const fallbackData = await fallbackRes.json();
-          if (fallbackData.success && fallbackData.data) {
-            const items = Array.isArray(fallbackData.data) ? fallbackData.data : [];
-            setProducts(items);
-          }
-        } catch (fallbackErr) {
-          console.error("Failed to fetch fallback products:", fallbackErr);
-        }
+        setProducts([]);
       } finally {
         setLoading(false);
       }

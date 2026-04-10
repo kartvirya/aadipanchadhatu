@@ -35,12 +35,9 @@ export default function RecentlyViewedWidget({
         const res = await fetch("/api/v1/user/recently-viewed");
         const data = await res.json();
         
-        if (data.success && data.data && data.data.length > 0) {
-          // Extract products from recently viewed items
-          const recentlyViewedProducts = data.data
-            .filter((item: any) => item.product)
-            .map((item: any) => item.product)
-            .slice(0, limit);
+        const recentlyViewedRaw = data?.data?.products;
+        if (data.success && Array.isArray(recentlyViewedRaw) && recentlyViewedRaw.length > 0) {
+          const recentlyViewedProducts = recentlyViewedRaw.slice(0, limit);
           setProducts(recentlyViewedProducts);
           setIsRecentlyViewed(true);
         } else if (showFallback) {

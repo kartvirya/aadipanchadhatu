@@ -2,8 +2,6 @@
 import React from "react";
 import Image from "next/image";
 import { Product } from "@/types/product";
-import { useModalContext } from "@/app/context/QuickViewModalContext";
-import { updateQuickView } from "@/redux/features/quickView-slice";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import {
   addProductToServerCart,
@@ -13,16 +11,12 @@ import { updateproductDetails } from "@/redux/features/product-details";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const ProductItem = ({ item }: { item: Product }) => {
-  const { openModal } = useModalContext();
+  const router = useRouter();
 
   const dispatch = useDispatch<AppDispatch>();
-
-  // update the QuickView state
-  const handleQuickViewUpdate = () => {
-    dispatch(updateQuickView({ ...item }));
-  };
 
   const handleAddToCart = async () => {
     try {
@@ -72,8 +66,8 @@ const ProductItem = ({ item }: { item: Product }) => {
         <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
           <button
             onClick={() => {
-              openModal();
-              handleQuickViewUpdate();
+              handleProductDetails();
+              router.push(`/shop-details/${item.slug || item.id}`);
             }}
             id="newOne"
             aria-label="button for quick view"

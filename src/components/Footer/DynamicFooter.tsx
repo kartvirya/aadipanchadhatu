@@ -75,17 +75,33 @@ const Footer = () => {
   const normalizeInternalLink = (url: string) => {
     const normalized = (url || "").trim();
     if (!normalized) return "/";
-    const clean = normalized.endsWith("/") && normalized !== "/" ? normalized.slice(0, -1) : normalized;
+    if (/^https?:\/\//i.test(normalized)) {
+      try {
+        const parsed = new URL(normalized);
+        const path = `${parsed.pathname}${parsed.search || ""}${parsed.hash || ""}`;
+        return path || "/";
+      } catch {
+        return normalized;
+      }
+    }
+    const withSlash = normalized.startsWith("/") ? normalized : `/${normalized}`;
+    const clean = withSlash.endsWith("/") && withSlash !== "/" ? withSlash.slice(0, -1) : withSlash;
     const map: Record<string, string> = {
       "/account": "/my-account",
       "/myaccount": "/my-account",
+      "/my-account-page": "/my-account",
       "/shop": "/shop-with-sidebar",
+      "/shop-page": "/shop-with-sidebar",
       "/shop-without-sidebar": "/shop-with-sidebar",
       "/privacy": "/privacy-policy",
+      "/privacy-policy": "/privacy-policy",
       "/privacy-policy-page": "/privacy-policy",
       "/refund": "/refund-policy",
+      "/refund-policy": "/refund-policy",
       "/refund-policy-page": "/refund-policy",
       "/terms": "/terms-of-use",
+      "/terms-of-use": "/terms-of-use",
+      "/terms-of-us": "/terms-of-use",
       "/terms-and-conditions": "/terms-of-use",
       "/terms-of-service": "/terms-of-use",
       "/login": "/signin",
