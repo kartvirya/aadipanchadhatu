@@ -19,6 +19,8 @@ export type PdpProduct = {
   description?: string | null;
   shortDescription?: string | null;
   brand?: string | null;
+  /** Product-level flag: no delivery fee when cart is all free-shipping items */
+  freeShipping?: boolean;
   price: number;
   discountedPrice?: number | null;
   stockQuantity: number;
@@ -45,6 +47,8 @@ export function mapApiProductToPdp(data: Record<string, unknown>): PdpProduct {
         ? Number(data.discountedPrice ?? data.discounted_price)
         : null,
     stockQuantity: Number(data.stockQuantity ?? data.stock_quantity ?? 0),
+    freeShipping:
+      data.freeShipping === true || data.free_shipping === true,
     imgs: { thumbnails: urls.length ? urls : ["/images/products/placeholder.png"], previews: urls.length ? urls : ["/images/products/placeholder.png"] },
     images,
     variants,

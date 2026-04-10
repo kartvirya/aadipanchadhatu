@@ -9,6 +9,7 @@ type ServerCartLine = {
   title: string;
   imageUrl?: string | null;
   slug?: string;
+  product?: { freeShipping?: boolean };
 };
 
 function mapLine(line: ServerCartLine) {
@@ -22,6 +23,7 @@ function mapLine(line: ServerCartLine) {
     discountedPrice: unit,
     quantity: line.quantity,
     slug: line.slug,
+    freeShipping: Boolean(line.product?.freeShipping),
     imgs: { thumbnails: [img], previews: [img] },
   };
 }

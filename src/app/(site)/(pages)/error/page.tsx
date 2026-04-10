@@ -2,10 +2,11 @@ import React from "react";
 import Error from "@/components/Error";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Error Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Error Page for NextCommerce Template",
-  // other metadata
+  title: "Something went wrong",
+  description: pageDescriptions.error,
 };
 
 const ErrorPage = () => {

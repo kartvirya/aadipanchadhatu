@@ -2,10 +2,11 @@ import BlogDetails from "@/components/BlogDetails";
 import React from "react";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Blog Details Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Blog Details Page for NextCommerce Template",
-  // other metadata
+  title: "Article",
+  description: pageDescriptions.blogDetails,
 };
 
 const BlogDetailsPage = () => {

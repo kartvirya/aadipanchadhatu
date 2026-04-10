@@ -2,10 +2,11 @@ import React from "react";
 import ShopWithoutSidebar from "@/components/ShopWithoutSidebar";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Shop Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Shop Page for NextCommerce Template",
-  // other metadata
+  title: "Shop",
+  description: pageDescriptions.shop,
 };
 
 const ShopWithoutSidebarPage = () => {

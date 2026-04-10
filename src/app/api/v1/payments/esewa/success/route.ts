@@ -6,6 +6,7 @@ import {
 import { updateOrderPaymentStatus } from "@/lib/services/order.service";
 import { prisma } from "@/lib/db/client";
 import { errorResponse } from "@/lib/utils/api-response";
+import { tryFulfillPaidOrderInventory } from "@/lib/services/inventory.service";
 
 const baseUrl = () =>
   process.env.NEXTAUTH_URL || process.env.APP_URL || "http://localhost:3000";
@@ -208,9 +209,10 @@ async function handlePaymentSuccess(
       return redirect("/checkout?error=order_not_found");
     }
 
-    // If already paid, just redirect to success
+    // If already paid, ensure inventory was applied (recovery for failed first callback)
     if (order.paymentStatus === "paid") {
       console.log(`Order ${orderId} already paid, redirecting to success`);
+      await tryFulfillPaidOrderInventory(orderId);
       processedPayments.set(paymentKey, { timestamp: Date.now(), success: true });
       return redirect(`/order-success?orderId=${orderId}`);
     }
@@ -260,23 +262,7 @@ async function handlePaymentSuccess(
       },
     });
 
-    // Deduct stock for order items
-    const { deductStock, deductVariantStock } = await import("@/lib/services/inventory.service");
-    const orderItems = await prisma.orderItem.findMany({ where: { orderId } });
-    
-    for (const item of orderItems) {
-      try {
-        const snap = item.productSnapshot as { variantId?: string };
-        if (snap?.variantId) {
-          await deductVariantStock(snap.variantId, item.quantity, "order", orderId);
-        } else if (item.productId) {
-          await deductStock(item.productId, item.quantity, "order", orderId);
-        }
-      } catch (err) {
-        console.error(`Failed to deduct stock for order item ${item.id}:`, err);
-        // Don't fail the whole payment for stock issues, just log
-      }
-    }
+    await tryFulfillPaidOrderInventory(orderId);
 
     // TODO: Send confirmation email/notification here
 

@@ -1,10 +1,11 @@
 import Contact from "@/components/Contact";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Contact Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Contact Page for NextCommerce Template",
-  // other metadata
+  title: "Contact",
+  description: pageDescriptions.contact,
 };
 
 const ContactPage = () => {

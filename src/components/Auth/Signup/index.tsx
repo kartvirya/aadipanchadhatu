@@ -4,9 +4,12 @@ import Breadcrumb from "@/components/Common/Breadcrumb";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { useGoogleAuthAvailable } from "@/hooks/use-google-auth-available";
 
 const Signup = () => {
   const router = useRouter();
+  const googleAuthAvailable = useGoogleAuthAvailable();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -93,7 +96,25 @@ const Signup = () => {
             </div>
 
             <div className="flex flex-col gap-4.5">
-              <button className="flex justify-center items-center gap-3.5 rounded-lg border border-gray-3 bg-gray-1 p-3 ease-out duration-200 hover:bg-gray-2">
+              {googleAuthAvailable === false && (
+                <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  Set{" "}
+                  <code className="text-xs bg-amber-100 px-1 rounded">
+                    GOOGLE_CLIENT_SECRET
+                  </code>{" "}
+                  in <code className="text-xs bg-amber-100 px-1 rounded">.env</code> and restart the dev server to
+                  enable Google.
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (googleAuthAvailable === false) return;
+                  void signIn("google", { callbackUrl: "/" });
+                }}
+                disabled={googleAuthAvailable === false}
+                className="flex justify-center items-center gap-3.5 rounded-lg border border-gray-3 bg-gray-1 p-3 ease-out duration-200 hover:bg-gray-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-1"
+              >
                 {/* Google icon SVG */}
                 <svg
                   width="20"

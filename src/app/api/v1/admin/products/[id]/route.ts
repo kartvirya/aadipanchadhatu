@@ -58,6 +58,10 @@ export async function PUT(
       ALTER TABLE "public"."products"
       ADD COLUMN IF NOT EXISTS "available_quantity" INTEGER NOT NULL DEFAULT 0
     `);
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "free_shipping" BOOLEAN NOT NULL DEFAULT false
+    `);
     const advanced = await hasAdvancedInventoryColumns();
     // Check authentication directly (avoid redirect in API routes)
     const session = await getServerSession(authOptions);
@@ -88,6 +92,8 @@ export async function PUT(
     if (validatedData.lowStockThreshold !== undefined) updateData.lowStockThreshold = validatedData.lowStockThreshold;
     if (validatedData.status !== undefined) updateData.status = validatedData.status;
     if (validatedData.brand !== undefined) updateData.brand = validatedData.brand;
+    if (validatedData.freeShipping !== undefined)
+      updateData.freeShipping = validatedData.freeShipping;
     if (validatedData.weight !== undefined) updateData.weight = validatedData.weight;
     if (validatedData.dimensions !== undefined) updateData.dimensions = validatedData.dimensions;
     if (validatedData.metaTitle !== undefined) updateData.metaTitle = validatedData.metaTitle;

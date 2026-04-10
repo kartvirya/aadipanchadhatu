@@ -1,9 +1,10 @@
 "use client";
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
+import { useGoogleAuthAvailable } from "@/hooks/use-google-auth-available";
 
 /** Same-origin only — avoids open redirects */
 function postLoginHref(raw: string): string {
@@ -27,6 +28,7 @@ function postLoginHref(raw: string): string {
 
 const Signin = () => {
   const searchParams = useSearchParams();
+  const googleAuthAvailable = useGoogleAuthAvailable();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -36,6 +38,27 @@ const Signin = () => {
 
   const callbackUrl =
     searchParams.get("callbackUrl") || searchParams.get("redirect") || "/";
+
+  useEffect(() => {
+    const code = searchParams.get("error");
+    if (!code) return;
+    const messages: Record<string, string> = {
+      Configuration:
+        "Google sign-in is not configured on the server. Add GOOGLE_CLIENT_SECRET to .env and restart.",
+      AccessDenied: "Sign in was cancelled or this account is not allowed.",
+      OAuthSignin: "Could not start Google sign-in. Try again.",
+      OAuthCallback: "Google sign-in failed after redirect. Check redirect URI in Google Cloud Console.",
+    };
+    setError(messages[code] || `Sign-in error (${code}). Try again or use email.`);
+  }, [searchParams]);
+
+  const handleGoogleSignIn = () => {
+    if (googleAuthAvailable === false) {
+      return;
+    }
+    const afterLogin = postLoginHref(callbackUrl);
+    void signIn("google", { callbackUrl: afterLogin });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -179,7 +202,23 @@ const Signin = () => {
                 </span>
 
                 <div className="flex flex-col gap-4.5 mt-4.5">
-                  <button className="flex justify-center items-center gap-3.5 rounded-lg border border-gray-3 bg-gray-1 p-3 ease-out duration-200 hover:bg-gray-2">
+                  {googleAuthAvailable === false && (
+                    <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                      Google sign-in is off until you set{" "}
+                      <code className="text-xs bg-amber-100 px-1 rounded">
+                        GOOGLE_CLIENT_SECRET
+                      </code>{" "}
+                      in <code className="text-xs bg-amber-100 px-1 rounded">.env</code>{" "}
+                      (from Google Cloud Console → Credentials → your OAuth client) and restart{" "}
+                      <code className="text-xs bg-amber-100 px-1 rounded">pnpm dev</code>.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
+                    disabled={googleAuthAvailable === false}
+                    className="flex justify-center items-center gap-3.5 rounded-lg border border-gray-3 bg-gray-1 p-3 ease-out duration-200 hover:bg-gray-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-1"
+                  >
                     <svg
                       width="20"
                       height="20"

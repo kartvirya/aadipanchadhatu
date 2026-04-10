@@ -1,9 +1,10 @@
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: "FAQ | SB Vision",
-  description: "Frequently Asked Questions for SB Vision",
+  title: "FAQ",
+  description: pageDescriptions.faq,
 };
 
 export default function FAQPage() {

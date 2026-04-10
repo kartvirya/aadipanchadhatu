@@ -1,11 +1,11 @@
 import React from "react";
 import { Wishlist } from "@/components/Wishlist";
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Wishlist Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Wishlist Page for NextCommerce Template",
-  // other metadata
+  title: "Wishlist",
+  description: pageDescriptions.wishlist,
 };
 
 const WishlistPage = () => {

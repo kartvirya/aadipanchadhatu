@@ -5,19 +5,13 @@ import OrderDetailsModal from "./OrderDetailsModal";
 
 const SingleOrder = ({ orderItem, smallView }: any) => {
   const [showDetails, setShowDetails] = useState(false);
-  const [showEdit, setShowEdit] = useState(false);
 
   const toggleDetails = () => {
     setShowDetails(!showDetails);
   };
 
-  const toggleEdit = () => {
-    setShowEdit(!showEdit);
-  };
-
-  const toggleModal = (status: boolean) => {
-    setShowDetails(status);
-    setShowEdit(status);
+  const toggleModal = (open: boolean) => {
+    setShowDetails(open);
   };
 
   return (
@@ -82,10 +76,7 @@ const SingleOrder = ({ orderItem, smallView }: any) => {
                 </svg>
               </button>
             </OrderDetailsModal>
-            <OrderActions
-              toggleDetails={toggleDetails}
-              toggleEdit={toggleEdit}
-            />
+            <OrderActions toggleDetails={toggleDetails} />
           </div>
         </div>
       )}
@@ -166,10 +157,7 @@ const SingleOrder = ({ orderItem, smallView }: any) => {
                       </svg>
                     </button>
                   </OrderDetailsModal>
-                  <OrderActions
-                    toggleDetails={toggleDetails}
-                    toggleEdit={toggleEdit}
-                  />
+                  <OrderActions toggleDetails={toggleDetails} />
                 </div>
               </p>
             </div>
@@ -179,7 +167,6 @@ const SingleOrder = ({ orderItem, smallView }: any) => {
 
       <OrderModal
         showDetails={showDetails}
-        showEdit={showEdit}
         toggleModal={toggleModal}
         order={orderItem}
       />

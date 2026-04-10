@@ -19,6 +19,7 @@ import {
   addProductToServerCart,
   syncCartFromServer,
 } from "@/lib/cart/sync-client";
+import SafeHtml from "@/components/Common/SafeHtml";
 
 type ShopDetailsProps = { slug?: string };
 
@@ -108,6 +109,16 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
   }, [productFromStorage]);
 
   const product = slug ? remoteProduct || { title: "" } : legacyProduct;
+
+  const descriptionHtml = useMemo(() => {
+    const desc =
+      (product as PdpProduct).description ||
+      product.description ||
+      (product as PdpProduct).shortDescription ||
+      product.shortDescription ||
+      "";
+    return String(desc).trim();
+  }, [product]);
 
   useEffect(() => {
     if (slug || !product?.title) return;
@@ -438,27 +449,29 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
                   </h3>
 
                   <ul className="flex flex-col gap-2">
-                    <li className="flex items-center gap-2.5">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M13.3589 8.35863C13.603 8.11455 13.603 7.71882 13.3589 7.47475C13.1149 7.23067 12.7191 7.23067 12.4751 7.47475L8.75033 11.1995L7.5256 9.97474C7.28152 9.73067 6.8858 9.73067 6.64172 9.97474C6.39764 10.2188 6.39764 10.6146 6.64172 10.8586L8.30838 12.5253C8.55246 12.7694 8.94819 12.7694 9.19227 12.5253L13.3589 8.35863Z"
-                          fill="#3C50E0"
-                        />
-                        <path
-                          fillRule="evenodd"
-                          clipRule="evenodd"
-                          d="M10.0003 1.04169C5.05277 1.04169 1.04199 5.05247 1.04199 10C1.04199 14.9476 5.05277 18.9584 10.0003 18.9584C14.9479 18.9584 18.9587 14.9476 18.9587 10C18.9587 5.05247 14.9479 1.04169 10.0003 1.04169ZM2.29199 10C2.29199 5.74283 5.74313 2.29169 10.0003 2.29169C14.2575 2.29169 17.7087 5.74283 17.7087 10C17.7087 14.2572 14.2575 17.7084 10.0003 17.7084C5.74313 17.7084 2.29199 14.2572 2.29199 10Z"
-                          fill="#3C50E0"
-                        />
-                      </svg>
-                      Free delivery available
-                    </li>
+                    {(product as PdpProduct).freeShipping === true && (
+                      <li className="flex items-center gap-2.5">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M13.3589 8.35863C13.603 8.11455 13.603 7.71882 13.3589 7.47475C13.1149 7.23067 12.7191 7.23067 12.4751 7.47475L8.75033 11.1995L7.5256 9.97474C7.28152 9.73067 6.8858 9.73067 6.64172 9.97474C6.39764 10.2188 6.39764 10.6146 6.64172 10.8586L8.30838 12.5253C8.55246 12.7694 8.94819 12.7694 9.19227 12.5253L13.3589 8.35863Z"
+                            fill="#3C50E0"
+                          />
+                          <path
+                            fillRule="evenodd"
+                            clipRule="evenodd"
+                            d="M10.0003 1.04169C5.05277 1.04169 1.04199 5.05247 1.04199 10C1.04199 14.9476 5.05277 18.9584 10.0003 18.9584C14.9479 18.9584 18.9587 14.9476 18.9587 10C18.9587 5.05247 14.9479 1.04169 10.0003 1.04169ZM2.29199 10C2.29199 5.74283 5.74313 2.29169 10.0003 2.29169C14.2575 2.29169 17.7087 5.74283 17.7087 10C17.7087 14.2572 14.2575 17.7084 10.0003 17.7084C5.74313 17.7084 2.29199 14.2572 2.29199 10Z"
+                            fill="#3C50E0"
+                          />
+                        </svg>
+                        Free delivery available
+                      </li>
+                    )}
 
                     {discountPercent > 0 && (
                       <li className="flex items-center gap-2.5">
@@ -678,13 +691,16 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
                 >
                   <div className="max-w-[670px] w-full">
                     <h2 className="font-medium text-2xl text-dark mb-7">Description</h2>
-                    <p className="mb-6">
-                      {(product as PdpProduct).description ||
-                        product.description ||
-                        (product as PdpProduct).shortDescription ||
-                        product.shortDescription ||
-                        "No product description available."}
-                    </p>
+                    {!descriptionHtml ? (
+                      <p className="mb-6 text-dark-2">
+                        No product description available.
+                      </p>
+                    ) : (
+                      <SafeHtml
+                        className="prose prose-sm sm:prose-base max-w-none text-dark mb-6 [&_ul]:list-disc [&_ol]:list-decimal [&_li]:my-1"
+                        html={descriptionHtml}
+                      />
+                    )}
                   </div>
 
                   <div className="max-w-[447px] w-full">

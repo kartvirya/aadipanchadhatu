@@ -27,7 +27,7 @@ datasource db {
 model User {
   id            String    @id @default(uuid())
   email         String    @unique
-  passwordHash  String    @map("password_hash")
+  passwordHash  String?   @map("password_hash") // null for OAuth-only accounts (e.g. Google)
   fullName      String?   @map("full_name")
   phone         String?
   role          String    @default("customer") // 'customer', 'admin', 'staff'
@@ -118,6 +118,7 @@ model Product {
   status            String   @default("draft") // 'draft', 'published', 'archived'
   categoryId        String?  @map("category_id")
   brand             String?
+  freeShipping      Boolean  @default(false) @map("free_shipping")
   weight            Decimal? @db.Decimal(8, 2)
   dimensions        Json? // {length, width, height}
   metaTitle         String?  @map("meta_title")

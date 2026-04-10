@@ -12,6 +12,10 @@ import {
 } from "@/lib/cart/sync-client";
 import Link from "next/link";
 import Image from "next/image";
+import {
+  ProductCardRating,
+  getProductReviewCount,
+} from "@/components/Common/ProductCardRating";
 
 const SingleGridItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext();
@@ -61,8 +65,14 @@ const SingleGridItem = ({ item }: { item: Product }) => {
 
   return (
     <div className="group">
-      <div className="relative overflow-hidden flex items-center justify-center rounded-lg bg-white shadow-1 min-h-[270px] mb-4">
-        <Image src={imageUrl} alt={item.title} width={250} height={250} />
+      <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-white shadow-1">
+        <Image
+          src={imageUrl}
+          alt={item.title}
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
+          className="object-contain object-center p-3"
+        />
 
         <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
           <button
@@ -129,42 +139,10 @@ const SingleGridItem = ({ item }: { item: Product }) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 mb-2">
-        <div className="flex items-center gap-1">
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt="star icon"
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt="star icon"
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt="star icon"
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt="star icon"
-            width={15}
-            height={15}
-          />
-          <Image
-            src="/images/icons/icon-star.svg"
-            alt="star icon"
-            width={15}
-            height={15}
-          />
-        </div>
-
-        <p className="text-custom-sm">({item.reviews || 0})</p>
-      </div>
+      <ProductCardRating
+        reviewCount={getProductReviewCount(item)}
+        averageRating={item.averageRating}
+      />
 
       <h3 className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5">
         <Link href={`/shop-details/${item.slug || item.id}`}> {item.title} </Link>

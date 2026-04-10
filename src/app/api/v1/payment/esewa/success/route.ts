@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
+import { tryFulfillPaidOrderInventory } from "@/lib/services/inventory.service";
 
 export async function GET(request: NextRequest) {
   try {
@@ -11,6 +12,14 @@ export async function GET(request: NextRequest) {
     if (!oid || !amt || !refId) {
       return NextResponse.redirect(
         new URL("/checkout?error=invalid_payment", request.url)
+      );
+    }
+
+    const existingOrder = await prisma.order.findUnique({ where: { id: oid } });
+    if (existingOrder?.paymentStatus === "paid") {
+      await tryFulfillPaidOrderInventory(oid);
+      return NextResponse.redirect(
+        new URL(`/order-success?orderId=${oid}`, request.url)
       );
     }
 
@@ -43,6 +52,8 @@ export async function GET(request: NextRequest) {
           esewaTransactionId: refId,
         },
       });
+
+      await tryFulfillPaidOrderInventory(oid);
 
       // Redirect to success page
       return NextResponse.redirect(

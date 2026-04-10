@@ -10,29 +10,68 @@ import {
 import { useDispatch } from "react-redux";
 import Image from "next/image";
 import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
-import { resetQuickView } from "@/redux/features/quickView-slice";
 import { updateproductDetails } from "@/redux/features/product-details";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
+import type { Product } from "@/types/product";
+import {
+  ProductCardRating,
+  getProductReviewCount,
+} from "@/components/Common/ProductCardRating";
+
+function excerptFromProduct(product: Partial<Product>, maxLen = 260): string {
+  const raw = product.shortDescription || product.description || "";
+  const text = String(raw)
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return "No description available.";
+  if (text.length <= maxLen) return text;
+  return `${text.slice(0, maxLen).trim()}…`;
+}
 
 const QuickViewModal = () => {
   const { isModalOpen, closeModal } = useModalContext();
   const { openPreviewModal } = usePreviewSlider();
   const [quantity, setQuantity] = useState(1);
+  const [reviewStats, setReviewStats] = useState<{
+    averageRating: number;
+    totalCount: number;
+  } | null>(null);
 
   const dispatch = useDispatch<AppDispatch>();
 
-  // get the product data
   const product = useAppSelector((state) => state.quickViewReducer.value);
   const previewImages =
     (product?.imgs?.previews && product.imgs.previews.length > 0
       ? product.imgs.previews
-      : product?.images?.map((img: any) => img?.imageUrl).filter(Boolean)) || [];
+      : product?.images?.map((img: { imageUrl?: string }) => img?.imageUrl).filter(Boolean)) ||
+    [];
   const thumbnailImages =
     (product?.imgs?.thumbnails && product.imgs.thumbnails.length > 0
       ? product.imgs.thumbnails
       : previewImages) || [];
+  const galleryImages =
+    thumbnailImages.length > 0
+      ? thumbnailImages
+      : ["/images/products/placeholder.png"];
 
   const [activePreview, setActivePreview] = useState(0);
+
+  const listPrice = Number(product.price ?? 0);
+  const dealPrice = Number(product.discountedPrice ?? product.price ?? 0);
+  const hasDiscount =
+    listPrice > 0 &&
+    product.discountedPrice != null &&
+    Number(product.discountedPrice) < listPrice;
+  const discountPercent = hasDiscount
+    ? Math.round((1 - Number(product.discountedPrice) / listPrice) * 100)
+    : 0;
+  const stockQty = Number(product.stockQuantity ?? 0);
+  const inStock = stockQty > 0;
+  const reviewCount =
+    reviewStats?.totalCount ?? getProductReviewCount(product as Product);
+  const averageRating =
+    reviewStats?.averageRating ?? product.averageRating ?? null;
 
   // preview modal
   const handlePreviewSlider = () => {
@@ -41,8 +80,35 @@ const QuickViewModal = () => {
     openPreviewModal();
   };
 
+  useEffect(() => {
+    setActivePreview(0);
+  }, [product?.id]);
+
+  useEffect(() => {
+    if (!isModalOpen || !product?.id) {
+      setReviewStats(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/v1/products/${product.id}/reviews/stats`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled || !data?.success || !data?.data) return;
+        setReviewStats({
+          averageRating: Number(data.data.averageRating ?? 0),
+          totalCount: Number(data.data.totalCount ?? 0),
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setReviewStats(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isModalOpen, product?.id]);
+
   const handleAddToCart = async () => {
-    const id = product.id ?? product.slug;
+    const id = product.id;
     if (!id) return;
     try {
       await addProductToServerCart(String(id), quantity);
@@ -54,7 +120,7 @@ const QuickViewModal = () => {
   };
 
   const handleAddToWishlist = async () => {
-    const id = product.id ?? product.slug;
+    const id = product.id;
     if (!id) return;
     try {
       const response = await fetch("/api/v1/user/wishlist", {
@@ -138,7 +204,7 @@ const QuickViewModal = () => {
             <div className="max-w-[526px] w-full">
               <div className="flex gap-5">
                 <div className="flex flex-col gap-5">
-                  {thumbnailImages.map((img, key) => (
+                  {galleryImages.map((img, key) => (
                     <button
                       onClick={() => setActivePreview(key)}
                       key={key}
@@ -180,10 +246,10 @@ const QuickViewModal = () => {
                       </svg>
                     </button>
 
-                    {previewImages[activePreview] && (
+                    {galleryImages[activePreview] && (
                       <Image
-                        src={previewImages[activePreview]}
-                        alt="products-details"
+                        src={galleryImages[activePreview]}
+                        alt={product.title || "Product"}
                         width={400}
                         height={400}
                       />
@@ -194,162 +260,72 @@ const QuickViewModal = () => {
             </div>
 
             <div className="max-w-[445px] w-full">
-              <span className="inline-block text-custom-xs font-medium text-white py-1 px-3 bg-green mb-6.5">
-                SALE 20% OFF
-              </span>
+              {hasDiscount && discountPercent > 0 && (
+                <span className="inline-block text-custom-xs font-medium text-white py-1 px-3 bg-green mb-6.5">
+                  SALE {discountPercent}% OFF
+                </span>
+              )}
 
               <h3 className="font-semibold text-xl xl:text-heading-5 text-dark mb-4">
-                {product.title}
+                {product.title || "Product"}
               </h3>
 
               <div className="flex flex-wrap items-center gap-5 mb-6">
-                <div className="flex items-center gap-1.5">
-                  {/* <!-- stars --> */}
-                  <div className="flex items-center gap-1">
-                    <svg
-                      className="fill-[#FFA645]"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g clipPath="url(#clip0_375_9172)">
-                        <path
-                          d="M16.7906 6.72187L11.7 5.93438L9.39377 1.09688C9.22502 0.759375 8.77502 0.759375 8.60627 1.09688L6.30002 5.9625L1.23752 6.72187C0.871891 6.77812 0.731266 7.25625 1.01252 7.50938L4.69689 11.3063L3.82502 16.6219C3.76877 16.9875 4.13439 17.2969 4.47189 17.0719L9.05627 14.5687L13.6125 17.0719C13.9219 17.2406 14.3156 16.9594 14.2313 16.6219L13.3594 11.3063L17.0438 7.50938C17.2688 7.25625 17.1563 6.77812 16.7906 6.72187Z"
-                          fill=""
-                        />
-                      </g>
-                      <defs>
-                        <clipPath id="clip0_375_9172">
-                          <rect width="18" height="18" fill="white" />
-                        </clipPath>
-                      </defs>
-                    </svg>
-
-                    <svg
-                      className="fill-[#FFA645]"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g clipPath="url(#clip0_375_9172)">
-                        <path
-                          d="M16.7906 6.72187L11.7 5.93438L9.39377 1.09688C9.22502 0.759375 8.77502 0.759375 8.60627 1.09688L6.30002 5.9625L1.23752 6.72187C0.871891 6.77812 0.731266 7.25625 1.01252 7.50938L4.69689 11.3063L3.82502 16.6219C3.76877 16.9875 4.13439 17.2969 4.47189 17.0719L9.05627 14.5687L13.6125 17.0719C13.9219 17.2406 14.3156 16.9594 14.2313 16.6219L13.3594 11.3063L17.0438 7.50938C17.2688 7.25625 17.1563 6.77812 16.7906 6.72187Z"
-                          fill=""
-                        />
-                      </g>
-                      <defs>
-                        <clipPath id="clip0_375_9172">
-                          <rect width="18" height="18" fill="white" />
-                        </clipPath>
-                      </defs>
-                    </svg>
-
-                    <svg
-                      className="fill-[#FFA645]"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g clipPath="url(#clip0_375_9172)">
-                        <path
-                          d="M16.7906 6.72187L11.7 5.93438L9.39377 1.09688C9.22502 0.759375 8.77502 0.759375 8.60627 1.09688L6.30002 5.9625L1.23752 6.72187C0.871891 6.77812 0.731266 7.25625 1.01252 7.50938L4.69689 11.3063L3.82502 16.6219C3.76877 16.9875 4.13439 17.2969 4.47189 17.0719L9.05627 14.5687L13.6125 17.0719C13.9219 17.2406 14.3156 16.9594 14.2313 16.6219L13.3594 11.3063L17.0438 7.50938C17.2688 7.25625 17.1563 6.77812 16.7906 6.72187Z"
-                          fill=""
-                        />
-                      </g>
-                      <defs>
-                        <clipPath id="clip0_375_9172">
-                          <rect width="18" height="18" fill="white" />
-                        </clipPath>
-                      </defs>
-                    </svg>
-
-                    <svg
-                      className="fill-gray-4"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g clipPath="url(#clip0_375_9172)">
-                        <path
-                          d="M16.7906 6.72187L11.7 5.93438L9.39377 1.09688C9.22502 0.759375 8.77502 0.759375 8.60627 1.09688L6.30002 5.9625L1.23752 6.72187C0.871891 6.77812 0.731266 7.25625 1.01252 7.50938L4.69689 11.3063L3.82502 16.6219C3.76877 16.9875 4.13439 17.2969 4.47189 17.0719L9.05627 14.5687L13.6125 17.0719C13.9219 17.2406 14.3156 16.9594 14.2313 16.6219L13.3594 11.3063L17.0438 7.50938C17.2688 7.25625 17.1563 6.77812 16.7906 6.72187Z"
-                          fill=""
-                        />
-                      </g>
-                      <defs>
-                        <clipPath id="clip0_375_9172">
-                          <rect width="18" height="18" fill="white" />
-                        </clipPath>
-                      </defs>
-                    </svg>
-
-                    <svg
-                      className="fill-gray-4"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 18 18"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <g clipPath="url(#clip0_375_9172)">
-                        <path
-                          d="M16.7906 6.72187L11.7 5.93438L9.39377 1.09688C9.22502 0.759375 8.77502 0.759375 8.60627 1.09688L6.30002 5.9625L1.23752 6.72187C0.871891 6.77812 0.731266 7.25625 1.01252 7.50938L4.69689 11.3063L3.82502 16.6219C3.76877 16.9875 4.13439 17.2969 4.47189 17.0719L9.05627 14.5687L13.6125 17.0719C13.9219 17.2406 14.3156 16.9594 14.2313 16.6219L13.3594 11.3063L17.0438 7.50938C17.2688 7.25625 17.1563 6.77812 16.7906 6.72187Z"
-                          fill=""
-                        />
-                      </g>
-                      <defs>
-                        <clipPath id="clip0_375_9172">
-                          <rect width="18" height="18" fill="white" />
-                        </clipPath>
-                      </defs>
-                    </svg>
-                  </div>
-
-                  <span>
-                    <span className="font-medium text-dark"> 4.7 Rating </span>
-                    <span className="text-dark-2"> (5 reviews) </span>
-                  </span>
+                <div className="flex flex-wrap items-center gap-3">
+                  <ProductCardRating
+                    reviewCount={reviewCount}
+                    averageRating={averageRating}
+                    starSize={18}
+                    className="!mb-0"
+                  />
+                  {reviewCount > 0 &&
+                    averageRating != null &&
+                    Number.isFinite(Number(averageRating)) && (
+                      <span className="text-custom-sm text-dark-2">
+                        {Number(averageRating).toFixed(1)} avg
+                      </span>
+                    )}
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <g clipPath="url(#clip0_375_9221)">
-                      <path
-                        d="M10 0.5625C4.78125 0.5625 0.5625 4.78125 0.5625 10C0.5625 15.2188 4.78125 19.4688 10 19.4688C15.2188 19.4688 19.4688 15.2188 19.4688 10C19.4688 4.78125 15.2188 0.5625 10 0.5625ZM10 18.0625C5.5625 18.0625 1.96875 14.4375 1.96875 10C1.96875 5.5625 5.5625 1.96875 10 1.96875C14.4375 1.96875 18.0625 5.59375 18.0625 10.0312C18.0625 14.4375 14.4375 18.0625 10 18.0625Z"
-                        fill="#22AD5C"
-                      />
-                      <path
-                        d="M12.6875 7.09374L8.9688 10.7187L7.2813 9.06249C7.00005 8.78124 6.56255 8.81249 6.2813 9.06249C6.00005 9.34374 6.0313 9.78124 6.2813 10.0625L8.2813 12C8.4688 12.1875 8.7188 12.2812 8.9688 12.2812C9.2188 12.2812 9.4688 12.1875 9.6563 12L13.6875 8.12499C13.9688 7.84374 13.9688 7.40624 13.6875 7.12499C13.4063 6.84374 12.9688 6.84374 12.6875 7.09374Z"
-                        fill="#22AD5C"
-                      />
-                    </g>
-                    <defs>
-                      <clipPath id="clip0_375_9221">
-                        <rect width="20" height="20" fill="white" />
-                      </clipPath>
-                    </defs>
-                  </svg>
-
-                  <span className="font-medium text-dark"> In Stock </span>
+                  {inStock ? (
+                    <>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden
+                      >
+                        <g clipPath="url(#qv-stock-ok)">
+                          <path
+                            d="M10 0.5625C4.78125 0.5625 0.5625 4.78125 0.5625 10C0.5625 15.2188 4.78125 19.4688 10 19.4688C15.2188 19.4688 19.4688 15.2188 19.4688 10C19.4688 4.78125 15.2188 0.5625 10 0.5625ZM10 18.0625C5.5625 18.0625 1.96875 14.4375 1.96875 10C1.96875 5.5625 5.5625 1.96875 10 1.96875C14.4375 1.96875 18.0625 5.59375 18.0625 10.0312C18.0625 14.4375 14.4375 18.0625 10 18.0625Z"
+                            fill="#22AD5C"
+                          />
+                          <path
+                            d="M12.6875 7.09374L8.9688 10.7187L7.2813 9.06249C7.00005 8.78124 6.56255 8.81249 6.2813 9.06249C6.00005 9.34374 6.0313 9.78124 6.2813 10.0625L8.2813 12C8.4688 12.1875 8.7188 12.2812 8.9688 12.2812C9.2188 12.2812 9.4688 12.1875 9.6563 12L13.6875 8.12499C13.9688 7.84374 13.9688 7.40624 13.6875 7.12499C13.4063 6.84374 12.9688 6.84374 12.6875 7.09374Z"
+                            fill="#22AD5C"
+                          />
+                        </g>
+                        <defs>
+                          <clipPath id="qv-stock-ok">
+                            <rect width="20" height="20" fill="white" />
+                          </clipPath>
+                        </defs>
+                      </svg>
+                      <span className="font-medium text-dark">
+                        In stock ({stockQty} available)
+                      </span>
+                    </>
+                  ) : (
+                    <span className="font-medium text-red-600">Out of stock</span>
+                  )}
                 </div>
               </div>
 
-              <p>
-                Lorem Ipsum is simply dummy text of the printing and typesetting
-                industry. Lorem Ipsum has.
+              <p className="text-dark-2 text-sm leading-relaxed">
+                {excerptFromProduct(product as Product)}
               </p>
 
               <div className="flex flex-wrap justify-between gap-5 mt-6 mb-7.5">
@@ -360,11 +336,13 @@ const QuickViewModal = () => {
 
                   <span className="flex items-center gap-2">
                     <span className="font-semibold text-dark text-xl xl:text-heading-4">
-                      Rs {Number(product.discountedPrice ?? product.price ?? 0).toFixed(2)}
+                      Rs {dealPrice.toFixed(2)}
                     </span>
-                    <span className="font-medium text-dark-4 text-lg xl:text-2xl line-through">
-                      Rs {Number(product.price ?? 0).toFixed(2)}
-                    </span>
+                    {hasDiscount && (
+                      <span className="font-medium text-dark-4 text-lg xl:text-2xl line-through">
+                        Rs {listPrice.toFixed(2)}
+                      </span>
+                    )}
                   </span>
                 </div>
 
@@ -405,9 +383,15 @@ const QuickViewModal = () => {
                     </span>
 
                     <button
-                      onClick={() => setQuantity(quantity + 1)}
+                      type="button"
+                      onClick={() =>
+                        setQuantity((q) =>
+                          inStock ? Math.min(q + 1, stockQty) : q
+                        )
+                      }
+                      disabled={!inStock || quantity >= stockQty}
                       aria-label="button for add product"
-                      className="flex items-center justify-center w-10 h-10 rounded-[5px] bg-gray-2 text-dark ease-out duration-200 hover:text-blue"
+                      className="flex items-center justify-center w-10 h-10 rounded-[5px] bg-gray-2 text-dark ease-out duration-200 hover:text-blue disabled:opacity-40"
                     >
                       <svg
                         className="fill-current"
@@ -437,10 +421,10 @@ const QuickViewModal = () => {
 
               <div className="flex flex-wrap items-center gap-4">
                 <button
-                  disabled={quantity === 0 && true}
+                  type="button"
+                  disabled={!inStock || quantity < 1}
                   onClick={() => handleAddToCart()}
-                  className={`inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark
-                  `}
+                  className="inline-flex font-medium text-white bg-blue py-3 px-7 rounded-md ease-out duration-200 hover:bg-blue-dark disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Add to Cart
                 </button>

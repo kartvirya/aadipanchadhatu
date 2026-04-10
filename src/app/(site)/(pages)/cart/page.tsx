@@ -2,10 +2,11 @@ import React from "react";
 import Cart from "@/components/Cart";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Cart Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Cart Page for NextCommerce Template",
-  // other metadata
+  title: "Cart",
+  description: pageDescriptions.cart,
 };
 
 const CartPage = () => {

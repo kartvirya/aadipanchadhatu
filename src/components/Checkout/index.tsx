@@ -1,8 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectCartItems, selectTotalPrice, removeAllItemsFromCart } from "@/redux/features/cart-slice";
 import { syncCartFromServer, clearServerCart } from "@/lib/cart/sync-client";
+import { shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
 import Breadcrumb from "../Common/Breadcrumb";
 import Login from "./Login";
 import Shipping from "./Shipping";
@@ -10,8 +11,6 @@ import ShippingMethod from "./ShippingMethod";
 import PaymentMethod from "./PaymentMethod";
 import Coupon from "./Coupon";
 import Billing from "./Billing";
-
-const SHIPPING_FEE = 100; // NPR default
 
 const Checkout = () => {
   const dispatch = useDispatch();
@@ -21,7 +20,16 @@ const Checkout = () => {
     syncCartFromServer(dispatch);
   }, [dispatch]);
   const cartTotal = useSelector(selectTotalPrice);
-  const [shippingFee] = useState(SHIPPING_FEE);
+  const shippingFee = useMemo(
+    () =>
+      shippingFeeForCartLines(
+        cartItems.map((item) => ({
+          productId: String(item.id),
+          freeShipping: item.freeShipping === true,
+        }))
+      ),
+    [cartItems]
+  );
   const [discount, setDiscount] = useState(0);
   const [couponCode, setCouponCode] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState("cash");
@@ -101,8 +109,14 @@ const Checkout = () => {
       const response = await fetch("/api/v1/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(orderPayload),
       });
+
+      if (response.status === 401) {
+        window.location.href = "/signin?callbackUrl=/checkout";
+        return;
+      }
 
       const result = await response.json();
 
@@ -208,7 +222,9 @@ const Checkout = () => {
                             <p className="text-dark">Shipping Fee</p>
                           </div>
                           <div>
-                            <p className="text-dark text-right">Rs {shippingFee.toFixed(2)}</p>
+                            <p className="text-dark text-right">
+                              {shippingFee === 0 ? "Free" : `Rs ${shippingFee.toFixed(2)}`}
+                            </p>
                           </div>
                         </div>
                         {discount > 0 && (

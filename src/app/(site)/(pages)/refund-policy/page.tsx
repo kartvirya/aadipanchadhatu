@@ -1,9 +1,10 @@
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Refund Policy | SB Vision",
-  description: "Refund Policy for SB Vision",
+  title: "Refund policy",
+  description: pageDescriptions.refundPolicy,
 };
 
 export default function RefundPolicyPage() {

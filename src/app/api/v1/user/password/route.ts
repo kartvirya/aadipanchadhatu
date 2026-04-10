@@ -25,6 +25,13 @@ export async function PUT(request: NextRequest) {
       return errorResponse("User not found", 404);
     }
 
+    if (!currentUser.passwordHash) {
+      return errorResponse(
+        "This account uses Google sign-in. Set a password first via Forgot password, or keep signing in with Google.",
+        400
+      );
+    }
+
     // Verify current password
     const isPasswordValid = await bcrypt.compare(
       validatedData.currentPassword,

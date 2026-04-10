@@ -1,6 +1,27 @@
 import { prisma } from "@/lib/db/client";
 import { Prisma } from "@prisma/client";
 import { getPaginationParams, getPaginationResponse } from "@/lib/utils/pagination";
+import { generateSlug } from "@/lib/utils/slug";
+
+function normalizeSlugFromUrl(slug: string): string {
+  let s = slug.trim();
+  try {
+    s = decodeURIComponent(s);
+  } catch {
+    /* keep as-is */
+  }
+  return s.trim().replace(/\+/g, " ");
+}
+
+const productPdpInclude = {
+  category: true,
+  images: {
+    orderBy: { displayOrder: "asc" as const },
+  },
+  variants: {
+    orderBy: { displayOrder: "asc" as const },
+  },
+} satisfies Prisma.ProductInclude;
 
 export interface ProductFilters {
   categoryId?: string;
@@ -16,6 +37,48 @@ export interface ProductFilters {
   dateFrom?: Date;
   dateTo?: Date;
   inStock?: boolean;
+}
+
+/** Merge approved rating stats into products for listing cards (one grouped query). */
+export async function enrichProductsWithReviewStats<T extends { id: string }>(
+  products: T[]
+): Promise<(T & { reviewCount: number; averageRating: number | null })[]> {
+  if (products.length === 0) {
+    return [];
+  }
+
+  const aggregates = await prisma.productFeedback.groupBy({
+    by: ["productId"],
+    where: {
+      productId: { in: products.map((p) => p.id) },
+      status: "approved",
+      rating: { not: null },
+    },
+    _avg: { rating: true },
+    _count: { _all: true },
+  });
+
+  const map = new Map(
+    aggregates.map((a) => [
+      a.productId,
+      {
+        count: a._count._all,
+        avg:
+          a._avg.rating != null
+            ? Math.round(Number(a._avg.rating) * 10) / 10
+            : null,
+      },
+    ])
+  );
+
+  return products.map((p) => {
+    const s = map.get(p.id);
+    return {
+      ...p,
+      reviewCount: s?.count ?? 0,
+      averageRating: s?.avg ?? null,
+    };
+  });
 }
 
 export async function getProducts(
@@ -93,7 +156,9 @@ export async function getProducts(
     prisma.product.count({ where }),
   ]);
 
-  return getPaginationResponse(products, total, pageNum, limitNum);
+  const enriched = await enrichProductsWithReviewStats(products);
+
+  return getPaginationResponse(enriched, total, pageNum, limitNum);
 }
 
 export async function getProductById(id: string) {
@@ -112,53 +177,122 @@ export async function getProductById(id: string) {
 }
 
 export async function getProductBySlug(slug: string) {
-  const productBySlug = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-      images: {
-        orderBy: { displayOrder: "asc" },
-      },
-      variants: {
-        orderBy: { displayOrder: "asc" },
-      },
-    },
-  });
-
-  if (productBySlug) {
-    return productBySlug;
+  const raw = normalizeSlugFromUrl(slug);
+  if (!raw) {
+    return null;
   }
 
-  // Fallback for legacy links that still pass product ID in slug position.
+  // 1) Exact DB slug (e.g. reiciendis-provident)
+  let product = await prisma.product.findUnique({
+    where: { slug: raw },
+    include: productPdpInclude,
+  });
+  if (product) {
+    return product;
+  }
+
+  // 2) URL looks like a title ("Reiciendis provident") → same rules as generateSlug()
+  const canonical = generateSlug(raw);
+  if (canonical && canonical !== raw) {
+    product = await prisma.product.findUnique({
+      where: { slug: canonical },
+      include: productPdpInclude,
+    });
+    if (product) {
+      return product;
+    }
+  }
+
+  // 3) Case-only mismatch (Reiciendis-Provident vs reiciendis-provident)
+  product = await prisma.product.findFirst({
+    where: { slug: { equals: raw, mode: "insensitive" } },
+    include: productPdpInclude,
+  });
+  if (product) {
+    return product;
+  }
+
+  if (canonical) {
+    product = await prisma.product.findFirst({
+      where: { slug: { equals: canonical, mode: "insensitive" } },
+      include: productPdpInclude,
+    });
+    if (product) {
+      return product;
+    }
+  }
+
+  // 4) Legacy links that used the product title instead of slug
+  if (raw.length >= 2) {
+    product = await prisma.product.findFirst({
+      where: { title: { equals: raw, mode: "insensitive" } },
+      orderBy: { createdAt: "asc" },
+      include: productPdpInclude,
+    });
+    if (product) {
+      return product;
+    }
+  }
+
+  // 5) Product UUID in the [slug] segment
   const isUuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      slug
+      raw
     );
 
   if (!isUuid) {
     return null;
   }
 
-  return getProductById(slug);
+  return getProductById(raw);
+}
+
+type ProductPayloadWithShipping = {
+  freeShipping?: boolean;
+};
+
+function splitFreeShipping<T extends ProductPayloadWithShipping>(
+  data: T
+): { rest: Omit<T, "freeShipping">; freeShipping?: boolean; hasFreeShipping: boolean } {
+  const hasFreeShipping = Object.prototype.hasOwnProperty.call(data, "freeShipping");
+  const { freeShipping, ...rest } = data;
+  return { rest, freeShipping, hasFreeShipping };
 }
 
 export async function createProduct(data: Prisma.ProductCreateInput) {
-  return prisma.product.create({
-    data,
+  const { rest, freeShipping, hasFreeShipping } = splitFreeShipping(
+    data as Prisma.ProductCreateInput & ProductPayloadWithShipping
+  );
+
+  const product = await prisma.product.create({
+    data: rest as Prisma.ProductCreateInput,
     include: {
       category: true,
       images: true,
     },
   });
+
+  if (hasFreeShipping) {
+    await prisma.$executeRaw`
+      UPDATE products SET free_shipping = ${Boolean(freeShipping)}
+      WHERE id = ${product.id}
+    `;
+  }
+
+  return { ...product, freeShipping: freeShipping ?? false };
 }
 
 export async function updateProduct(
   id: string,
   data: Prisma.ProductUpdateInput
 ) {
-  return prisma.product.update({
+  const { rest, freeShipping, hasFreeShipping } = splitFreeShipping(
+    data as Prisma.ProductUpdateInput & ProductPayloadWithShipping
+  );
+
+  const product = await prisma.product.update({
     where: { id },
-    data,
+    data: rest as Prisma.ProductUpdateInput,
     include: {
       category: true,
       images: {
@@ -166,6 +300,17 @@ export async function updateProduct(
       },
     },
   });
+
+  if (hasFreeShipping) {
+    await prisma.$executeRaw`
+      UPDATE products SET free_shipping = ${Boolean(freeShipping)}
+      WHERE id = ${id}
+    `;
+  }
+
+  return hasFreeShipping
+    ? { ...product, freeShipping: Boolean(freeShipping) }
+    : product;
 }
 
 export async function deleteProduct(id: string) {

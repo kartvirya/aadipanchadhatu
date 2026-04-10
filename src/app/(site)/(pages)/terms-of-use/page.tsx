@@ -1,9 +1,10 @@
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | SB Vision",
-  description: "Terms of Use for SB Vision",
+  title: "Terms of use",
+  description: pageDescriptions.termsOfUse,
 };
 
 export default function TermsOfUsePage() {

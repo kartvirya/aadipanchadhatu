@@ -1,11 +1,25 @@
 import type { Metadata } from "next";
 import SessionProviderWrapper from "@/components/providers/SessionProviderWrapper";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site-metadata";
 import "./css/euclid-circular-a-font.css";
 import "./css/style.css";
 
+function metadataBaseUrl(): URL {
+  const raw =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXTAUTH_URL ||
+    "http://localhost:3000";
+  const normalized = raw.endsWith("/") ? raw.slice(0, -1) : raw;
+  return new URL(normalized);
+}
+
 export const metadata: Metadata = {
-  title: "SB Vision - E-commerce Platform",
-  description: "SB Vision E-commerce Platform",
+  metadataBase: metadataBaseUrl(),
+  title: {
+    default: `${SITE_NAME} — Shop online`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
 };
 
 export default function RootLayout({

@@ -9,14 +9,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const p = await getProductBySlug(slug);
     if (!p || p.status !== "published") {
-      return { title: "Product | SB Vision" };
+      return { title: "Product not found" };
     }
     return {
-      title: p.metaTitle || `${p.title} | SB Vision`,
+      title: p.metaTitle || p.title,
       description: p.metaDescription || p.shortDescription || undefined,
     };
   } catch {
-    return { title: "Product | SB Vision" };
+    return { title: "Product" };
   }
 }
 

@@ -12,6 +12,7 @@ export type Product = {
   status: string;
   categoryId?: string;
   brand?: string;
+  freeShipping?: boolean;
   weight?: number;
   dimensions?: any;
   metaTitle?: string;
@@ -31,7 +32,10 @@ export type Product = {
     displayOrder: number;
     isPrimary: boolean;
   }[];
-  // Legacy fields for compatibility
+  /** Approved reviews with a numeric rating (from list API). */
+  reviewCount?: number;
+  averageRating?: number | null;
+  // Legacy: some clients used `reviews` as a count
   reviews?: number;
   imgs?: {
     thumbnails: string[];

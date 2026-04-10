@@ -2,10 +2,11 @@ import React from "react";
 import MailSuccess from "@/components/MailSuccess";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Mail Success Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Mail Success Page for NextCommerce Template",
-  // other metadata
+  title: "Message sent",
+  description: pageDescriptions.mailSuccess,
 };
 
 const MailSuccessPage = () => {

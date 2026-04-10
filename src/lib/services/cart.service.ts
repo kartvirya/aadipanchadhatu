@@ -143,6 +143,7 @@ export async function getCartWithProducts(sessionId: string) {
             ? Number(product.discountedPrice)
             : null,
           stockQuantity: product.stockQuantity,
+          freeShipping: product.freeShipping,
         },
       };
     })

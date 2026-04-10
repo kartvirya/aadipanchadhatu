@@ -106,6 +106,8 @@ const Footer = () => {
       "/terms-of-service": "/terms-of-use",
       "/login": "/signin",
       "/register": "/signin",
+      "/blog": "/blogs/blog-grid",
+      "/blogs": "/blogs/blog-grid",
     };
     return map[clean] || clean;
   };
@@ -130,6 +132,7 @@ const Footer = () => {
     { name: 'Privacy Policy', url: '/privacy-policy' },
     { name: 'Refund Policy', url: '/refund-policy' },
     { name: 'Terms of Use', url: '/terms-of-use' },
+    { name: 'Blog', url: '/blogs/blog-grid' },
     { name: "FAQ's", url: '/faq' },
     { name: 'Contact', url: '/contact' }
   ];

@@ -14,6 +14,7 @@ import ProductVariants from "@/components/admin/ProductVariants";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import { ArrowLeft, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface ImageData {
   url: string;
@@ -47,6 +48,7 @@ export default function NewProductPage() {
     height: "",
     metaTitle: "",
     metaDescription: "",
+    freeShipping: false,
   });
 
   useEffect(() => {
@@ -154,6 +156,7 @@ export default function NewProductPage() {
       if (formData.metaDescription?.trim()) {
         payload.metaDescription = formData.metaDescription.trim();
       }
+      payload.freeShipping = formData.freeShipping;
 
       const res = await fetch("/api/v1/admin/products", {
         method: "POST",
@@ -458,6 +461,26 @@ export default function NewProductPage() {
             <CardTitle>Shipping Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="flex items-start gap-3 rounded-md border border-input p-4">
+              <Checkbox
+                id="freeShipping"
+                checked={formData.freeShipping}
+                onCheckedChange={(checked) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    freeShipping: checked === true,
+                  }))
+                }
+              />
+              <div className="grid gap-1.5 leading-none">
+                <Label htmlFor="freeShipping" className="cursor-pointer font-medium">
+                  Free shipping
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  No delivery fee when the cart contains only products with free shipping.
+                </p>
+              </div>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="weight">Weight (kg)</Label>

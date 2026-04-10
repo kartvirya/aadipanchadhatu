@@ -72,6 +72,10 @@ export async function POST(request: NextRequest) {
       ALTER TABLE "public"."products"
       ADD COLUMN IF NOT EXISTS "available_quantity" INTEGER NOT NULL DEFAULT 0
     `);
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "free_shipping" BOOLEAN NOT NULL DEFAULT false
+    `);
 
     const body = await request.json();
     const validatedData = createProductSchema.parse(body);
@@ -88,6 +92,7 @@ export async function POST(request: NextRequest) {
       stockQuantity: validatedData.stockQuantity,
       lowStockThreshold: validatedData.lowStockThreshold,
       status: validatedData.status,
+      freeShipping: validatedData.freeShipping ?? false,
     };
 
     // Add optional fields only if they exist

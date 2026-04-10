@@ -12,6 +12,8 @@ type CartItem = {
   discountedPrice?: number;
   quantity: number;
   slug?: string;
+  /** When true, cart can qualify for free shipping (all lines must be free). */
+  freeShipping?: boolean;
   variantId?: string | null;
   imgs?: {
     thumbnails: string[];
@@ -42,6 +44,7 @@ export const cart = createSlice({
         images,
         slug,
         variantId,
+        freeShipping,
       } = action.payload;
       const key = `${id}::${variantId ?? ""}`;
       const existingItem = state.items.find(
@@ -50,6 +53,9 @@ export const cart = createSlice({
 
       if (existingItem) {
         existingItem.quantity += quantity;
+        if (freeShipping !== undefined) {
+          existingItem.freeShipping = freeShipping;
+        }
       } else {
         state.items.push({
           id,
@@ -61,6 +67,7 @@ export const cart = createSlice({
           images,
           slug,
           variantId: variantId ?? null,
+          ...(freeShipping !== undefined ? { freeShipping } : {}),
         });
       }
     },

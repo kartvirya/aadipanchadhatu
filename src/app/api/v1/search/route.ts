@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/client';
+import { enrichProductsWithReviewStats } from '@/lib/services/product.service';
 import { successResponse, errorResponse } from '@/lib/utils/api-response';
 import { searchSchema } from '@/lib/validations/search.schema';
 import { ZodError } from 'zod';
@@ -76,7 +77,7 @@ export async function GET(req: NextRequest) {
           orderBy = { title: 'asc' };
       }
 
-      products = await prisma.product.findMany({
+      const found = await prisma.product.findMany({
         where: productWhere,
         select: {
           id: true,
@@ -99,6 +100,7 @@ export async function GET(req: NextRequest) {
         skip: type === 'all' ? 0 : skip,
         take: type === 'all' ? Math.ceil(limit / 2) : limit,
       });
+      products = await enrichProductsWithReviewStats(found);
     }
 
     // Search Blogs

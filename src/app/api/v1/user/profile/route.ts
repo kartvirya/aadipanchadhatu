@@ -4,10 +4,16 @@ import { prisma } from "@/lib/db/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { updateProfileSchema } from "@/lib/validations/auth.schema";
 import crypto from "crypto";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/config";
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireAuth();
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return errorResponse("Unauthorized", 401);
+    }
+    const user = session.user;
 
     const userData = await prisma.user.findUnique({
       where: { id: user.id },
@@ -34,9 +40,6 @@ export async function GET(request: NextRequest) {
 
     return successResponse(userData);
   } catch (error: any) {
-    if (error.message === "Unauthorized") {
-      return errorResponse("Unauthorized", 401);
-    }
     return errorResponse(error.message || "Failed to fetch profile", 500);
   }
 }

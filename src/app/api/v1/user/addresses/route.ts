@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/utils";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/config";
 import { prisma } from "@/lib/db/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { z } from "zod";
@@ -19,18 +21,18 @@ const createAddressSchema = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    const user = await requireAuth();
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return errorResponse("Unauthorized", 401);
+    }
 
     const addresses = await prisma.address.findMany({
-      where: { userId: user.id },
+      where: { userId: session.user.id },
       orderBy: { createdAt: "desc" },
     });
 
     return successResponse(addresses);
   } catch (error: any) {
-    if (error.message === "Unauthorized") {
-      return errorResponse("Unauthorized", 401);
-    }
     return errorResponse(error.message || "Failed to fetch addresses", 500);
   }
 }

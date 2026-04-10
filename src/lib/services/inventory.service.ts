@@ -183,7 +183,14 @@ export async function adjustInventory(
   if (newQuantity < 0) {
     throw new Error("Insufficient stock");
   }
-  if (newQuantity < reservedQuantity) {
+
+  // After a sale, on-hand must not stay below reserved (stale cart holds). Cap reserves to on-hand.
+  let effectiveReserved = reservedQuantity;
+  if (advanced && transactionType === "sale" && newQuantity < reservedQuantity) {
+    effectiveReserved = newQuantity;
+  }
+
+  if (newQuantity < effectiveReserved) {
     throw new Error("Adjusted stock cannot be below reserved quantity");
   }
 
@@ -192,7 +199,12 @@ export async function adjustInventory(
     where: { id: productId },
     data: {
       stockQuantity: newQuantity,
-      ...(advanced ? { availableQuantity: newQuantity - reservedQuantity } : {}),
+      ...(advanced
+        ? {
+            reservedQuantity: effectiveReserved,
+            availableQuantity: newQuantity - effectiveReserved,
+          }
+        : {}),
     },
   });
 
@@ -392,6 +404,120 @@ export async function deductStock(
   );
 }
 
+/** Sum variant on-hand into parent product (variants are the source of truth for stock). */
+export async function syncProductStockFromVariants(productId: string): Promise<void> {
+  const variantCount = await prisma.productVariant.count({ where: { productId } });
+  if (variantCount === 0) return;
+
+  const advanced = await hasAdvancedInventoryColumns();
+  const agg = await prisma.productVariant.aggregate({
+    where: { productId },
+    _sum: { stockQuantity: true },
+  });
+  const sumVariants = Number(agg._sum.stockQuantity ?? 0);
+
+  if (!advanced) {
+    await prisma.product.update({
+      where: { id: productId },
+      data: { stockQuantity: sumVariants },
+    });
+    return;
+  }
+
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { reservedQuantity: true },
+  });
+  if (!product) return;
+  const reserved = Number(product.reservedQuantity ?? 0);
+  const available = Math.max(0, sumVariants - reserved);
+
+  await prisma.product.update({
+    where: { id: productId },
+    data: {
+      stockQuantity: sumVariants,
+      availableQuantity: available,
+    },
+  });
+}
+
+function orderItemSnapshotVariantId(snapshot: unknown): string | undefined {
+  if (!snapshot || typeof snapshot !== "object") return undefined;
+  const s = snapshot as Record<string, unknown>;
+  const v = s.variantId ?? s.variant_id;
+  return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+/**
+ * Apply stock deductions for a paid order if not already recorded.
+ * Safe to call on duplicate payment callbacks or for recovery when payment succeeded but inventory failed.
+ */
+export async function tryFulfillPaidOrderInventory(orderId: string): Promise<void> {
+  const orderItems = await prisma.orderItem.findMany({
+    where: { orderId },
+    orderBy: { createdAt: "asc" },
+  });
+  if (orderItems.length === 0) {
+    return;
+  }
+
+  const legacySales = await prisma.inventoryTransaction.findMany({
+    where: {
+      referenceType: "order",
+      referenceId: orderId,
+      transactionType: "sale",
+    },
+    orderBy: { createdAt: "asc" },
+  });
+
+  if (legacySales.length >= orderItems.length) {
+    return;
+  }
+
+  const errors: string[] = [];
+  for (let i = 0; i < orderItems.length; i++) {
+    const item = orderItems[i];
+    const lineRef = `${orderId}:${item.id}`;
+
+    const hasLineRef = await prisma.inventoryTransaction.count({
+      where: {
+        referenceType: "order",
+        referenceId: lineRef,
+        transactionType: "sale",
+      },
+    });
+    if (hasLineRef > 0) {
+      continue;
+    }
+
+    if (i < legacySales.length) {
+      continue;
+    }
+
+    try {
+      const variantId = orderItemSnapshotVariantId(item.productSnapshot);
+      if (variantId) {
+        await deductVariantStock(variantId, item.quantity, "order", lineRef);
+      } else if (item.productId) {
+        await deductStock(item.productId, item.quantity, "order", lineRef);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      errors.push(`orderItem ${item.id}: ${msg}`);
+      console.error(
+        `[inventory] tryFulfillPaidOrderInventory failed for order ${orderId} item ${item.id}:`,
+        err
+      );
+    }
+  }
+
+  if (errors.length > 0) {
+    console.error(
+      `[inventory] tryFulfillPaidOrderInventory incomplete for order ${orderId}: ${errors.join("; ")}`
+    );
+  }
+}
+
 export async function restoreStock(
   productId: string,
   quantity: number,
@@ -435,6 +561,8 @@ export async function deductVariantStock(
       notes: `Variant ${variant.sku} (${variant.name})`,
     },
   });
+
+  await syncProductStockFromVariants(variant.productId);
 }
 
 export async function restoreVariantStock(
@@ -461,4 +589,6 @@ export async function restoreVariantStock(
       notes: `Variant restocked ${variant.sku}`,
     },
   });
+
+  await syncProductStockFromVariants(variant.productId);
 }

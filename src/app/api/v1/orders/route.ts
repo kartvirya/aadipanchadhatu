@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server";
-import { requireAuth } from "@/lib/auth/utils";
 import { createOrderSchema } from "@/lib/validations/order.schema";
 import { createOrder } from "@/lib/services/order.service";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { prisma } from "@/lib/db/client";
+import { shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
 
@@ -82,7 +82,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireAuth();
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return errorResponse("Please sign in to place an order.", 401);
+    }
+    const user = session.user;
     const body = await request.json();
     const validatedData = createOrderSchema.parse(body);
 
@@ -97,6 +101,7 @@ export async function POST(request: NextRequest) {
     // Validate and calculate totals
     let subtotal = 0;
     const orderItems = [];
+    const linesForShipping: { productId: string; freeShipping: boolean }[] = [];
 
     for (const item of items) {
       const product = await prisma.product.findUnique({
@@ -155,6 +160,11 @@ export async function POST(request: NextRequest) {
       const itemTotal = price * item.quantity;
       subtotal += itemTotal;
 
+      linesForShipping.push({
+        productId: product.id,
+        freeShipping: product.freeShipping,
+      });
+
       orderItems.push({
         productId: product.id,
         quantity: item.quantity,
@@ -204,7 +214,7 @@ export async function POST(request: NextRequest) {
       appliedCouponId = coupon.id;
     }
 
-    const shippingCost = validatedData.shippingCost ?? 100;
+    const shippingCost = shippingFeeForCartLines(linesForShipping);
 
     const order = await createOrder({
       userId: user.id,
@@ -226,21 +236,10 @@ export async function POST(request: NextRequest) {
     }
 
     if (validatedData.paymentMethod === "cod") {
-      const { deductStock, deductVariantStock } = await import(
+      const { tryFulfillPaidOrderInventory } = await import(
         "@/lib/services/inventory.service"
       );
-      for (const item of orderItems) {
-        try {
-          const snap = item.productSnapshot as { variantId?: string };
-          if (snap?.variantId) {
-            await deductVariantStock(snap.variantId, item.quantity, "order", order.id);
-          } else if (item.productId) {
-            await deductStock(item.productId, item.quantity, "order", order.id);
-          }
-        } catch (error) {
-          console.error(`Failed to deduct stock for line ${item.productId}:`, error);
-        }
-      }
+      await tryFulfillPaidOrderInventory(order.id);
     }
     // For eSewa, stock will be deducted in payment success callback
 

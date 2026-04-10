@@ -1,9 +1,10 @@
 import Breadcrumb from "@/components/Common/Breadcrumb";
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | SB Vision",
-  description: "Privacy Policy for SB Vision",
+  title: "Privacy policy",
+  description: pageDescriptions.privacyPolicy,
 };
 
 export default function PrivacyPolicyPage() {

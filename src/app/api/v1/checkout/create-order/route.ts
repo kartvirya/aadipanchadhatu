@@ -6,7 +6,10 @@ import {
   reserveStockForCheckout,
   consumeReservationsForOrder,
   releaseReservationsForSession,
+  tryFulfillPaidOrderInventory,
 } from "@/lib/services/inventory.service";
+import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
+import { shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
@@ -84,8 +87,29 @@ export async function POST(request: NextRequest) {
       };
     });
 
-    // Calculate shipping cost (you can implement your logic here)
-    const shippingCost = 100; // Default shipping cost
+    const productIdsForShip = Array.from(
+      new Set(
+        cartItems
+          .filter((item): item is NonNullable<typeof item> => Boolean(item))
+          .map((item) => item.productId)
+      )
+    );
+    const productsForShip =
+      productIdsForShip.length > 0
+        ? await prisma.product.findMany({
+            where: { id: { in: productIdsForShip } },
+            select: { id: true, freeShipping: true },
+          })
+        : [];
+    const shipMap = new Map(productsForShip.map((p) => [p.id, p.freeShipping]));
+    const shippingCost = shippingFeeForCartLines(
+      cartItems
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+        .map((item) => ({
+          productId: item.productId,
+          freeShipping: shipMap.get(item.productId) ?? false,
+        }))
+    );
     
     // Apply coupon if provided
     let discountAmount = 0;
@@ -174,19 +198,24 @@ export async function POST(request: NextRequest) {
       throw consumeError;
     }
 
-    // Log inventory transactions after successful consume
-    for (const item of cartItems) {
-      if (!item) continue;
-      await prisma.inventoryTransaction.create({
-        data: {
-          productId: item.productId,
-          transactionType: "sale",
-          quantity: -item.quantity,
-          referenceType: "order",
-          referenceId: order.id,
-          createdById: session?.user?.id || null,
-        },
-      });
+    const advanced = await hasAdvancedInventoryColumns();
+    if (!advanced) {
+      await tryFulfillPaidOrderInventory(order.id);
+    } else {
+      // consumeReservationsForOrder adjusts stock but does not write audit rows
+      for (const item of cartItems) {
+        if (!item) continue;
+        await prisma.inventoryTransaction.create({
+          data: {
+            productId: item.productId,
+            transactionType: "sale",
+            quantity: -item.quantity,
+            referenceType: "order",
+            referenceId: order.id,
+            createdById: session?.user?.id || null,
+          },
+        });
+      }
     }
 
     // Clear cart after successful order creation

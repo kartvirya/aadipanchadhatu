@@ -13,6 +13,7 @@ export const createProductSchema = z.object({
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   categoryId: z.string().uuid().optional().nullable(),
   brand: z.string().optional(),
+  freeShipping: z.boolean().optional().default(false),
   weight: z.number().positive().optional(),
   dimensions: z
     .object({

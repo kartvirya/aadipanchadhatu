@@ -2,10 +2,11 @@ import Signup from "@/components/Auth/Signup";
 import React from "react";
 
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
+
 export const metadata: Metadata = {
-  title: "Signup Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Signup Page for NextCommerce Template",
-  // other metadata
+  title: "Create account",
+  description: pageDescriptions.signup,
 };
 
 const SignupPage = () => {

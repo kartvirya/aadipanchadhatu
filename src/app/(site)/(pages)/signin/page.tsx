@@ -1,10 +1,11 @@
 import Signin from "@/components/Auth/Signin";
 import React, { Suspense } from "react";
 import { Metadata } from "next";
+import { pageDescriptions } from "@/lib/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Signin Page | NextCommerce Nextjs E-commerce template",
-  description: "This is Signin Page for NextCommerce Template",
+  title: "Sign in",
+  description: pageDescriptions.signin,
 };
 
 const SigninPage = () => {

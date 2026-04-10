@@ -123,7 +123,7 @@ const Contact = () => {
                     </svg>
                     <div>
                       <div className="font-medium text-dark">Email</div>
-                      <div className="text-gray-600">support@nextcommerce.com</div>
+                      <div className="text-gray-600">support@sbvision.com.np</div>
                     </div>
                   </div>
 
@@ -155,7 +155,7 @@ const Contact = () => {
                     </svg>
                     <div>
                       <div className="font-medium text-dark">Phone</div>
-                      <div className="text-gray-600">+1 (555) 123-4567</div>
+                      <div className="text-gray-600">+977-1-XXXXXXX</div>
                     </div>
                   </div>
 
@@ -178,9 +178,8 @@ const Contact = () => {
                     <div>
                       <div className="font-medium text-dark">Address</div>
                       <div className="text-gray-600">
-                        123 NextCommerce Street,<br />
-                        Tech City, TC 12345<br />
-                        United States
+                        SB Vision<br />
+                        Kathmandu, Nepal
                       </div>
                     </div>
                   </div>
