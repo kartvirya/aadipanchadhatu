@@ -4,8 +4,25 @@ import Breadcrumb from "../Common/Breadcrumb";
 import { fetchBlogs } from "@/lib/api/client";
 import BlogItem from "../Blog/BlogItem";
 
+function mapBlogToItem(blog: any) {
+  return {
+    id: blog.id,
+    slug: blog.slug,
+    title: blog.title || "Untitled",
+    img: blog.featuredImage || "/images/blog/placeholder.jpg",
+    date: blog.publishedAt
+      ? new Date(blog.publishedAt).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : "",
+    views: Number(blog.views || 0),
+  };
+}
+
 const BlogGrid = () => {
-  const [blogs, setBlogs] = useState([]);
+  const [blogs, setBlogs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -22,10 +39,20 @@ const BlogGrid = () => {
           sort: '-createdAt',
         });
         
-        if (response.success && response.data && Array.isArray(response.data)) {
-          setBlogs(response.data);
-          if (response.pagination) {
-            setTotalPages(response.pagination.totalPages);
+        const payload = response?.data;
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
+        const pagination = payload?.pagination || response?.pagination;
+
+        if (response.success) {
+          setBlogs(rows.map(mapBlogToItem));
+          if (pagination?.totalPages) {
+            setTotalPages(Number(pagination.totalPages));
+          } else {
+            setTotalPages(1);
           }
         } else {
           console.error('Invalid response format:', response);
