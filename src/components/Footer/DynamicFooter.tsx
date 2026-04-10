@@ -135,12 +135,21 @@ const Footer = () => {
   ];
 
   const paymentMethodsBlock = getContentBlock('footer-payment-methods');
-  const paymentMethods = paymentMethodsBlock ? parseJsonSafely(paymentMethodsBlock.content, []) : [
-    { name: 'Visa', image: '/images/payment/payment-01.svg', width: 66, height: 22 },
-    { name: 'PayPal', image: '/images/payment/payment-02.svg', width: 18, height: 21 },
-    { name: 'MasterCard', image: '/images/payment/payment-03.svg', width: 33, height: 24 },
-    { name: 'Apple Pay', image: '/images/payment/payment-04.svg', width: 52.94, height: 22 },
-    { name: 'Google Pay', image: '/images/payment/payment-05.svg', width: 56, height: 22 }
+  const cmsPaymentMethods = paymentMethodsBlock ? parseJsonSafely(paymentMethodsBlock.content, []) : [];
+  const esewaFromCms = Array.isArray(cmsPaymentMethods)
+    ? cmsPaymentMethods.find((method: any) => {
+        const name = String(method?.name || "").toLowerCase();
+        const image = String(method?.image || "").toLowerCase();
+        return name.includes("esewa") || image.includes("esewa");
+      })
+    : null;
+  const paymentMethods = [
+    esewaFromCms || {
+      name: 'eSewa',
+      image: '/images/payment/payment-esewa.svg',
+      width: 72,
+      height: 22,
+    },
   ];
 
   if (loading) {
