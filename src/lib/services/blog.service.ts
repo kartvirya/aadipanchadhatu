@@ -150,22 +150,49 @@ export async function getBlogById(id: string) {
 }
 
 export async function getBlogBySlug(slug: string) {
-  return prisma.blog.findUnique({
-    where: { slug },
-    include: {
-      author: {
-        select: {
-          id: true,
-          email: true,
-          fullName: true,
-        },
-      },
-      categories: {
-        include: {
-          category: true,
-        },
+  const includeConfig = {
+    author: {
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
       },
     },
+    categories: {
+      include: {
+        category: true,
+      },
+    },
+  } as const;
+
+  const exact = await prisma.blog.findUnique({
+    where: { slug },
+    include: includeConfig,
+  });
+  if (exact) return exact;
+
+  const decodedSlug = decodeURIComponent(slug || "");
+  const normalizedSlug = decodedSlug
+    .trim()
+    .toLowerCase()
+    .replace(/[_\s]+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  const candidates: Prisma.BlogWhereInput[] = [
+    { slug: { equals: decodedSlug, mode: "insensitive" } },
+    { title: { equals: decodedSlug, mode: "insensitive" } },
+  ];
+  if (normalizedSlug) {
+    candidates.push({ slug: { equals: normalizedSlug, mode: "insensitive" } });
+  }
+
+  return prisma.blog.findFirst({
+    where: {
+      OR: candidates,
+    },
+    include: includeConfig,
   });
 }
 
