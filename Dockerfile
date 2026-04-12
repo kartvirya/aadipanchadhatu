@@ -36,7 +36,7 @@ RUN corepack enable pnpm && pnpm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl su-exec
 WORKDIR /app
 
 ENV NODE_ENV production
@@ -70,7 +70,8 @@ RUN mkdir -p /opt/admin-deps \
   && cd /opt/admin-deps && npm install bcryptjs@2.4.3 --omit=dev --no-audit --no-fund \
   && chown -R nextjs:nodejs /opt/admin-deps
 
-USER nextjs
+# start.sh fixes /uploads ownership for the Railway volume, then drops to nextjs.
+USER root
 
 EXPOSE 3000
 

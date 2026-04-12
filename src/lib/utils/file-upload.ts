@@ -54,6 +54,17 @@ export async function saveUploadedFile(
       : new Error("Failed to save uploaded file");
   }
 
+  if (
+    process.env.FILE_UPLOAD_ROOT_DIR &&
+    chosenRoot !== process.env.FILE_UPLOAD_ROOT_DIR &&
+    process.env.NODE_ENV === "production"
+  ) {
+    console.error(
+      `[upload] Saved to "${chosenRoot}" instead of FILE_UPLOAD_ROOT_DIR="${process.env.FILE_UPLOAD_ROOT_DIR}". ` +
+        "The configured volume is not writable (e.g. chown for the app user). Files may be lost on redeploy."
+    );
+  }
+
   // Always serve through file API route to avoid route collisions
   // like /blogs/<file>.png being interpreted as a page route.
   const base = getPublicUploadBase().replace(/\/+$/, "");

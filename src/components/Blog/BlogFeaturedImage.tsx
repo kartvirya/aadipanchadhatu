@@ -1,9 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-
-const FALLBACK = "/logo.png";
+import { useEffect, useState } from "react";
 
 type Props = {
   src: string;
@@ -22,22 +20,36 @@ export default function BlogFeaturedImage({
   priority,
   className,
 }: Props) {
-  const [current, setCurrent] = useState(src);
+  const [failed, setFailed] = useState(false);
 
-  const unoptimized = current.startsWith("/api/");
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed) {
+    return (
+      <div
+        className={`flex items-center justify-center bg-gray-2 text-muted-foreground text-sm ${className ?? ""}`}
+        style={{ width: "100%", maxWidth: width, aspectRatio: `${width} / ${height}` }}
+        role="img"
+        aria-label={alt}
+      />
+    );
+  }
+
+  const unoptimized =
+    src.startsWith("/api/") || src.startsWith("/uploads") || src.startsWith("http");
 
   return (
     <Image
       className={className}
-      src={current}
+      src={src}
       alt={alt}
       width={width}
       height={height}
       priority={priority}
       unoptimized={unoptimized}
-      onError={() => {
-        if (current !== FALLBACK) setCurrent(FALLBACK);
-      }}
+      onError={() => setFailed(true)}
     />
   );
 }
