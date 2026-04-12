@@ -1,4 +1,5 @@
-export const dynamic = 'force-dynamic';
+"use client";
+
 import AdminComments from "@/components/admin/AdminComments";
 
 export default function AdminCommentsPage() {

@@ -17,7 +17,19 @@ export type AdminAuthResult =
  * Use for APIs not covered by middleware or to fail with 401/403 instead of an HTML redirect.
  */
 export async function requireAdminJson(): Promise<AdminAuthResult> {
-  const session = await getServerSession(authOptions);
+  let session;
+  try {
+    session = await getServerSession(authOptions);
+  } catch (e) {
+    console.error("requireAdminJson: getServerSession failed", e);
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { success: false, message: "Session unavailable" },
+        { status: 503 }
+      ),
+    } as const;
+  }
   if (!session?.user?.id) {
     return {
       ok: false,

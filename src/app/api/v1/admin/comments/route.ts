@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/client";
 import { z } from "zod";
 import { requireAdminJson } from "@/lib/auth/admin-api";
 
-// Comment management schema
-const updateCommentSchema = z.object({
-  status: z.enum(["approved", "pending", "rejected"]).optional(),
+const listQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+  status: z.enum(["pending", "approved", "rejected"]).optional(),
 });
 
 // GET /api/v1/admin/comments - Get all comments for admin
@@ -15,9 +17,16 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "10");
-    const status = searchParams.get("status") || undefined;
+    const parsed = listQuerySchema.safeParse(
+      Object.fromEntries(searchParams.entries())
+    );
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid query parameters", details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+    const { page, limit, status } = parsed.data;
 
     const where = status ? { status } : {};
 
@@ -61,6 +70,17 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Error fetching comments:", error);
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2021" || error.code === "P2022") {
+        return NextResponse.json(
+          {
+            error: "Database schema may be out of date. Ensure migrations have been applied.",
+            code: error.code,
+          },
+          { status: 503 }
+        );
+      }
+    }
     return NextResponse.json(
       { error: "Failed to fetch comments" },
       { status: 500 }
