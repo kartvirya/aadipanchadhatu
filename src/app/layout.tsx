@@ -4,13 +4,23 @@ import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site-metadata";
 import "./css/euclid-circular-a-font.css";
 import "./css/style.css";
 
+function ensureAbsoluteAppUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "http://localhost:3000";
+  const noTrailingSlash = trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
+  if (/^https?:\/\//i.test(noTrailingSlash)) {
+    return noTrailingSlash;
+  }
+  // Env like "sbvision.com.np" without scheme breaks `new URL()` — default to https.
+  return `https://${noTrailingSlash}`;
+}
+
 function metadataBaseUrl(): URL {
   const raw =
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.NEXTAUTH_URL ||
     "http://localhost:3000";
-  const normalized = raw.endsWith("/") ? raw.slice(0, -1) : raw;
-  return new URL(normalized);
+  return new URL(ensureAbsoluteAppUrl(raw));
 }
 
 export const metadata: Metadata = {

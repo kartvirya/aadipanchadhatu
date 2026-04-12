@@ -42,6 +42,7 @@ export default function AdminOrderDetailPage() {
         setError("");
         const res = await fetch(`/api/v1/admin/orders/${id}`, {
           cache: "no-store",
+          credentials: "include",
         });
         const data = await res.json();
 
@@ -87,6 +88,7 @@ export default function AdminOrderDetailPage() {
     try {
       const res = await fetch(`/api/v1/admin/orders/${id}`, {
         method: "PUT",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status, paymentStatus }),
       });

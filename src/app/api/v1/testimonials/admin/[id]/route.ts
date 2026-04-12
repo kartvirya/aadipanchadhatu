@@ -1,15 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/db/client';
-import { successResponse, errorResponse } from '@/lib/utils/api-response';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth/config';
-import { z } from 'zod';
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/db/client";
+import { successResponse, errorResponse } from "@/lib/utils/api-response";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth/config";
+import { z } from "zod";
 
 const testimonialUpdateSchema = z.object({
-  customerName: z.string().min(1, 'Customer name is required').optional(),
+  customerName: z.string().min(1, "Customer name is required").optional(),
   customerRole: z.string().optional(),
   customerImage: z.string().url().optional(),
-  review: z.string().min(10, 'Review must be at least 10 characters').optional(),
+  review: z.string().min(10, "Review must be at least 10 characters").optional(),
   rating: z.number().min(1).max(5).optional(),
   displayOrder: z.number().optional(),
   isActive: z.boolean().optional(),
@@ -27,28 +27,21 @@ export async function PUT(
   try {
     const resolvedParams = await params;
     const session = await getServerSession(authOptions);
-    
-    if (!session?.user || (session.user.role !== 'admin' && session.user.role !== 'staff')) {
-      return NextResponse.json(
-        errorResponse('Unauthorized access'),
-        { status: 401 }
-      );
+
+    if (!session?.user || (session.user.role !== "admin" && session.user.role !== "staff")) {
+      return errorResponse("Unauthorized access", 401);
     }
 
     const testimonialId = resolvedParams.id;
     const body = await request.json();
     const validatedData = testimonialUpdateSchema.parse(body);
 
-    // Check if testimonial exists
     const existingTestimonial = await prisma.testimonial.findUnique({
       where: { id: testimonialId },
     });
 
     if (!existingTestimonial) {
-      return NextResponse.json(
-        errorResponse('Testimonial not found'),
-        { status: 404 }
-      );
+      return errorResponse("Testimonial not found", 404);
     }
 
     const testimonial = await prisma.testimonial.update({
@@ -56,26 +49,19 @@ export async function PUT(
       data: validatedData,
     });
 
-    return NextResponse.json(
-      successResponse({
-        message: 'Testimonial updated successfully',
-        testimonial,
-      })
-    );
-  } catch (error: any) {
-    console.error('Update testimonial error:', error);
-    
-    if (error.name === 'ZodError') {
-      return NextResponse.json(
-        errorResponse('Validation failed', error.errors),
-        { status: 400 }
-      );
+    return successResponse({
+      message: "Testimonial updated successfully",
+      testimonial,
+    });
+  } catch (error: unknown) {
+    console.error("Update testimonial error:", error);
+
+    if (error instanceof z.ZodError) {
+      return errorResponse("Validation failed", 400, error.errors);
     }
 
-    return NextResponse.json(
-      errorResponse(error.message || 'Failed to update testimonial'),
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : "Failed to update testimonial";
+    return errorResponse(message, 500);
   }
 }
 
@@ -91,42 +77,31 @@ export async function DELETE(
   try {
     const resolvedParams = await params;
     const session = await getServerSession(authOptions);
-    
-    if (!session?.user || (session.user.role !== 'admin' && session.user.role !== 'staff')) {
-      return NextResponse.json(
-        errorResponse('Unauthorized access'),
-        { status: 401 }
-      );
+
+    if (!session?.user || (session.user.role !== "admin" && session.user.role !== "staff")) {
+      return errorResponse("Unauthorized access", 401);
     }
 
     const testimonialId = resolvedParams.id;
 
-    // Check if testimonial exists
     const existingTestimonial = await prisma.testimonial.findUnique({
       where: { id: testimonialId },
     });
 
     if (!existingTestimonial) {
-      return NextResponse.json(
-        errorResponse('Testimonial not found'),
-        { status: 404 }
-      );
+      return errorResponse("Testimonial not found", 404);
     }
 
     await prisma.testimonial.delete({
       where: { id: testimonialId },
     });
 
-    return NextResponse.json(
-      successResponse({
-        message: 'Testimonial deleted successfully',
-      })
-    );
-  } catch (error: any) {
-    console.error('Delete testimonial error:', error);
-    return NextResponse.json(
-      errorResponse(error.message || 'Failed to delete testimonial'),
-      { status: 500 }
-    );
+    return successResponse({
+      message: "Testimonial deleted successfully",
+    });
+  } catch (error: unknown) {
+    console.error("Delete testimonial error:", error);
+    const message = error instanceof Error ? error.message : "Failed to delete testimonial";
+    return errorResponse(message, 500);
   }
 }
