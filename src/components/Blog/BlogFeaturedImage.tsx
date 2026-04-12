@@ -24,6 +24,8 @@ export default function BlogFeaturedImage({
 }: Props) {
   const [current, setCurrent] = useState(src);
 
+  const unoptimized = current.startsWith("/api/");
+
   return (
     <Image
       className={className}
@@ -32,6 +34,7 @@ export default function BlogFeaturedImage({
       width={width}
       height={height}
       priority={priority}
+      unoptimized={unoptimized}
       onError={() => {
         if (current !== FALLBACK) setCurrent(FALLBACK);
       }}

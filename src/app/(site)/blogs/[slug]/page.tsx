@@ -4,27 +4,11 @@ import BlogFeaturedImage from "@/components/Blog/BlogFeaturedImage";
 import BlogSectionRenderer from "@/components/admin/BlogSectionRenderer";
 import { BlogSection } from "@/components/admin/BlogFormBuilder";
 import BlogComments from "@/components/Blog/BlogComments";
+import {
+  getBlogBySlug as loadBlogBySlug,
+  incrementBlogViews,
+} from "@/lib/services/blog.service";
 import { Calendar, Eye, User } from "lucide-react";
-
-async function getBlogBySlug(slug: string, isPreview: boolean = false) {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const url = `${baseUrl}/api/v1/blogs/slug/${slug}${isPreview ? "?preview=true" : ""}`;
-    const res = await fetch(url, {
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      return null;
-    }
-
-    const data = await res.json();
-    return data.success ? data.data : null;
-  } catch (error) {
-    console.error("Error fetching blog:", error);
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -32,9 +16,9 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const blog = await getBlogBySlug(slug);
+  const blog = await loadBlogBySlug(slug);
 
-  if (!blog) {
+  if (!blog || blog.status !== "published") {
     return {
       title: "Blog Not Found",
     };
@@ -48,7 +32,7 @@ export async function generateMetadata({
       description: blog.metaDescription || blog.excerpt || "",
       images: blog.featuredImage ? [blog.featuredImage] : [],
       type: "article",
-      publishedTime: blog.publishedAt,
+      publishedTime: blog.publishedAt?.toISOString(),
       authors: blog.author?.fullName ? [blog.author.fullName] : [],
     },
   };
@@ -64,7 +48,7 @@ export default async function BlogDetailPage({
   const { slug } = await params;
   const { preview } = await searchParams;
   const isPreview = preview === "true";
-  const blog = await getBlogBySlug(slug, isPreview);
+  const blog = await loadBlogBySlug(slug);
 
   if (!blog) {
     notFound();
@@ -73,6 +57,10 @@ export default async function BlogDetailPage({
   // Only show published blogs unless it's a preview
   if (blog.status !== "published" && !isPreview) {
     notFound();
+  }
+
+  if (blog.status === "published" && !isPreview) {
+    await incrementBlogViews(blog.id);
   }
 
   // Parse sections from content
