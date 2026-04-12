@@ -5,24 +5,32 @@ import { Mousewheel, Keyboard, A11y } from "swiper/modules";
 import { fetchCategories } from "@/lib/api/client";
 import { normalizeStoreAssetUrl } from "@/lib/utils/public-asset-url";
 
-// Import Swiper styles
 import "swiper/css/navigation";
 import "swiper/css";
 import SingleItem from "./SingleItem";
 
+type ApiCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl?: string | null;
+  isPopular?: boolean;
+};
+
 const Categories = () => {
   const sliderRef = useRef(null);
-  const [categories, setCategories] = useState([]);
+  const [rootCategories, setRootCategories] = useState<ApiCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
 
   const handlePrev = useCallback(() => {
     if (!sliderRef.current) return;
-    sliderRef.current.swiper.slidePrev();
+    (sliderRef.current as { swiper: { slidePrev: () => void } }).swiper.slidePrev();
   }, []);
 
   const handleNext = useCallback(() => {
     if (!sliderRef.current) return;
-    sliderRef.current.swiper.slideNext();
+    (sliderRef.current as { swiper: { slideNext: () => void } }).swiper.slideNext();
   }, []);
 
   useEffect(() => {
@@ -31,27 +39,17 @@ const Categories = () => {
         setLoading(true);
         const response = await fetchCategories({
           limit: 200,
-          parentId: null, // Only root categories
+          parentId: null,
         });
-        
+
         if (response.success && response.data && Array.isArray(response.data)) {
-          // Map API data to match the component's expected format
-          const mappedCategories = response.data.map((cat: any) => ({
-            id: cat.id,
-            title: cat.name,
-            img:
-              normalizeStoreAssetUrl(cat.imageUrl) ||
-              "/images/categories/default.png",
-            slug: cat.slug,
-          }));
-          setCategories(mappedCategories);
+          setRootCategories(response.data as ApiCategory[]);
         } else {
-          console.error('Invalid response format:', response);
-          setCategories([]);
+          setRootCategories([]);
         }
       } catch (error) {
-        console.error('Failed to load categories:', error);
-        setCategories([]);
+        console.error("Failed to load categories:", error);
+        setRootCategories([]);
       } finally {
         setLoading(false);
       }
@@ -60,12 +58,28 @@ const Categories = () => {
     loadCategories();
   }, []);
 
+  const popular = rootCategories.filter((c) => c.isPopular);
+  const displayed =
+    !showAll && popular.length > 0 ? popular : rootCategories;
+  const canExpand =
+    popular.length > 0 && popular.length < rootCategories.length;
+
+  const categories = displayed.map((cat) => ({
+    id: cat.id,
+    title: cat.name,
+    img:
+      normalizeStoreAssetUrl(cat.imageUrl) ||
+      "/images/categories/default.png",
+    slug: cat.slug,
+  }));
+
+  const heading = showAll || popular.length === 0 ? "Browse by Category" : "Popular categories";
+
   return (
     <section className="overflow-hidden pt-17.5">
       <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0 pb-15 border-b border-gray-3">
         <div className="swiper categories-carousel common-carousel">
-          {/* <!-- section title --> */}
-          <div className="mb-10 flex items-center justify-between">
+          <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <span className="flex items-center gap-2.5 font-medium text-dark mb-1.5">
                 <svg
@@ -104,13 +118,25 @@ const Categories = () => {
                 </svg>
                 Categories
               </span>
-              <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">
-                Browse by Category
-              </h2>
+              <h2 className="font-semibold text-xl xl:text-heading-5 text-dark">{heading}</h2>
+              {!showAll && popular.length > 0 ? (
+                <p className="text-custom-sm text-dark-4 mt-1 max-w-xl">
+                  Showing popular categories. Use &quot;See all&quot; to browse every top-level category.
+                </p>
+              ) : null}
             </div>
 
-            <div className="flex items-center gap-3">
-              <button onClick={handlePrev} className="swiper-button-prev">
+            <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-4">
+              {canExpand ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAll((v) => !v)}
+                  className="text-sm font-medium text-blue hover:text-blue-dark underline-offset-2 hover:underline order-first sm:order-none"
+                >
+                  {showAll ? "Show popular only" : "See all categories"}
+                </button>
+              ) : null}
+              <button type="button" onClick={handlePrev} className="swiper-button-prev" aria-label="Previous slide">
                 <svg
                   className="fill-current"
                   width="24"
@@ -128,7 +154,7 @@ const Categories = () => {
                 </svg>
               </button>
 
-              <button onClick={handleNext} className="swiper-button-next">
+              <button type="button" onClick={handleNext} className="swiper-button-next" aria-label="Next slide">
                 <svg
                   className="fill-current"
                   width="24"
@@ -156,14 +182,12 @@ const Categories = () => {
             mousewheel={{ forceToAxis: true }}
             keyboard={{ enabled: true }}
             breakpoints={{
-              // when window width is >= 640px
               0: {
                 slidesPerView: 2,
               },
               1000: {
                 slidesPerView: 4,
               },
-              // when window width is >= 768px
               1200: {
                 slidesPerView: 6,
               },
@@ -179,8 +203,8 @@ const Categories = () => {
                 </SwiperSlide>
               ))
             ) : (
-              categories.map((item, key) => (
-                <SwiperSlide key={key}>
+              categories.map((item) => (
+                <SwiperSlide key={item.id}>
                   <SingleItem item={item} />
                 </SwiperSlide>
               ))

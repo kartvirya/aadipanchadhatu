@@ -19,6 +19,7 @@ export const createCategorySchema = z.object({
   ).optional().nullable(),
   displayOrder: z.number().int().default(0),
   isActive: z.boolean().default(true),
+  isPopular: z.boolean().default(false),
 });
 
 export const updateCategorySchema = createCategorySchema.partial();

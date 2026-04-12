@@ -6,7 +6,7 @@ import Link from "next/link";
 const SingleItem = ({ item }: { item: Category }) => {
   return (
     <Link
-      href={`/shop-with-sidebar?categoryTitle=${encodeURIComponent(item.title)}`}
+      href={`/shop-with-sidebar?category=${encodeURIComponent(item.slug || item.title)}`}
       className="group flex flex-col items-center"
     >
       {/* Circle container */}

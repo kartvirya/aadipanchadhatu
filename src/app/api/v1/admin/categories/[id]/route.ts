@@ -73,6 +73,7 @@ export async function PUT(
     if (validatedData.imageUrl !== undefined) updateData.imageUrl = validatedData.imageUrl;
     if (validatedData.displayOrder !== undefined) updateData.displayOrder = validatedData.displayOrder;
     if (validatedData.isActive !== undefined) updateData.isActive = validatedData.isActive;
+    if (validatedData.isPopular !== undefined) updateData.isPopular = validatedData.isPopular;
 
     if (validatedData.parentId !== undefined) {
       updateData.parent = validatedData.parentId

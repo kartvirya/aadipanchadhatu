@@ -106,6 +106,7 @@ export async function POST(request: NextRequest) {
         imageUrl: rest.imageUrl ?? undefined,
         displayOrder: rest.displayOrder ?? 0,
         isActive: rest.isActive ?? true,
+        isPopular: rest.isPopular ?? false,
         parent: parentId ? { connect: { id: parentId } } : undefined,
       },
     });

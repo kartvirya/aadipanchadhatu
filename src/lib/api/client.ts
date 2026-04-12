@@ -67,6 +67,8 @@ export async function fetchCategories(params?: {
   limit?: number;
   parentId?: string | null;
   includeInactive?: boolean;
+  /** When true, only categories marked popular (home carousel). */
+  popularOnly?: boolean;
 }) {
   const searchParams = new URLSearchParams();
   if (params?.page) searchParams.append('page', params.page.toString());
@@ -75,6 +77,7 @@ export async function fetchCategories(params?: {
     searchParams.append('parentId', params.parentId || '');
   }
   if (params?.includeInactive) searchParams.append('includeInactive', 'true');
+  if (params?.popularOnly) searchParams.append('popularOnly', 'true');
 
   const response = await fetch(`${API_BASE_URL}/categories?${searchParams}`);
   return response.json();

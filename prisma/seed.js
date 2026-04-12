@@ -39,26 +39,28 @@ async function main() {
   // Create sample categories
   const electronics = await prisma.category.upsert({
     where: { slug: 'electronics' },
-    update: {},
+    update: { isPopular: true },
     create: {
       name: 'Electronics',
       slug: 'electronics',
       description: 'Electronic devices and accessories',
       isActive: true,
       displayOrder: 1,
+      isPopular: true,
     },
   });
   console.log('✅ Category created: Electronics');
 
   const clothing = await prisma.category.upsert({
     where: { slug: 'clothing' },
-    update: {},
+    update: { isPopular: false },
     create: {
       name: 'Clothing',
       slug: 'clothing',
       description: 'Apparel and fashion items',
       isActive: true,
       displayOrder: 2,
+      isPopular: false,
     },
   });
   console.log('✅ Category created: Clothing');

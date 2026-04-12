@@ -8,6 +8,7 @@ import {
   getBlogBySlug as loadBlogBySlug,
   incrementBlogViews,
 } from "@/lib/services/blog.service";
+import { getSiteOrigin, toAbsoluteUrl } from "@/lib/seo/site-url";
 import { Calendar, Eye, User } from "lucide-react";
 
 export async function generateMetadata({
@@ -17,23 +18,38 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const blog = await loadBlogBySlug(slug);
+  const canonical = `${getSiteOrigin()}/blogs/${encodeURIComponent(slug)}`;
 
   if (!blog || blog.status !== "published") {
     return {
       title: "Blog Not Found",
+      robots: { index: false, follow: true },
+      alternates: { canonical },
     };
   }
 
+  const title = blog.metaTitle || blog.title;
+  const description = blog.metaDescription || blog.excerpt || "";
+  const ogImage = blog.featuredImage ? toAbsoluteUrl(blog.featuredImage) : undefined;
+
   return {
-    title: blog.metaTitle || blog.title,
-    description: blog.metaDescription || blog.excerpt || "",
+    title,
+    description,
+    alternates: { canonical },
     openGraph: {
-      title: blog.metaTitle || blog.title,
-      description: blog.metaDescription || blog.excerpt || "",
-      images: blog.featuredImage ? [blog.featuredImage] : [],
+      title,
+      description,
+      images: ogImage ? [{ url: ogImage, alt: title }] : [],
       type: "article",
+      url: canonical,
       publishedTime: blog.publishedAt?.toISOString(),
       authors: blog.author?.fullName ? [blog.author.fullName] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ogImage ? [ogImage] : [],
     },
   };
 }

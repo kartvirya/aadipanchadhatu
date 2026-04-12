@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import {
   Plus,
   Search,
@@ -45,6 +46,7 @@ interface Category {
   imageUrl?: string;
   displayOrder: number;
   isActive: boolean;
+  isPopular?: boolean;
   parentId?: string;
   parent?: {
     id: string;
@@ -192,11 +194,34 @@ export default function AdminCategories() {
     }
   };
 
+  const handleTogglePopular = async (category: Category, value: boolean) => {
+    try {
+      const res = await fetch(`/api/v1/admin/categories/${category.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ isPopular: value }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.message || "Failed to update popular category flag");
+        return;
+      }
+      const patch = (c: Category) =>
+        c.id === category.id ? { ...c, isPopular: value } : c;
+      setCategories((prev) => prev.map(patch));
+      setAllCategories((prev) => prev.map(patch));
+    } catch {
+      alert("Failed to update popular category flag");
+    }
+  };
+
   const handleDuplicate = async (id: string) => {
     if (!confirm("Are you sure you want to duplicate this category?")) return;
 
     try {
-      const category = categories.find((c) => c.id === id);
+      const category =
+        categories.find((c) => c.id === id) || allCategories.find((c) => c.id === id);
       if (!category) return;
 
       const res = await fetch(`/api/v1/admin/categories`, {
@@ -210,6 +235,7 @@ export default function AdminCategories() {
           imageUrl: category.imageUrl,
           displayOrder: category.displayOrder,
           isActive: false,
+          isPopular: false,
         }),
       });
 
@@ -386,6 +412,16 @@ export default function AdminCategories() {
             <Badge variant={category.isActive ? "success" : "secondary"}>
               {category.isActive ? "Active" : "Inactive"}
             </Badge>
+          </TableCell>
+          <TableCell>
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={Boolean(category.isPopular)}
+                onCheckedChange={(v) => handleTogglePopular(category, v)}
+                aria-label={`Popular on home for ${category.name}`}
+              />
+              <span className="text-xs text-muted-foreground whitespace-nowrap">Home</span>
+            </div>
           </TableCell>
           <TableCell>
             <div className="flex gap-2">
@@ -642,6 +678,7 @@ export default function AdminCategories() {
                     <TableHead>Products</TableHead>
                     <TableHead>Order</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead className="whitespace-nowrap">Popular (home)</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -651,7 +688,7 @@ export default function AdminCategories() {
                       treeCategories.map((category) => renderTreeItem(category))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
+                        <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
                           Loading tree view...
                         </TableCell>
                       </TableRow>
@@ -717,6 +754,16 @@ export default function AdminCategories() {
                           <Badge variant={category.isActive ? "success" : "secondary"}>
                             {category.isActive ? "Active" : "Inactive"}
                           </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={Boolean(category.isPopular)}
+                              onCheckedChange={(v) => handleTogglePopular(category, v)}
+                              aria-label={`Popular on home for ${category.name}`}
+                            />
+                            <span className="text-xs text-muted-foreground whitespace-nowrap">Home</span>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <div className="flex gap-2">

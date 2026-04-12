@@ -32,6 +32,7 @@ export default function EditCategoryPage() {
     parentId: "",
     displayOrder: "0",
     isActive: "true",
+    isPopular: "false",
   });
 
   useEffect(() => {
@@ -68,6 +69,7 @@ export default function EditCategoryPage() {
           parentId: category.parentId || "",
           displayOrder: category.displayOrder?.toString() || "0",
           isActive: category.isActive?.toString() || "true",
+          isPopular: category.isPopular ? "true" : "false",
         });
         if (category.imageUrl) {
           setImage({ url: category.imageUrl, altText: category.name || "" });
@@ -114,6 +116,7 @@ export default function EditCategoryPage() {
         slug: formData.slug.trim(),
         displayOrder: parseInt(formData.displayOrder) || 0,
         isActive: formData.isActive === "true",
+        isPopular: formData.isPopular === "true",
       };
 
       // Only include optional fields if they have values
@@ -178,6 +181,7 @@ export default function EditCategoryPage() {
           imageUrl: image?.url || null,
           displayOrder: parseInt(formData.displayOrder) || 0,
           isActive: false,
+          isPopular: false,
         }),
       });
 
@@ -331,6 +335,23 @@ export default function EditCategoryPage() {
                   <option value="true">Active</option>
                   <option value="false">Inactive</option>
                 </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="isPopular">Popular on home</Label>
+                <select
+                  id="isPopular"
+                  name="isPopular"
+                  value={formData.isPopular}
+                  onChange={handleChange}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="false">No — only in “See all categories”</option>
+                  <option value="true">Yes — show in home popular strip</option>
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  Root categories marked popular appear first on the homepage; others appear after “See all”.
+                </p>
               </div>
             </div>
           </CardContent>

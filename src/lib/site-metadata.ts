@@ -3,7 +3,7 @@
 export const SITE_NAME = "SB Vision";
 
 export const SITE_DESCRIPTION =
-  "Shop quality products with SB Vision—secure checkout, reliable delivery, and customer support you can count on.";
+  "Shop quality electronics and accessories online with SB Vision in Nepal—secure checkout, reliable delivery, and support you can count on.";
 
 /** Use with root layout `title.template` so each page sets `title: "Cart"` → "Cart | SB Vision". */
 export const pageDescriptions = {

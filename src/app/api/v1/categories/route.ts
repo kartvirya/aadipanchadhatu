@@ -13,8 +13,14 @@ export async function GET(request: NextRequest) {
           ? { parentId: parentIdParam }
           : {};
 
+    const popularOnly = searchParams.get("popularOnly") === "true";
+
     const categories = await prisma.category.findMany({
-      where: { isActive: true, ...parentFilter },
+      where: {
+        isActive: true,
+        ...(popularOnly ? { isPopular: true } : {}),
+        ...parentFilter,
+      },
       include: {
         _count: {
           select: { 

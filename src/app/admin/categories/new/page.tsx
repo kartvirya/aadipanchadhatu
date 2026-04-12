@@ -29,6 +29,7 @@ export default function NewCategoryPage() {
     parentId: "",
     displayOrder: "0",
     isActive: "true",
+    isPopular: "false",
   });
 
   useEffect(() => {
@@ -94,6 +95,7 @@ export default function NewCategoryPage() {
         slug: slug,
         displayOrder: parseInt(formData.displayOrder) || 0,
         isActive: formData.isActive === "true",
+        isPopular: formData.isPopular === "true",
       };
 
       // Only include optional fields if they have values
@@ -247,6 +249,23 @@ export default function NewCategoryPage() {
                   <option value="true">Active</option>
                   <option value="false">Inactive</option>
                 </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="isPopular">Popular on home</Label>
+                <select
+                  id="isPopular"
+                  name="isPopular"
+                  value={formData.isPopular}
+                  onChange={handleChange}
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  <option value="false">No — only in “See all categories”</option>
+                  <option value="true">Yes — show in home popular strip</option>
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  Root categories marked popular appear first on the homepage; others appear after “See all”.
+                </p>
               </div>
             </div>
           </CardContent>
