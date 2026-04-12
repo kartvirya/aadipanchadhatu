@@ -4,8 +4,17 @@ import { successResponse, errorResponse } from "@/lib/utils/api-response";
 
 export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = request.nextUrl;
+    const parentIdParam = searchParams.get("parentId");
+    const parentFilter =
+      parentIdParam === ""
+        ? { parentId: null }
+        : parentIdParam
+          ? { parentId: parentIdParam }
+          : {};
+
     const categories = await prisma.category.findMany({
-      where: { isActive: true },
+      where: { isActive: true, ...parentFilter },
       include: {
         _count: {
           select: { 

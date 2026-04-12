@@ -19,6 +19,7 @@ const SingleItem = ({ item }: { item: Category }) => {
           height={256}
           quality={90}
           sizes="(max-width: 768px) 96px, 128px"
+          unoptimized={item.img.startsWith("/api/")}
           className="object-cover w-full h-full rounded-full"
         />
       </div>

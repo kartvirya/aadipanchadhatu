@@ -3,6 +3,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { useCallback, useRef, useEffect, useState } from "react";
 import { Mousewheel, Keyboard, A11y } from "swiper/modules";
 import { fetchCategories } from "@/lib/api/client";
+import { normalizeStoreAssetUrl } from "@/lib/utils/public-asset-url";
 
 // Import Swiper styles
 import "swiper/css/navigation";
@@ -38,7 +39,9 @@ const Categories = () => {
           const mappedCategories = response.data.map((cat: any) => ({
             id: cat.id,
             title: cat.name,
-            img: cat.imageUrl || '/images/categories/default.png',
+            img:
+              normalizeStoreAssetUrl(cat.imageUrl) ||
+              "/images/categories/default.png",
             slug: cat.slug,
           }));
           setCategories(mappedCategories);
