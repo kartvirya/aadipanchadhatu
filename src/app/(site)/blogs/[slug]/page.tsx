@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import Image from "next/image";
+import BlogFeaturedImage from "@/components/Blog/BlogFeaturedImage";
 import BlogSectionRenderer from "@/components/admin/BlogSectionRenderer";
 import { BlogSection } from "@/components/admin/BlogFormBuilder";
 import BlogComments from "@/components/Blog/BlogComments";
@@ -109,7 +109,7 @@ export default async function BlogDetailPage({
           {/* Featured Image */}
           {blog.featuredImage && (
             <div className="rounded-[10px] overflow-hidden mb-7.5">
-              <Image
+              <BlogFeaturedImage
                 className="rounded-[10px] w-full"
                 src={blog.featuredImage}
                 alt={blog.title}

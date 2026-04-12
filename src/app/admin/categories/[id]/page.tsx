@@ -225,7 +225,10 @@ export default function EditCategoryPage() {
             Duplicate
           </Button>
           {formData.slug && (
-            <Link href={`/categories/${formData.slug}`} target="_blank">
+            <Link
+              href={`/shop-with-sidebar?category=${encodeURIComponent(formData.slug)}`}
+              target="_blank"
+            >
               <Button variant="outline" size="sm" title="Preview Category">
                 <Eye className="w-4 h-4 mr-2" />
                 Preview

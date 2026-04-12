@@ -705,6 +705,10 @@ export default function AdminBlogs() {
                               src={blog.featuredImage}
                               alt={blog.title}
                               className="w-16 h-16 object-cover rounded"
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = "/logo.png";
+                              }}
                             />
                           ) : (
                             <div className="w-16 h-16 bg-muted rounded flex items-center justify-center">

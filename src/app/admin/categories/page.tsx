@@ -403,7 +403,10 @@ export default function AdminCategories() {
                 <Copy className="w-4 h-4" />
               </Button>
               {category.slug && (
-                <Link href={`/categories/${category.slug}`} target="_blank">
+                <Link
+                  href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
+                  target="_blank"
+                >
                   <Button variant="ghost" size="sm" title="Preview">
                     <Eye className="w-4 h-4" />
                   </Button>
@@ -732,7 +735,7 @@ export default function AdminCategories() {
                             </Button>
                             {category.slug && (
                               <Link
-                                href={`/categories/${category.slug}`}
+                                href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
                                 target="_blank"
                               >
                                 <Button variant="ghost" size="sm" title="Preview">

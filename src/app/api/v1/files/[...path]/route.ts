@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createReadStream } from "fs";
 import { stat } from "fs/promises";
-import { join, normalize } from "path";
+import { basename, join, normalize } from "path";
 import { existsSync } from "fs";
 
 function getUploadRootCandidates(): string[] {
@@ -19,7 +19,7 @@ function getUploadRootCandidates(): string[] {
 
 function getMimeType(filePath: string): string {
   const ext = filePath.toLowerCase().split(".").pop();
-  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "jpg" || ext === "jpeg" || ext === "jfif") return "image/jpeg";
   if (ext === "png") return "image/png";
   if (ext === "webp") return "image/webp";
   if (ext === "gif") return "image/gif";
@@ -65,9 +65,28 @@ export async function GET(
       }
     }
 
+    // Blog assets committed under /public/blogs/<filename> (DB still uses blogs/<filename>)
+    const parts = relativePath.split("/").filter(Boolean);
+    if (parts[0] === "blogs" && parts.length >= 2) {
+      const fileOnly = basename(relativePath);
+      const publicBlogs = join(process.cwd(), "public", "blogs", fileOnly);
+      try {
+        await stat(publicBlogs);
+        const stream = createReadStream(publicBlogs);
+        return new NextResponse(stream as any, {
+          status: 200,
+          headers: {
+            "Content-Type": getMimeType(publicBlogs),
+            "Cache-Control": "public, max-age=31536000, immutable",
+          },
+        });
+      } catch {
+        // fall through
+      }
+    }
+
     return new NextResponse("Not found", { status: 404 });
   } catch {
     return new NextResponse("Not found", { status: 404 });
   }
 }
-
