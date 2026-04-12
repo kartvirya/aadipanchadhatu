@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db/client";
 import {
   createEsewaPaymentRequest,
   getEsewaV2FormData,
+  isEsewaConfigured,
 } from "@/lib/integrations/esewa/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 
@@ -12,6 +13,13 @@ import { successResponse, errorResponse } from "@/lib/utils/api-response";
  */
 export async function POST(request: NextRequest) {
   try {
+    if (!isEsewaConfigured()) {
+      return errorResponse(
+        "eSewa is not configured: set ESEWA_MERCHANT_ID or NEXT_PUBLIC_ESEWA_MERCHANT_CODE and ESEWA_SECRET_KEY. For sandbox use EPAYTEST with the UAT secret from eSewa docs; production needs live credentials and ESEWA_ENVIRONMENT=production.",
+        503
+      );
+    }
+
     const body = await request.json();
     const orderId = body?.orderId;
 

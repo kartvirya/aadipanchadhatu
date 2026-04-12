@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/client";
+import { resolveCartUnitPrice } from "@/lib/product-offers/pricing";
 
 export interface CartItem {
   productId: string;
@@ -14,6 +15,21 @@ const cartStore = new Map<string, CartItem[]>();
 
 function lineKey(productId: string, variantId?: string | null) {
   return `${productId}::${variantId ?? ""}`;
+}
+
+/** When variantId is omitted but the cart has exactly one line for this product, use its variant (server stores default variant for multi-variant products). */
+function resolveLineVariantId(
+  cart: CartItem[],
+  productId: string,
+  variantId?: string | null
+): string | null {
+  let effective = variantId === "" ? null : variantId ?? null;
+  if (effective != null) return effective;
+  const linesForProduct = cart.filter((i) => i.productId === productId);
+  if (linesForProduct.length === 1) {
+    return linesForProduct[0].variantId ?? null;
+  }
+  return null;
 }
 
 export function getCart(sessionId: string): CartItem[] {
@@ -51,7 +67,8 @@ export function updateCartItem(
   variantId?: string | null
 ) {
   const cart = getCart(sessionId);
-  const key = lineKey(productId, variantId);
+  const effectiveVariantId = resolveLineVariantId(cart, productId, variantId);
+  const key = lineKey(productId, effectiveVariantId);
   const itemIndex = cart.findIndex((i) => lineKey(i.productId, i.variantId) === key);
 
   if (itemIndex >= 0) {
@@ -72,8 +89,11 @@ export function removeFromCart(
   variantId?: string | null
 ) {
   const cart = getCart(sessionId);
-  const key = lineKey(productId, variantId);
-  const filtered = cart.filter((i) => lineKey(i.productId, i.variantId) !== key);
+  const effectiveVariantId = resolveLineVariantId(cart, productId, variantId);
+  const key = lineKey(productId, effectiveVariantId);
+  const filtered = cart.filter(
+    (i) => lineKey(i.productId, i.variantId) !== key
+  );
   setCart(sessionId, filtered);
   return filtered;
 }
@@ -94,6 +114,7 @@ export async function getCartWithProducts(sessionId: string) {
         orderBy: { displayOrder: "asc" },
       },
       variants: true,
+      productOffer: true,
     },
   });
 
@@ -110,16 +131,15 @@ export async function getCartWithProducts(sessionId: string) {
       const product = products.find((p) => p.id === item.productId);
       if (!product) return null;
 
-      let unit = Number(item.unitPrice);
       let title = item.title;
       let imageUrl = item.imageUrl;
       const v = item.variantId ? variants.find((x) => x.id === item.variantId) : null;
+      let unit: number;
       if (v && v.productId === product.id) {
-        unit = Number(v.discountedPrice ?? v.price);
+        unit = resolveCartUnitPrice(product, item.variantId);
         title = `${product.title} — ${v.name}`;
       } else {
-        const price = product.discountedPrice || product.price;
-        unit = Number(price);
+        unit = resolveCartUnitPrice(product, null);
         title = product.title;
         imageUrl = product.images.find((im) => im.isPrimary)?.imageUrl || product.images[0]?.imageUrl;
       }

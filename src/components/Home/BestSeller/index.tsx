@@ -17,6 +17,7 @@ const BestSeller = () => {
           limit: 6,
           sort: '-soldCount',
           inStock: true,
+          hasPaidSales: true,
         });
         
         if (response.success && response.data && Array.isArray(response.data)) {
@@ -35,6 +36,10 @@ const BestSeller = () => {
 
     loadProducts();
   }, []);
+
+  if (!loading && products.length === 0) {
+    return null;
+  }
 
   return (
     <section className="overflow-hidden">

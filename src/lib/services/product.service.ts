@@ -21,6 +21,7 @@ const productPdpInclude = {
   variants: {
     orderBy: { displayOrder: "asc" as const },
   },
+  productOffer: true,
 } satisfies Prisma.ProductInclude;
 
 export interface ProductFilters {
@@ -37,6 +38,119 @@ export interface ProductFilters {
   dateFrom?: Date;
   dateTo?: Date;
   inStock?: boolean;
+  /** Only products with at least one line item on a paid, non-cancelled order */
+  hasPaidSales?: boolean;
+}
+
+const paidOrderForSales: Prisma.OrderWhereInput = {
+  paymentStatus: "paid",
+  status: { not: "cancelled" },
+};
+
+function buildProductListingWhere(
+  filters: ProductFilters
+): Prisma.ProductWhereInput {
+  return {
+    ...(filters.status && { status: filters.status }),
+    ...(filters.categoryId && { categoryId: filters.categoryId }),
+    ...(filters.search && {
+      OR: [
+        { title: { contains: filters.search, mode: "insensitive" } },
+        { description: { contains: filters.search, mode: "insensitive" } },
+        { sku: { contains: filters.search, mode: "insensitive" } },
+      ],
+    }),
+    ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
+      price: {
+        ...(filters.minPrice !== undefined && { gte: filters.minPrice }),
+        ...(filters.maxPrice !== undefined && { lte: filters.maxPrice }),
+      },
+    }),
+    ...((filters.minStock !== undefined ||
+      filters.maxStock !== undefined ||
+      filters.inStock) && {
+      stockQuantity: {
+        ...(filters.minStock !== undefined && { gte: filters.minStock }),
+        ...(filters.maxStock !== undefined && { lte: filters.maxStock }),
+        ...(filters.inStock && { gt: 0 }),
+      },
+    }),
+    ...(filters.lowStock && {
+      stockQuantity: {
+        lte: prisma.product.fields.lowStockThreshold,
+      },
+    }),
+    ...((filters.dateFrom || filters.dateTo) && {
+      createdAt: {
+        ...(filters.dateFrom && { gte: filters.dateFrom }),
+        ...(filters.dateTo && { lte: filters.dateTo }),
+      },
+    }),
+  };
+}
+
+async function getProductsRankedByPaidSales(
+  filters: ProductFilters,
+  pageNum: number,
+  limitNum: number
+) {
+  const listingWhere = buildProductListingWhere(filters);
+
+  const grouped = await prisma.orderItem.groupBy({
+    by: ["productId"],
+    where: {
+      productId: { not: null },
+      order: paidOrderForSales,
+      product: listingWhere,
+    },
+    _sum: { quantity: true },
+    orderBy: { _sum: { quantity: "desc" } },
+    skip: (pageNum - 1) * limitNum,
+    take: Math.max(limitNum * 25, 50),
+  });
+
+  const rankedIds = grouped
+    .map((g) => g.productId)
+    .filter((id): id is string => Boolean(id));
+
+  if (rankedIds.length === 0) {
+    return getPaginationResponse([], 0, pageNum, limitNum);
+  }
+
+  const [productsUnordered, total] = await Promise.all([
+    prisma.product.findMany({
+      where: {
+        id: { in: rankedIds },
+        ...listingWhere,
+      },
+      include: {
+        category: true,
+        images: {
+          orderBy: { displayOrder: "asc" },
+        },
+        productOffer: true,
+      },
+    }),
+    prisma.product.count({
+      where: {
+        ...listingWhere,
+        orderItems: {
+          some: {
+            order: paidOrderForSales,
+          },
+        },
+      },
+    }),
+  ]);
+
+  const ordered = rankedIds
+    .map((id) => productsUnordered.find((p) => p.id === id))
+    .filter((p): p is (typeof productsUnordered)[number] => Boolean(p));
+
+  const pageSlice = ordered.slice(0, limitNum);
+  const enriched = await enrichProductsWithReviewStats(pageSlice);
+
+  return getPaginationResponse(enriched, total, pageNum, limitNum);
 }
 
 /** Merge approved rating stats into products for listing cards (one grouped query). */
@@ -88,40 +202,19 @@ export async function getProducts(
 ) {
   const { page: pageNum, limit: limitNum } = getPaginationParams(page, limit);
 
+  if (filters.hasPaidSales && filters.sortBy === "soldCount") {
+    return getProductsRankedByPaidSales(filters, pageNum, limitNum);
+  }
+
   const where: Prisma.ProductWhereInput = {
-    ...(filters.status && { status: filters.status }),
-    ...(filters.categoryId && { categoryId: filters.categoryId }),
-    ...(filters.search && {
-      OR: [
-        { title: { contains: filters.search, mode: "insensitive" } },
-        { description: { contains: filters.search, mode: "insensitive" } },
-        { sku: { contains: filters.search, mode: "insensitive" } },
-      ],
-    }),
-    ...(filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
-      price: {
-        ...(filters.minPrice !== undefined && { gte: filters.minPrice }),
-        ...(filters.maxPrice !== undefined && { lte: filters.maxPrice }),
-      },
-    },
-    ...(filters.minStock !== undefined || filters.maxStock !== undefined || filters.inStock) && {
-      stockQuantity: {
-        ...(filters.minStock !== undefined && { gte: filters.minStock }),
-        ...(filters.maxStock !== undefined && { lte: filters.maxStock }),
-        ...(filters.inStock && { gt: 0 }),
-      },
-    },
-    ...(filters.lowStock && {
-      stockQuantity: {
-        lte: prisma.product.fields.lowStockThreshold,
+    ...buildProductListingWhere(filters),
+    ...(filters.hasPaidSales && {
+      orderItems: {
+        some: {
+          order: paidOrderForSales,
+        },
       },
     }),
-    ...(filters.dateFrom || filters.dateTo) && {
-      createdAt: {
-        ...(filters.dateFrom && { gte: filters.dateFrom }),
-        ...(filters.dateTo && { lte: filters.dateTo }),
-      },
-    },
   };
 
   let orderBy: Prisma.ProductOrderByWithRelationInput = {};
@@ -148,6 +241,7 @@ export async function getProducts(
         images: {
           orderBy: { displayOrder: "asc" },
         },
+        productOffer: true,
       },
       orderBy,
       skip: (pageNum - 1) * limitNum,
@@ -172,6 +266,7 @@ export async function getProductById(id: string) {
       variants: {
         orderBy: { displayOrder: "asc" },
       },
+      productOffer: true,
     },
   });
 }

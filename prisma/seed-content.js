@@ -12,7 +12,8 @@ async function seedContentManagement(prismaInstance) {
     { key: 'contact_email', value: 'info@sbvision.com.np', type: 'email', group: 'contact', isPublic: true },
     { key: 'contact_phone', value: '9841759119', type: 'text', group: 'contact', isPublic: true },
     { key: 'contact_phone_2', value: '01-4535346', type: 'text', group: 'contact', isPublic: true },
-    { key: 'contact_address', value: 'Khahare Khola, Kathmandu 44600, Nepal', type: 'text', group: 'contact', isPublic: true },
+    { key: 'contact_address', value: 'SB Vision — Store & warehouse (same location), Kathmandu, Nepal — 27.721728°N, 85.344256°E — https://www.google.com/maps/@27.721728,85.344256,14z', type: 'text', group: 'contact', isPublic: true },
+    { key: 'company_address', value: 'SB Vision<br />Store & warehouse (same location)<br />Kathmandu, Nepal<br />27.721728°N, 85.344256°E', type: 'text', group: 'contact', isPublic: true },
     
     // Social Media Links
     { key: 'facebook_url', value: 'https://www.facebook.com/SurajElectronicsNepal', type: 'url', group: 'social', isPublic: true },
@@ -32,7 +33,12 @@ async function seedContentManagement(prismaInstance) {
   for (const setting of settings) {
     await prisma.siteSetting.upsert({
       where: { key: setting.key },
-      update: {},
+      update: {
+        value: setting.value,
+        type: setting.type,
+        group: setting.group,
+        isPublic: setting.isPublic,
+      },
       create: setting,
     });
   }

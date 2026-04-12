@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import AddressMapPicker from "@/components/Common/AddressMapPicker";
 
 interface Address {
   id: string;
@@ -14,6 +15,8 @@ interface Address {
   postalCode: string;
   country: string;
   isDefault: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 interface AddressModalProps {
@@ -39,8 +42,27 @@ export default function AddressModal({
   const [postalCode, setPostalCode] = useState("");
   const [country, setCountry] = useState("Nepal");
   const [isDefault, setIsDefault] = useState(false);
+  const [mapLat, setMapLat] = useState<number | null>(null);
+  const [mapLng, setMapLng] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  const applyMapSuggest = useCallback(
+    (s: {
+      addressLine1: string;
+      city: string;
+      postalCode?: string;
+      state?: string;
+      country?: string;
+    }) => {
+      if (s.addressLine1?.trim()) setAddressLine1(s.addressLine1.trim());
+      if (s.city?.trim()) setCity(s.city.trim());
+      if (s.postalCode?.trim()) setPostalCode(s.postalCode.trim());
+      if (s.state?.trim()) setState(s.state.trim());
+      if (s.country?.trim()) setCountry(s.country.trim());
+    },
+    []
+  );
 
   useEffect(() => {
     if (editAddress) {
@@ -54,6 +76,18 @@ export default function AddressModal({
       setPostalCode(editAddress.postalCode);
       setCountry(editAddress.country);
       setIsDefault(editAddress.isDefault);
+      if (
+        editAddress.latitude != null &&
+        editAddress.longitude != null &&
+        Number.isFinite(editAddress.latitude) &&
+        Number.isFinite(editAddress.longitude)
+      ) {
+        setMapLat(editAddress.latitude);
+        setMapLng(editAddress.longitude);
+      } else {
+        setMapLat(null);
+        setMapLng(null);
+      }
     } else {
       setType("shipping");
       setFullName("");
@@ -65,6 +99,8 @@ export default function AddressModal({
       setPostalCode("");
       setCountry("Nepal");
       setIsDefault(false);
+      setMapLat(null);
+      setMapLng(null);
     }
     setError("");
   }, [editAddress, isOpen]);
@@ -81,7 +117,7 @@ export default function AddressModal({
     e.preventDefault();
     setError("");
     setSaving(true);
-    const payload = {
+    const basePayload = {
       type,
       fullName,
       phone,
@@ -93,12 +129,23 @@ export default function AddressModal({
       country,
       isDefault,
     };
+    const hasPin =
+      mapLat != null && mapLng != null && Number.isFinite(mapLat) && Number.isFinite(mapLng);
+    const body = editAddress
+      ? {
+          ...basePayload,
+          latitude: hasPin ? mapLat : null,
+          longitude: hasPin ? mapLng : null,
+        }
+      : {
+          ...basePayload,
+          ...(hasPin ? { latitude: mapLat, longitude: mapLng } : {}),
+        };
     try {
       const url = editAddress
         ? `/api/v1/user/addresses/${editAddress.id}`
         : "/api/v1/user/addresses";
       const method = editAddress ? "PUT" : "POST";
-      const body = editAddress ? { ...payload } : payload;
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
@@ -123,7 +170,7 @@ export default function AddressModal({
   return (
     <div className="fixed top-0 left-0 overflow-y-auto w-full h-screen sm:py-20 bg-dark/70 sm:px-8 px-4 py-5 z-[99999]">
       <div className="flex items-center justify-center min-h-full">
-        <div className="w-full max-w-[600px] rounded-xl shadow-3 bg-white p-7.5 relative modal-content">
+        <div className="w-full max-w-[640px] rounded-xl shadow-3 bg-white p-7.5 relative modal-content">
           <button
             onClick={closeModal}
             aria-label="Close modal"
@@ -199,6 +246,20 @@ export default function AddressModal({
                   className="w-full rounded-md border border-gray-3 py-2.5 px-4"
                 />
               </div>
+
+              <AddressMapPicker
+                markerLat={mapLat}
+                markerLng={mapLng}
+                onMarkerChange={(lat, lng) => {
+                  setMapLat(lat);
+                  setMapLng(lng);
+                }}
+                onClear={() => {
+                  setMapLat(null);
+                  setMapLng(null);
+                }}
+                onSuggestAddress={applyMapSuggest}
+              />
 
               <div className="grid grid-cols-2 gap-4">
                 <div>

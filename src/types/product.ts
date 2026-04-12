@@ -32,6 +32,8 @@ export type Product = {
     displayOrder: number;
     isPrimary: boolean;
   }[];
+  /** Optional campaign label from ProductOffer (storefront). */
+  offerBadge?: string | null;
   /** Approved reviews with a numeric rating (from list API). */
   reviewCount?: number;
   averageRating?: number | null;

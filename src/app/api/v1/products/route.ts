@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { productQuerySchema } from "@/lib/validations/product.schema";
 import { getProducts } from "@/lib/services/product.service";
 import { errorResponse } from "@/lib/utils/api-response";
+import { serializeProductsForStorefront } from "@/lib/product-offers/pricing";
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
       dateFrom: searchParams.get("dateFrom") || undefined,
       dateTo: searchParams.get("dateTo") || undefined,
       inStock: searchParams.get("inStock") || undefined,
+      hasPaidSales: searchParams.get("hasPaidSales") || undefined,
     };
 
     const validatedQuery = productQuerySchema.parse(query);
@@ -44,15 +46,17 @@ export async function GET(request: NextRequest) {
         dateFrom: validatedQuery.dateFrom,
         dateTo: validatedQuery.dateTo,
         inStock: validatedQuery.inStock,
+        hasPaidSales: validatedQuery.hasPaidSales,
       },
       validatedQuery.page,
       validatedQuery.limit
     );
 
-    // Return the response in the format expected by the frontend
+    const data = serializeProductsForStorefront(result.data as Parameters<typeof serializeProductsForStorefront>[0]);
+
     return NextResponse.json({
       success: true,
-      data: result.data,
+      data,
       pagination: result.pagination,
     });
   } catch (error: any) {

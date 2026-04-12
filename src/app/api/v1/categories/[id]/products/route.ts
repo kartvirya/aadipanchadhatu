@@ -3,6 +3,7 @@ import { productQuerySchema } from "@/lib/validations/product.schema";
 import { getProducts } from "@/lib/services/product.service";
 import { successResponse, errorResponse, notFoundResponse } from "@/lib/utils/api-response";
 import { prisma } from "@/lib/db/client";
+import { serializeProductsForStorefront } from "@/lib/product-offers/pricing";
 
 export async function GET(
   request: NextRequest,
@@ -43,7 +44,12 @@ export async function GET(
       validatedQuery.limit
     );
 
-    return successResponse(result);
+    return successResponse({
+      ...result,
+      data: serializeProductsForStorefront(
+        result.data as Parameters<typeof serializeProductsForStorefront>[0]
+      ),
+    });
   } catch (error: any) {
     return errorResponse(error.message || "Failed to fetch products", 500);
   }

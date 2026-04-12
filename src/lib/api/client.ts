@@ -30,6 +30,8 @@ export async function fetchProducts(params?: {
   minPrice?: number;
   maxPrice?: number;
   inStock?: boolean;
+  dateFrom?: string;
+  hasPaidSales?: boolean;
 }) {
   const searchParams = new URLSearchParams();
   if (params?.page) searchParams.append('page', params.page.toString());
@@ -40,6 +42,10 @@ export async function fetchProducts(params?: {
   if (params?.minPrice) searchParams.append('minPrice', params.minPrice.toString());
   if (params?.maxPrice) searchParams.append('maxPrice', params.maxPrice.toString());
   if (params?.inStock !== undefined) searchParams.append('inStock', params.inStock.toString());
+  if (params?.dateFrom) searchParams.append('dateFrom', params.dateFrom);
+  if (params?.hasPaidSales !== undefined) {
+    searchParams.append('hasPaidSales', params.hasPaidSales.toString());
+  }
 
   const response = await fetch(`${API_BASE_URL}/products?${searchParams}`);
   return response.json();

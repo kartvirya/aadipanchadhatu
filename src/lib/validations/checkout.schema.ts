@@ -9,6 +9,8 @@ export const addressSchema = z.object({
   state: z.string().optional(),
   postalCode: z.string().min(1, "Postal code is required"),
   country: z.string().default("Nepal"),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
 });
 
 export const createOrderSchema = z.object({

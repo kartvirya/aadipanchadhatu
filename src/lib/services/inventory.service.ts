@@ -441,11 +441,57 @@ export async function syncProductStockFromVariants(productId: string): Promise<v
   });
 }
 
+function parseProductSnapshot(snapshot: unknown): Record<string, unknown> | null {
+  if (snapshot == null) return null;
+  if (typeof snapshot === "string") {
+    try {
+      const o = JSON.parse(snapshot) as unknown;
+      return typeof o === "object" && o !== null ? (o as Record<string, unknown>) : null;
+    } catch {
+      return null;
+    }
+  }
+  if (typeof snapshot === "object") return snapshot as Record<string, unknown>;
+  return null;
+}
+
 function orderItemSnapshotVariantId(snapshot: unknown): string | undefined {
-  if (!snapshot || typeof snapshot !== "object") return undefined;
-  const s = snapshot as Record<string, unknown>;
+  const s = parseProductSnapshot(snapshot);
+  if (!s) return undefined;
   const v = s.variantId ?? s.variant_id;
   return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+/**
+ * Resolve variant line for fulfillment when snapshot omits variantId (older orders / guest checkout).
+ */
+export async function resolveVariantIdForOrderItem(
+  snapshot: unknown,
+  productId: string | null
+): Promise<string | undefined> {
+  const direct = orderItemSnapshotVariantId(snapshot);
+  if (direct) return direct;
+  if (!productId) return undefined;
+
+  const s = parseProductSnapshot(snapshot);
+  const rawName = s?.variantName ?? s?.variant_name;
+  const variantName = typeof rawName === "string" ? rawName.trim() : "";
+  if (variantName) {
+    const byName = await prisma.productVariant.findFirst({
+      where: { productId, name: variantName },
+      select: { id: true },
+    });
+    if (byName) return byName.id;
+  }
+
+  const variants = await prisma.productVariant.findMany({
+    where: { productId },
+    select: { id: true, isDefault: true },
+    orderBy: { displayOrder: "asc" },
+  });
+  if (variants.length === 1) return variants[0]!.id;
+  const def = variants.find((v) => v.isDefault);
+  return def?.id ?? variants[0]?.id;
 }
 
 /**
@@ -461,22 +507,8 @@ export async function tryFulfillPaidOrderInventory(orderId: string): Promise<voi
     return;
   }
 
-  const legacySales = await prisma.inventoryTransaction.findMany({
-    where: {
-      referenceType: "order",
-      referenceId: orderId,
-      transactionType: "sale",
-    },
-    orderBy: { createdAt: "asc" },
-  });
-
-  if (legacySales.length >= orderItems.length) {
-    return;
-  }
-
   const errors: string[] = [];
-  for (let i = 0; i < orderItems.length; i++) {
-    const item = orderItems[i];
+  for (const item of orderItems) {
     const lineRef = `${orderId}:${item.id}`;
 
     const hasLineRef = await prisma.inventoryTransaction.count({
@@ -490,12 +522,8 @@ export async function tryFulfillPaidOrderInventory(orderId: string): Promise<voi
       continue;
     }
 
-    if (i < legacySales.length) {
-      continue;
-    }
-
     try {
-      const variantId = orderItemSnapshotVariantId(item.productSnapshot);
+      const variantId = await resolveVariantIdForOrderItem(item.productSnapshot, item.productId);
       if (variantId) {
         await deductVariantStock(variantId, item.quantity, "order", lineRef);
       } else if (item.productId) {
@@ -515,6 +543,40 @@ export async function tryFulfillPaidOrderInventory(orderId: string): Promise<voi
     console.error(
       `[inventory] tryFulfillPaidOrderInventory incomplete for order ${orderId}: ${errors.join("; ")}`
     );
+  }
+}
+
+/**
+ * After advanced checkout consumes product-level reservations, decrement variant rows
+ * (reservation/consume only touch `Product`; sellable stock often lives on `ProductVariant`).
+ */
+export async function applyVariantDeductionsAfterReservationConsume(orderId: string): Promise<void> {
+  const orderItems = await prisma.orderItem.findMany({
+    where: { orderId },
+    orderBy: { createdAt: "asc" },
+  });
+  for (const item of orderItems) {
+    const lineRef = `${orderId}:${item.id}`;
+    const already = await prisma.inventoryTransaction.count({
+      where: {
+        referenceType: "order",
+        referenceId: lineRef,
+        transactionType: "sale",
+      },
+    });
+    if (already > 0) continue;
+
+    const variantId = await resolveVariantIdForOrderItem(item.productSnapshot, item.productId);
+    if (!variantId) continue;
+
+    try {
+      await deductVariantStock(variantId, item.quantity, "order", lineRef);
+    } catch (err) {
+      console.error(
+        `[inventory] applyVariantDeductionsAfterReservationConsume failed order ${orderId} item ${item.id}:`,
+        err
+      );
+    }
   }
 }
 

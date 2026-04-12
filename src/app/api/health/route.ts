@@ -5,6 +5,14 @@ import { appBaseUrl, isEmailConfigured } from "@/lib/email/mailer";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+/** NextAuth + Google OAuth: must match an entry in Google Cloud → Authorized redirect URIs (exact string). */
+function googleOAuthRedirectUriFromEnv(): string | null {
+  const raw = process.env.NEXTAUTH_URL?.trim();
+  if (!raw) return null;
+  const base = raw.replace(/\/+$/, "");
+  return `${base}/api/auth/callback/google`;
+}
+
 export async function GET() {
   try {
     // Check database connection
@@ -30,6 +38,8 @@ export async function GET() {
       },
       services: {
         nextAuth: process.env.NEXTAUTH_URL ? "configured" : "not configured",
+        /** Paste this exact value into Google OAuth "Authorized redirect URIs" if you see redirect_uri_mismatch. */
+        googleOAuthRedirectUri: googleOAuthRedirectUriFromEnv(),
         publicAppUrl: appBaseUrl() ? "configured" : "not configured",
         esewa: process.env.NEXT_PUBLIC_ESEWA_MERCHANT_CODE
           ? "configured"

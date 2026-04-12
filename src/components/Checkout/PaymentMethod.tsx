@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { ESEWA_LOGO_SRC } from "@/lib/branding";
 
 interface PaymentMethodProps {
   selectedMethod?: string;
@@ -97,11 +98,14 @@ const PaymentMethod = ({ selectedMethod, onMethodChange }: PaymentMethodProps) =
               }`}
             >
               <div className="flex items-center">
-                <div className="pr-2.5 flex items-center justify-center w-[75px]">
-                  <svg width="60" height="20" viewBox="0 0 60 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="60" height="20" rx="3" fill="#60BB46"/>
-                    <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">eSewa</text>
-                  </svg>
+                <div className="pr-2.5 flex shrink-0 items-center justify-center rounded-md bg-black px-2 py-1.5">
+                  <Image
+                    src={ESEWA_LOGO_SRC}
+                    alt="eSewa"
+                    width={120}
+                    height={36}
+                    className="h-7 w-auto max-w-[118px] object-contain object-left"
+                  />
                 </div>
 
                 <div className="border-l border-gray-4 pl-2.5">

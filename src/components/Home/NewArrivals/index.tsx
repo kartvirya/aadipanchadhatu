@@ -13,10 +13,14 @@ const NewArrival = () => {
     const loadProducts = async () => {
       try {
         setLoading(true);
+        const weekAgo = new Date();
+        weekAgo.setDate(weekAgo.getDate() - 7);
+
         const response = await fetchProducts({
           limit: 8,
           sort: '-createdAt',
           inStock: true,
+          dateFrom: weekAgo.toISOString(),
         });
         
         if (response.success && response.data && Array.isArray(response.data)) {

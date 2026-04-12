@@ -3,6 +3,8 @@ import { addToCartSchema } from "@/lib/validations/cart.schema";
 import { addToCart, getCartWithProducts } from "@/lib/services/cart.service";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { prisma } from "@/lib/db/client";
+import { cartSessionCookieOptions } from "@/lib/cart/session-cookie";
+import { resolveCartUnitPrice } from "@/lib/product-offers/pricing";
 
 function getSessionId(request: NextRequest): string {
   const sessionCookie = request.cookies.get("cart-session-id");
@@ -26,6 +28,7 @@ export async function POST(request: NextRequest) {
           orderBy: { displayOrder: "asc" },
         },
         variants: true,
+        productOffer: true,
       },
     });
 
@@ -56,14 +59,14 @@ export async function POST(request: NextRequest) {
       if (variant.stockQuantity < validatedData.quantity) {
         return errorResponse("Insufficient stock for this variant", 400);
       }
-      unitPrice = Number(variant.discountedPrice ?? variant.price);
+      unitPrice = resolveCartUnitPrice(product, variantId);
       title = `${product.title} — ${variant.name}`;
       imageUrl = primary?.imageUrl;
     } else {
       if (product.stockQuantity < validatedData.quantity) {
         return errorResponse("Insufficient stock", 400);
       }
-      unitPrice = Number(product.discountedPrice ?? product.price);
+      unitPrice = resolveCartUnitPrice(product, null);
       title = product.title;
       imageUrl = primary?.imageUrl;
     }
@@ -82,11 +85,11 @@ export async function POST(request: NextRequest) {
     const cart = await getCartWithProducts(sessionId);
 
     const response = successResponse(cart, "Item added to cart");
-    response.cookies.set("cart-session-id", sessionId, {
-      httpOnly: true,
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    response.cookies.set(
+      "cart-session-id",
+      sessionId,
+      cartSessionCookieOptions(request, 60 * 60 * 24 * 7)
+    );
 
     return response;
   } catch (error: any) {

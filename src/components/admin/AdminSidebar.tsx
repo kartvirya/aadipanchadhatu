@@ -9,6 +9,7 @@ import {
   FileText,
   Tag,
   Ticket,
+  Percent,
   Users,
   Settings,
   Star,
@@ -28,6 +29,7 @@ const menuItems = [
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
+  { href: "/admin/offers", label: "Festive offers", icon: Percent },
   { href: "/admin/cms", label: "CMS", icon: Settings },
   { href: "/admin/users", label: "Users", icon: Users },
 ];

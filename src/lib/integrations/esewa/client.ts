@@ -43,6 +43,11 @@ if (isProduction && (!MERCHANT_ID || !SECRET_KEY)) {
   console.warn("⚠️ eSewa production environment requires ESEWA_MERCHANT_ID and ESEWA_SECRET_KEY");
 }
 
+/** False when product_code or signing secret would be empty (misconfigured env). */
+export function isEsewaConfigured(): boolean {
+  return Boolean(MERCHANT_ID?.trim() && SECRET_KEY);
+}
+
 /**
  * Sleep utility for retry delays
  */

@@ -42,7 +42,7 @@ const CategoryItem = ({ category, onSelect, isSelected }) => {
           isSelected ? "text-white bg-blue" : "bg-gray-2"
         } inline-flex rounded-[30px] text-custom-xs px-2 ease-out duration-200 group-hover:text-white group-hover:bg-blue`}
       >
-        {category._count?.products || 0}
+        {category.products ?? category._count?.products ?? 0}
       </span>
     </button>
   );

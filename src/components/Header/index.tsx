@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -11,6 +12,7 @@ import { selectTotalPrice } from "@/redux/features/cart-slice";
 import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
 import { syncCartFromServer } from "@/lib/cart/sync-client";
 import { Search } from "lucide-react";
+import { SITE_NAME } from "@/lib/site-metadata";
 
 interface Category {
   id: string;
@@ -96,8 +98,19 @@ const Header = () => {
       <div className="max-w-[1170px] mx-auto px-4 sm:px-6 xl:px-0">
         <div className="flex items-center justify-between gap-4">
           {/* Logo */}
-          <Link href="/" className="flex-shrink-0">
-            <h1 className="text-xl font-semibold text-blue-500">SB VISION</h1>
+          <Link
+            href="/"
+            className="flex-shrink-0 flex items-center"
+            aria-label={`${SITE_NAME} — home`}
+          >
+            <Image
+              src="/logo.png"
+              alt={SITE_NAME}
+              width={220}
+              height={55}
+              className="h-9 sm:h-10 w-auto max-w-[min(200px,42vw)] object-contain object-left"
+              priority
+            />
           </Link>
 
           {/* Nav links - desktop */}

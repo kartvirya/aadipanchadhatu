@@ -13,6 +13,8 @@ const updateAddressSchema = z.object({
   state: z.string().optional(),
   postalCode: z.string().min(1).optional(),
   country: z.string().optional(),
+  latitude: z.number().min(-90).max(90).nullable().optional(),
+  longitude: z.number().min(-180).max(180).nullable().optional(),
   isDefault: z.boolean().optional(),
 });
 

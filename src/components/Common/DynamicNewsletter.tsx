@@ -11,25 +11,27 @@ interface ContentBlock {
   isActive: boolean;
 }
 
-const Newsletter = () => {
+type NewsletterVariant = "default" | "footer";
+
+function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVariant }) {
   const [content, setContent] = useState<ContentBlock | null>(null);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const fetchNewsletterContent = async () => {
       try {
         setLoading(true);
-        const response = await fetch('/api/v1/cms/content-blocks?identifier=newsletter-section');
+        const response = await fetch("/api/v1/cms/content-blocks?identifier=newsletter-section");
         const data = await response.json();
-        
+
         if (data.success && data.data.contentBlocks.length > 0) {
           setContent(data.data.contentBlocks[0]);
         }
       } catch (error) {
-        console.error('Error fetching newsletter content:', error);
+        console.error("Error fetching newsletter content:", error);
       } finally {
         setLoading(false);
       }
@@ -41,34 +43,34 @@ const Newsletter = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    setMessage('');
+    setMessage("");
 
     try {
-      const response = await fetch('/api/v1/newsletter/subscribe', {
-        method: 'POST',
+      const response = await fetch("/api/v1/newsletter/subscribe", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ email }),
       });
 
       const data = await response.json();
-      
+
       if (data.success) {
-        setMessage('Successfully subscribed to newsletter!');
-        setEmail('');
+        setMessage("Successfully subscribed to newsletter!");
+        setEmail("");
       } else {
-        setMessage(data.message || 'Failed to subscribe');
+        setMessage(data.message || "Failed to subscribe");
       }
     } catch (error) {
-      setMessage('Failed to subscribe. Please try again.');
+      setMessage("Failed to subscribe. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   const getContentData = () => {
-    if (content?.contentType === 'json') {
+    if (content?.contentType === "json") {
       try {
         return JSON.parse(content.content);
       } catch {
@@ -80,10 +82,23 @@ const Newsletter = () => {
 
   const contentData = getContentData();
   const defaultTitle = "Don't Miss Out Latest Trends & Offers";
-  const defaultDescription = "Register to receive news about the latest offers & discount codes";
+  const defaultDescription =
+    "Register to receive news about the latest offers & discount codes";
   const defaultBgImage = "/images/shapes/newsletter-bg.jpg";
 
+  const title = contentData.title || content?.title || defaultTitle;
+  const description =
+    contentData.description || content?.content || defaultDescription;
+
   if (loading) {
+    if (variant === "footer") {
+      return (
+        <div
+          className="w-full max-w-[280px] rounded-lg border border-gray-3 bg-gray-1 animate-pulse h-36"
+          aria-hidden
+        />
+      );
+    }
     return (
       <section className="overflow-hidden">
         <div className="max-w-[1170px] mx-auto px-4 sm:px-8 xl:px-0">
@@ -92,6 +107,45 @@ const Newsletter = () => {
           </div>
         </div>
       </section>
+    );
+  }
+
+  if (variant === "footer") {
+    return (
+      <div className="rounded-lg overflow-hidden bg-blue text-white shadow-1">
+        <div className="p-3.5 sm:p-4">
+          <h2 className="text-sm font-semibold leading-snug mb-1 text-white">{title}</h2>
+          <p className="text-[11px] sm:text-xs text-white/90 leading-relaxed mb-3 line-clamp-3">
+            {description}
+          </p>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+            <input
+              type="email"
+              name="email"
+              id="footer-newsletter-email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={contentData.placeholder || "Your email"}
+              className="w-full bg-white text-dark text-sm py-2 px-3 rounded-md border-0 outline-none placeholder:text-dark-4"
+              required
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-2 px-3 text-sm font-medium rounded-md bg-white text-blue ease-out duration-200 hover:bg-gray-1 disabled:opacity-50"
+            >
+              {submitting ? "…" : contentData.buttonText || "Subscribe"}
+            </button>
+            {message && (
+              <p
+                className={`text-[11px] leading-tight ${message.includes("Success") ? "text-green-200" : "text-red-200"}`}
+              >
+                {message}
+              </p>
+            )}
+          </form>
+        </div>
+      </div>
     );
   }
 
@@ -111,11 +165,9 @@ const Newsletter = () => {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 px-4 sm:px-7.5 xl:pl-12.5 xl:pr-14 py-11">
             <div className="max-w-[491px] w-full">
               <h2 className="max-w-[399px] text-white font-bold text-lg sm:text-xl xl:text-heading-4 mb-3">
-                {contentData.title || content?.title || defaultTitle}
+                {title}
               </h2>
-              <p className="text-white">
-                {contentData.description || content?.content || defaultDescription}
-              </p>
+              <p className="text-white">{description}</p>
             </div>
 
             <div className="max-w-[477px] w-full">
@@ -136,12 +188,14 @@ const Newsletter = () => {
                     disabled={submitting}
                     className="inline-flex justify-center py-3 px-7 text-white bg-blue font-medium rounded-md ease-out duration-200 hover:bg-blue-dark disabled:opacity-50"
                   >
-                    {submitting ? 'Subscribing...' : (contentData.buttonText || 'Subscribe')}
+                    {submitting ? "Subscribing..." : contentData.buttonText || "Subscribe"}
                   </button>
                 </div>
-                
+
                 {message && (
-                  <p className={`mt-3 text-sm ${message.includes('Success') ? 'text-green-600' : 'text-red-600'}`}>
+                  <p
+                    className={`mt-3 text-sm ${message.includes("Success") ? "text-green-600" : "text-red-600"}`}
+                  >
                     {message}
                   </p>
                 )}
@@ -152,6 +206,6 @@ const Newsletter = () => {
       </div>
     </section>
   );
-};
+}
 
-export default Newsletter;
+export default DynamicNewsletter;

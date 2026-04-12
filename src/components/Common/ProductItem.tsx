@@ -73,6 +73,12 @@ const ProductItem = ({ item }: { item: Product }) => {
           className="object-contain object-center p-3"
         />
 
+        {item.offerBadge ? (
+          <span className="absolute top-3 left-3 z-[1] rounded-md bg-blue px-2.5 py-1 text-xs font-medium text-white shadow-1 max-w-[85%] truncate">
+            {item.offerBadge}
+          </span>
+        ) : null}
+
         <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
           <button
             onClick={() => {

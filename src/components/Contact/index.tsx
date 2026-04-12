@@ -3,6 +3,12 @@
 import React, { useState } from "react";
 import Breadcrumb from "../Common/Breadcrumb";
 import { contactFormSchema, type ContactFormData } from "@/lib/validations/contact.schema";
+import {
+  SB_VISION_HQ,
+  SB_VISION_STORE_WAREHOUSE_NOTE,
+  sbVisionGoogleMapsEmbedUrl,
+  sbVisionGoogleMapsViewUrl,
+} from "@/lib/site-location";
 
 const Contact = () => {
   const [formData, setFormData] = useState<ContactFormData>({
@@ -123,7 +129,7 @@ const Contact = () => {
                     </svg>
                     <div>
                       <div className="font-medium text-dark">Email</div>
-                      <div className="text-gray-600">support@sbvision.com.np</div>
+                      <div className="text-gray-600">sbvision2048@gmail.com</div>
                     </div>
                   </div>
 
@@ -155,7 +161,7 @@ const Contact = () => {
                     </svg>
                     <div>
                       <div className="font-medium text-dark">Phone</div>
-                      <div className="text-gray-600">+977-1-XXXXXXX</div>
+                      <div className="text-gray-600">+977-1-4535346</div>
                     </div>
                   </div>
 
@@ -176,10 +182,22 @@ const Contact = () => {
                       />
                     </svg>
                     <div>
-                      <div className="font-medium text-dark">Address</div>
-                      <div className="text-gray-600">
-                        SB Vision<br />
-                        Kathmandu, Nepal
+                      <div className="font-medium text-dark">Store & warehouse</div>
+                      <div className="text-gray-600 text-[15px] leading-relaxed">
+                        <p className="font-medium text-dark/90">SB Vision</p>
+                        <p className="mt-1">{SB_VISION_STORE_WAREHOUSE_NOTE}</p>
+                        <p className="mt-1">Kathmandu, Nepal</p>
+                        <p className="mt-1 text-xs text-dark-5">
+                          {SB_VISION_HQ.lat}°N, {SB_VISION_HQ.lng}°E
+                        </p>
+                        <a
+                          href={sbVisionGoogleMapsViewUrl()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-block text-blue hover:underline font-medium"
+                        >
+                          Open in Google Maps
+                        </a>
                       </div>
                     </div>
                   </div>
@@ -323,6 +341,37 @@ const Contact = () => {
                 </button>
               </form>
             </div>
+          </div>
+
+          <div className="mt-10 xl:mt-14">
+            <h2 className="font-semibold text-xl text-dark mb-2">Find us on the map</h2>
+            <p className="text-gray-600 text-[15px] mb-4 max-w-2xl">
+              Store, warehouse, and pickup are at this location (
+              <span className="whitespace-nowrap">
+                {SB_VISION_HQ.lat}°N, {SB_VISION_HQ.lng}°E
+              </span>
+              ).
+            </p>
+            <div className="relative w-full overflow-hidden rounded-xl border border-gray-3 bg-gray-3 shadow-1 aspect-[16/9] max-h-[min(420px,55vh)] min-h-[220px]">
+              <iframe
+                title="SB Vision store and warehouse on Google Maps"
+                src={sbVisionGoogleMapsEmbedUrl()}
+                className="absolute inset-0 h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+            <p className="mt-3 text-sm text-dark-5">
+              <a
+                href={sbVisionGoogleMapsViewUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue hover:underline font-medium"
+              >
+                Open this area in Google Maps
+              </a>
+            </p>
           </div>
         </div>
       </section>

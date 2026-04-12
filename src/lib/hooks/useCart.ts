@@ -25,7 +25,7 @@ export function useCart() {
   const fetchCart = async () => {
     try {
       setLoading(true);
-      const response = await fetch("/api/v1/cart");
+      const response = await fetch("/api/v1/cart", { credentials: "include" });
       const data = await response.json();
 
       if (data.success) {
@@ -46,6 +46,7 @@ export function useCart() {
     try {
       const response = await fetch("/api/v1/cart/add", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId, quantity }),
       });
@@ -66,6 +67,7 @@ export function useCart() {
     try {
       const response = await fetch("/api/v1/cart/update", {
         method: "PUT",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ productId, quantity }),
       });
@@ -86,6 +88,7 @@ export function useCart() {
     try {
       const response = await fetch(`/api/v1/cart/remove/${productId}`, {
         method: "DELETE",
+        credentials: "include",
       });
 
       const data = await response.json();

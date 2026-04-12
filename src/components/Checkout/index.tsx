@@ -42,6 +42,17 @@ const Checkout = () => {
     const get = (name: string) => (form.elements.namedItem(name) as HTMLInputElement)?.value?.trim() || "";
     const firstName = get("firstName");
     const lastName = get("lastName");
+    const latRaw = get("latitude");
+    const lngRaw = get("longitude");
+    const latitude = latRaw ? parseFloat(latRaw) : undefined;
+    const longitude = lngRaw ? parseFloat(lngRaw) : undefined;
+    const coords =
+      latitude != null &&
+      longitude != null &&
+      Number.isFinite(latitude) &&
+      Number.isFinite(longitude)
+        ? { latitude, longitude }
+        : {};
     return {
       fullName: `${firstName} ${lastName}`.trim() || "Customer",
       phone: get("phone"),
@@ -51,6 +62,7 @@ const Checkout = () => {
       state: get("state") || undefined,
       postalCode: get("postalCode"),
       country: get("country"),
+      ...coords,
     };
   };
 

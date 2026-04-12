@@ -75,6 +75,8 @@ model Address {
   state        String?
   postalCode   String   @map("postal_code")
   country      String   @default("Nepal")
+  latitude     Float?
+  longitude    Float?
   isDefault    Boolean  @default(false) @map("is_default")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -139,11 +141,33 @@ model Product {
   recentlyViewed        RecentlyViewed[]
   productComparisons    ProductComparison[]
   productQuestions      ProductQuestion[]
+  productOffer          ProductOffer?
 
   @@index([slug])
   @@index([categoryId])
   @@index([status])
   @@map("products")
+}
+
+/// Homepage / campaign offers (Nepali New Year, etc.). Discount is % off list or a fixed sale price.
+model ProductOffer {
+  id           String    @id @default(uuid())
+  productId    String    @unique @map("product_id")
+  discountType String    @map("discount_type") // 'percentage' | 'fixed_price'
+  percentOff   Decimal?  @map("percent_off") @db.Decimal(5, 2)
+  salePrice    Decimal?  @map("sale_price") @db.Decimal(10, 2)
+  startsAt     DateTime? @map("starts_at")
+  endsAt       DateTime? @map("ends_at")
+  title        String?   @db.VarChar(160)
+  isActive     Boolean   @default(true) @map("is_active")
+  sortOrder    Int       @default(0) @map("sort_order")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([isActive, sortOrder])
+  @@map("product_offers")
 }
 
 model ProductImage {

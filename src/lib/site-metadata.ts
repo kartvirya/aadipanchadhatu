@@ -28,4 +28,6 @@ export const pageDescriptions = {
   refundPolicy: "How refunds and returns work when you shop with SB Vision.",
   termsOfUse: "Terms and conditions for using the SB Vision website and services.",
   privacyPolicy: "How SB Vision collects, uses, and protects your personal information.",
+  about:
+    "Learn about SB Vision—genuine phones and accessories, fair pricing, and trusted support in Kathmandu, Nepal.",
 } as const;

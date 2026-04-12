@@ -16,6 +16,8 @@ const createAddressSchema = z.object({
   state: z.string().optional(),
   postalCode: z.string().min(1),
   country: z.string().default("Nepal"),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
   isDefault: z.boolean().default(false),
 });
 
@@ -67,6 +69,8 @@ export async function POST(request: NextRequest) {
         state: validatedData.state ?? null,
         postalCode: validatedData.postalCode,
         country: validatedData.country ?? "Nepal",
+        latitude: validatedData.latitude ?? null,
+        longitude: validatedData.longitude ?? null,
         isDefault: validatedData.isDefault ?? false,
       },
     });

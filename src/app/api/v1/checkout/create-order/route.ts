@@ -7,34 +7,19 @@ import {
   consumeReservationsForOrder,
   releaseReservationsForSession,
   tryFulfillPaidOrderInventory,
+  applyVariantDeductionsAfterReservationConsume,
+  resolveVariantIdForOrderItem,
 } from "@/lib/services/inventory.service";
 import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
 import { shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
+import { orderAddressSchema } from "@/lib/validations/order.schema";
 
 const createOrderSchema = z.object({
-  shippingAddress: z.object({
-    fullName: z.string().min(1),
-    phone: z.string().min(1),
-    addressLine1: z.string().min(1),
-    addressLine2: z.string().optional(),
-    city: z.string().min(1),
-    state: z.string().optional(),
-    postalCode: z.string().min(1),
-    country: z.string().default("Nepal"),
-  }),
-  billingAddress: z.object({
-    fullName: z.string().min(1),
-    phone: z.string().min(1),
-    addressLine1: z.string().min(1),
-    addressLine2: z.string().optional(),
-    city: z.string().min(1),
-    state: z.string().optional(),
-    postalCode: z.string().min(1),
-    country: z.string().default("Nepal"),
-  }),
+  shippingAddress: orderAddressSchema,
+  billingAddress: orderAddressSchema,
   paymentMethod: z.enum(["esewa", "cod"]),
   couponCode: z.string().optional(),
   notes: z.string().optional(),
@@ -73,7 +58,10 @@ export async function POST(request: NextRequest) {
       if (!item) throw new Error("Invalid cart item");
       const itemTotal = item.unitPrice * item.quantity;
       subtotal += itemTotal;
-      
+
+      const titleParts = String(item.title || "").split(" — ");
+      const inferredVariantName = titleParts.length > 1 ? titleParts.slice(1).join(" — ").trim() : "";
+
       return {
         productId: item.productId,
         quantity: item.quantity,
@@ -83,6 +71,8 @@ export async function POST(request: NextRequest) {
           title: item.title,
           price: item.unitPrice,
           imageUrl: item.imageUrl,
+          ...(item.variantId ? { variantId: item.variantId } : {}),
+          ...(inferredVariantName ? { variantName: inferredVariantName } : {}),
         },
       };
     });
@@ -202,14 +192,19 @@ export async function POST(request: NextRequest) {
     if (!advanced) {
       await tryFulfillPaidOrderInventory(order.id);
     } else {
-      // consumeReservationsForOrder adjusts stock but does not write audit rows
-      for (const item of cartItems) {
-        if (!item) continue;
+      await applyVariantDeductionsAfterReservationConsume(order.id);
+      // Audit rows for non-variant lines (variant sales already log via deductVariantStock).
+      for (const line of order.items ?? []) {
+        const variantId = await resolveVariantIdForOrderItem(
+          line.productSnapshot,
+          line.productId
+        );
+        if (variantId) continue;
         await prisma.inventoryTransaction.create({
           data: {
-            productId: item.productId,
+            productId: line.productId,
             transactionType: "sale",
-            quantity: -item.quantity,
+            quantity: -line.quantity,
             referenceType: "order",
             referenceId: order.id,
             createdById: session?.user?.id || null,

@@ -15,6 +15,8 @@ interface Address {
   postalCode: string;
   country: string;
   isDefault: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export default function AddressesTab() {

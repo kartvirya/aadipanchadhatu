@@ -47,4 +47,8 @@ export const productQuerySchema = z.object({
   dateFrom: z.string().optional().transform((val) => (val ? new Date(val) : undefined)),
   dateTo: z.string().optional().transform((val) => (val ? new Date(val) : undefined)),
   inStock: z.string().optional().transform((val) => val === 'true' ? true : val === 'false' ? false : undefined),
+  hasPaidSales: z
+    .string()
+    .optional()
+    .transform((val) => (val === "true" ? true : val === "false" ? false : undefined)),
 });
