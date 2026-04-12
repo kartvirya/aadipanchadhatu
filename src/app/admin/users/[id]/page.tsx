@@ -480,7 +480,7 @@ export default function EditUserPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-medium">NPR {Number(order.totalAmount).toLocaleString()}</div>
+                      <div className="font-medium">Rs {Number(order.totalAmount).toLocaleString()}</div>
                       <Badge variant="outline" className="text-xs">
                         {order.status}
                       </Badge>
@@ -558,7 +558,7 @@ export default function EditUserPage() {
                     )}
                     <p className="font-medium text-sm">{item.product.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      NPR {Number(item.product.price).toLocaleString()}
+                      Rs {Number(item.product.price).toLocaleString()}
                     </p>
                   </Link>
                 ))}

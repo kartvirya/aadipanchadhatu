@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
 
       if (coupon.minimumAmount && subtotal < Number(coupon.minimumAmount)) {
         return errorResponse(
-          `Minimum order amount is NPR ${coupon.minimumAmount}`,
+          `Minimum order amount is Rs ${coupon.minimumAmount}`,
           400
         );
       }

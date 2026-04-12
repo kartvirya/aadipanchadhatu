@@ -16,7 +16,11 @@ export async function GET(request: NextRequest) {
       paymentStatus: searchParams.get("paymentStatus") || undefined,
     };
 
-    const validatedQuery = orderQuerySchema.parse(query);
+    const parsed = orderQuerySchema.safeParse(query);
+    if (!parsed.success) {
+      return errorResponse("Invalid query parameters", 400);
+    }
+    const validatedQuery = parsed.data;
     const result = await getOrders(
       {
         status: validatedQuery.status,

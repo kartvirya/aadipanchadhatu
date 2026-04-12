@@ -94,7 +94,7 @@ const Returns = () => {
             <div className="min-w-[100px]">
               <p className="text-custom-sm text-dark">
                 {r.refundAmount != null
-                  ? `Rs. ${Number(r.refundAmount).toLocaleString()}`
+                  ? `Rs ${Number(r.refundAmount).toLocaleString()}`
                   : "-"}
               </p>
             </div>

@@ -57,9 +57,10 @@ COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 # Install prisma CLI at the exact version used in build so migrations work at runtime
 RUN npm install -g prisma@5.22.0
 
-# Copy and chmod start.sh as root before switching user
-COPY --from=builder /app/scripts/start.sh ./start.sh
-RUN chmod +x ./start.sh
+# Entry: root start.sh delegates to scripts/start.sh (migrate + start)
+COPY --from=builder /app/start.sh ./start.sh
+COPY --from=builder /app/scripts/start.sh ./scripts/start.sh
+RUN chmod +x ./start.sh ./scripts/start.sh
 # One-off admin bootstrap: railway run node create-admin.js (needs ADMIN_PASSWORD, DATABASE_URL)
 COPY --from=builder /app/scripts/create-admin.js ./create-admin.js
 

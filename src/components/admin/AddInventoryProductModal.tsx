@@ -405,7 +405,7 @@ export default function AddInventoryProductModal({
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="inv-price">Price (NPR) *</Label>
+                        <Label htmlFor="inv-price">Price (Rs) *</Label>
                         <Input
                           id="inv-price"
                           name="price"

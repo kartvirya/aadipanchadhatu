@@ -53,7 +53,7 @@ const PromoBanner = () => {
     if (promotion.discountType === 'percentage') {
       return `UP TO ${value}% OFF`;
     } else if (promotion.discountType === 'fixed') {
-      return `Rs. ${value} OFF`;
+      return `Rs ${value} OFF`;
     }
     return 'Special Offer';
   };

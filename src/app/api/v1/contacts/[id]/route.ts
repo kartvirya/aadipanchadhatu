@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { contactUpdateSchema } from "@/lib/validations/contact.schema";
+import { z } from "zod";
+import { requireAdminJson } from "@/lib/auth/admin-api";
 
 // GET /api/v1/contacts/[id] - Get contact by ID
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
 
@@ -39,6 +44,9 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -70,7 +78,7 @@ export async function PATCH(
       message: "Contact updated successfully",
     });
   } catch (error) {
-    if (error.name === "ZodError") {
+    if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: "Validation error", details: error.errors },
         { status: 400 }
@@ -90,6 +98,9 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
 

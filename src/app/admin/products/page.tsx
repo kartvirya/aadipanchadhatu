@@ -595,11 +595,11 @@ export default function AdminProducts() {
                       <TableCell>
                         <div>
                           <div className="font-medium">
-                            NPR {Number(product.discountedPrice || product.price).toLocaleString()}
+                            Rs {Number(product.discountedPrice || product.price).toLocaleString()}
                           </div>
                           {product.discountedPrice && (
                             <div className="text-sm text-muted-foreground line-through">
-                              NPR {Number(product.price).toLocaleString()}
+                              Rs {Number(product.price).toLocaleString()}
                             </div>
                           )}
                         </div>

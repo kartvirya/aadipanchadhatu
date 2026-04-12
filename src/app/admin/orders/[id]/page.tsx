@@ -19,7 +19,7 @@ function parseAddress(address: unknown): Record<string, any> {
 }
 
 function money(value: any) {
-  return `NPR ${Number(value || 0).toLocaleString()}`;
+  return `Rs ${Number(value || 0).toLocaleString()}`;
 }
 
 export default function AdminOrderDetailPage() {

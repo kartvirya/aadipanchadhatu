@@ -62,7 +62,7 @@ const OrderSuccess = () => {
                   <strong>Order #:</strong> {order.orderNumber}
                 </p>
                 <p className="text-custom-sm text-dark mt-1">
-                  <strong>Total:</strong> Rs. {Number(order.totalAmount).toLocaleString()}
+                  <strong>Total:</strong> Rs {Number(order.totalAmount).toLocaleString()}
                 </p>
               </div>
             )}

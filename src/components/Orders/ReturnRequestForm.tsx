@@ -251,10 +251,10 @@ export default function ReturnRequestForm({ order, onSuccess }: ReturnRequestFor
                           <div className="flex-1">
                             <h4 className="font-semibold">{product.title}</h4>
                             <p className="text-sm text-muted-foreground">
-                              Price: Rs. {Number(item.unitPrice).toLocaleString()} × {item.quantity}
+                              Price: Rs {Number(item.unitPrice).toLocaleString()} × {item.quantity}
                             </p>
                             <p className="text-sm font-semibold">
-                              Total: Rs. {Number(item.totalPrice).toLocaleString()}
+                              Total: Rs {Number(item.totalPrice).toLocaleString()}
                             </p>
                           </div>
                         </div>
@@ -424,7 +424,7 @@ export default function ReturnRequestForm({ order, onSuccess }: ReturnRequestFor
                         </div>
                       </div>
                       <p className="text-sm font-semibold">
-                        Rs. {refundAmount.toLocaleString()}
+                        Rs {refundAmount.toLocaleString()}
                       </p>
                     </div>
                   );
@@ -432,7 +432,7 @@ export default function ReturnRequestForm({ order, onSuccess }: ReturnRequestFor
               </div>
               <div className="flex justify-between items-center pt-3 border-t font-semibold">
                 <span>Total Refund Amount:</span>
-                <span>Rs. {calculateRefundAmount().toLocaleString()}</span>
+                <span>Rs {calculateRefundAmount().toLocaleString()}</span>
               </div>
             </Card>
 

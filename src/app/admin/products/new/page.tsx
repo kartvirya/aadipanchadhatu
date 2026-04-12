@@ -356,7 +356,7 @@ export default function NewProductPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="price">
-                  Price (NPR) <span className="text-destructive">*</span>
+                  Price (Rs) <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="price"
@@ -375,7 +375,7 @@ export default function NewProductPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="discountedPrice">Discounted Price (NPR)</Label>
+                <Label htmlFor="discountedPrice">Discounted Price (Rs)</Label>
                 <Input
                   id="discountedPrice"
                   name="discountedPrice"

@@ -82,16 +82,16 @@ const Hero = () => {
                   <PlaceholderSideCard
                     title="iPhone 14 Plus & 14 Pro Max"
                     subtitle="limited time offer"
-                    salePrice="$699"
-                    originalPrice="$999"
+                    salePrice="Rs 699"
+                    originalPrice="Rs 999"
                     imageUrl="/images/hero/hero-02.png"
                     linkUrl="/shop-with-sidebar?category=mobile"
                   />
                   <PlaceholderSideCard
                     title="Wireless Headphone"
                     subtitle="limited time offer"
-                    salePrice="$699"
-                    originalPrice="$999"
+                    salePrice="Rs 699"
+                    originalPrice="Rs 999"
                     imageUrl="/images/hero/hero-01.png"
                     linkUrl="/shop-with-sidebar?category=audio"
                   />
@@ -109,8 +109,8 @@ const Hero = () => {
 
 function SideBannerCard({ banner }: { banner: HeroBanner }) {
   const link = banner.linkUrl || "#";
-  const salePrice = banner.salePrice ? `$${banner.salePrice}` : null;
-  const originalPrice = banner.originalPrice ? `$${banner.originalPrice}` : null;
+  const salePrice = banner.salePrice ? `Rs ${banner.salePrice}` : null;
+  const originalPrice = banner.originalPrice ? `Rs ${banner.originalPrice}` : null;
 
   return (
     <div className="w-full relative rounded-[10px] bg-white p-4 sm:p-7.5">

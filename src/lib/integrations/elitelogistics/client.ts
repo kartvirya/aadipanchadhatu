@@ -44,8 +44,8 @@ export async function calculateShippingCost(
     return response;
   } catch (error) {
     // Fallback calculation if API fails
-    const baseCost = 100; // Base shipping cost in NPR
-    const weightMultiplier = request.weight * 10; // 10 NPR per kg
+    const baseCost = 100; // Base shipping cost in Rs
+    const weightMultiplier = request.weight * 10; // Rs 10 per kg
     const distanceMultiplier = 1.2; // Adjust based on destination
 
     return {

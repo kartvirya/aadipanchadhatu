@@ -208,7 +208,7 @@ async function seedContentManagement(prismaInstance) {
           {
             icon: 'truck',
             title: 'Fast & Free Shipping',
-            description: 'Free shipping on all orders over Rs. 5000'
+            description: 'Free shipping on all orders over Rs 5000'
           },
           {
             icon: 'shield',

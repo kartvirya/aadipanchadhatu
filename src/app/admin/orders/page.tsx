@@ -1,8 +1,8 @@
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db/client";
 
-export default async function AdminOrders() {
-  const orders = await prisma.order.findMany({
+async function fetchAdminOrders() {
+  return prisma.order.findMany({
     include: {
       user: {
         select: {
@@ -15,6 +15,28 @@ export default async function AdminOrders() {
       createdAt: "desc",
     },
   });
+}
+
+export default async function AdminOrders() {
+  type OrderList = Awaited<ReturnType<typeof fetchAdminOrders>>;
+  let orders: OrderList = [];
+  let loadError: string | null = null;
+  try {
+    orders = await fetchAdminOrders();
+  } catch (e) {
+    console.error("[admin/orders] database error:", e);
+    loadError =
+      "Could not load orders. In production, verify DATABASE_URL, run database migrations (e.g. prisma migrate deploy on deploy), and check server logs for Prisma errors.";
+  }
+
+  if (loadError) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-red-900">
+        <h1 className="text-xl font-bold mb-2">Orders unavailable</h1>
+        <p className="text-sm leading-relaxed">{loadError}</p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -64,7 +86,7 @@ export default async function AdminOrders() {
                     {order.user?.fullName || order.user?.email || "Guest"}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    NPR {Number(order.totalAmount).toLocaleString()}
+                    Rs {Number(order.totalAmount).toLocaleString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span

@@ -32,7 +32,7 @@ const AdminComments: React.FC = () => {
     try {
       setLoading(true);
       const url = `/api/v1/admin/comments${filter !== "all" ? `?status=${filter}` : ""}`;
-      const response = await fetch(url);
+      const response = await fetch(url, { credentials: "include" });
       if (response.ok) {
         const data = await response.json();
         setComments(data.data.comments || []);
@@ -48,6 +48,7 @@ const AdminComments: React.FC = () => {
     try {
       const response = await fetch(`/api/v1/admin/comments/${commentId}`, {
         method: "PATCH",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -77,6 +78,7 @@ const AdminComments: React.FC = () => {
     try {
       const response = await fetch(`/api/v1/admin/comments/${commentId}`, {
         method: "DELETE",
+        credentials: "include",
       });
 
       if (response.ok) {

@@ -274,7 +274,7 @@ export default function AdminOffersPage() {
             </div>
           ) : (
             <div>
-              <label className="block text-sm font-medium mb-1">Sale price (NPR)</label>
+              <label className="block text-sm font-medium mb-1">Sale price (Rs)</label>
               <input
                 type="number"
                 step="0.01"
@@ -390,7 +390,7 @@ export default function AdminOffersPage() {
                     {o.discountType === "percentage" ? (
                       <span>{String(o.percentOff)}% off</span>
                     ) : (
-                      <span>NPR {Number(o.salePrice).toLocaleString()}</span>
+                      <span>Rs {Number(o.salePrice).toLocaleString()}</span>
                     )}
                     {o.title && <div className="text-xs text-muted-foreground mt-0.5">{o.title}</div>}
                   </td>

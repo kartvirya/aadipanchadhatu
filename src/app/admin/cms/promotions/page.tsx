@@ -232,7 +232,7 @@ export default function PromotionsPage() {
     if (promotion.discountType === 'percentage') {
       return `${promotion.discountValue}% OFF`;
     } else if (promotion.discountType === 'fixed') {
-      return `Rs. ${promotion.discountValue} OFF`;
+      return `Rs ${promotion.discountValue} OFF`;
     }
     return 'Special Offer';
   };

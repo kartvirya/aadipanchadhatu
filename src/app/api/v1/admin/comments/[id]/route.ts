@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { z } from "zod";
+import { requireAdminJson } from "@/lib/auth/admin-api";
 
 // Comment management schema
 const updateCommentSchema = z.object({
@@ -12,6 +13,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
 
@@ -58,6 +62,9 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -123,6 +130,9 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
 

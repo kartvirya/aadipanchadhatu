@@ -100,11 +100,19 @@ export default function ComparePage() {
                     {items.map((item) => (
                       <td key={item.id} className="py-4 px-4">
                         <span className="text-dark">
-                          ${item.discountedPrice ?? item.price}
+                          Rs{" "}
+                          {Number(item.discountedPrice ?? item.price ?? 0).toLocaleString(undefined, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                          })}
                         </span>
                         {item.discountedPrice != null && (
                           <span className="line-through text-dark-2 ml-2 text-sm">
-                            ${item.price}
+                            Rs{" "}
+                            {Number(item.price ?? 0).toLocaleString(undefined, {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}
                           </span>
                         )}
                       </td>

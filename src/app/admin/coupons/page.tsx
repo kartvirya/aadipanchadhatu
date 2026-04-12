@@ -241,7 +241,7 @@ export default function AdminCoupons() {
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {coupon.discountType === "percentage"
                     ? `${coupon.discountValue}%`
-                    : `NPR ${coupon.discountValue}`}
+                    : `Rs ${coupon.discountValue}`}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                   {coupon.usedCount} / {coupon.usageLimit || "∞"}

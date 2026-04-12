@@ -255,7 +255,7 @@ export default function ProductVariants({
 
               <div className="space-y-2">
                 <Label htmlFor="variant-price">
-                  Price (NPR) <span className="text-destructive">*</span>
+                  Price (Rs) <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="variant-price"
@@ -274,7 +274,7 @@ export default function ProductVariants({
 
               <div className="space-y-2">
                 <Label htmlFor="variant-discounted-price">
-                  Discounted Price (NPR)
+                  Discounted Price (Rs)
                 </Label>
                 <Input
                   id="variant-discounted-price"
@@ -446,15 +446,15 @@ export default function ProductVariants({
                       {variant.discountedPrice ? (
                         <>
                           <span className="line-through text-muted-foreground">
-                            NPR {Number(variant.price).toLocaleString()}
+                            Rs {Number(variant.price).toLocaleString()}
                           </span>
                           <span className="font-medium text-emerald-700">
-                            NPR {Number(variant.discountedPrice).toLocaleString()}
+                            Rs {Number(variant.discountedPrice).toLocaleString()}
                           </span>
                         </>
                       ) : (
                         <span>
-                          Price: NPR {Number(variant.price).toLocaleString()}
+                          Price: Rs {Number(variant.price).toLocaleString()}
                         </span>
                       )}
                       <span>Stock: {variant.stockQuantity}</span>

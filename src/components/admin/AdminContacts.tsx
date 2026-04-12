@@ -31,7 +31,7 @@ const AdminContacts: React.FC = () => {
     try {
       setLoading(true);
       const url = `/api/v1/contacts${filter !== "all" ? `?status=${filter}` : ""}`;
-      const response = await fetch(url);
+      const response = await fetch(url, { credentials: "include" });
       if (response.ok) {
         const data = await response.json();
         setContacts(data.data?.contacts || []);
@@ -47,6 +47,7 @@ const AdminContacts: React.FC = () => {
     try {
       const response = await fetch(`/api/v1/contacts/${contactId}`, {
         method: "PATCH",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -76,6 +77,7 @@ const AdminContacts: React.FC = () => {
     try {
       const response = await fetch(`/api/v1/contacts/${contactId}`, {
         method: "DELETE",
+        credentials: "include",
       });
 
       if (response.ok) {
@@ -113,6 +115,7 @@ const AdminContacts: React.FC = () => {
       setReplying(true);
       const response = await fetch(`/api/v1/contacts/${selectedContact.id}/reply`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: replyMessage.trim() }),
       });

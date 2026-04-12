@@ -62,7 +62,7 @@ export default function EsewaPaymentButton({
       type="button"
       onClick={handlePayment}
       disabled={loading}
-      aria-label={`Pay with eSewa, amount NPR ${amount.toLocaleString()}`}
+      aria-label={`Pay with eSewa, amount Rs ${amount.toLocaleString()}`}
       className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
     >
       {loading ? (
@@ -101,7 +101,7 @@ export default function EsewaPaymentButton({
               aria-hidden
             />
           </span>
-          <span>Pay with eSewa — NPR {amount.toLocaleString()}</span>
+          <span>Pay with eSewa — Rs {amount.toLocaleString()}</span>
         </>
       )}
     </button>

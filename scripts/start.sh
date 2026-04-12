@@ -8,7 +8,11 @@ if [ -z "$DATABASE_URL" ]; then
   echo "⚠️  DATABASE_URL is not set — skipping migrations. Set this variable in Railway."
 else
   echo "📦 Running database migrations..."
-  prisma migrate deploy --schema=/app/prisma/schema.prisma || echo "⚠️  Migration failed — continuing startup anyway"
+  if [ -f "/app/prisma/schema.prisma" ]; then
+    prisma migrate deploy --schema=/app/prisma/schema.prisma
+  else
+    prisma migrate deploy
+  fi
 
   # Production admin (Railway): runs after migrate. Needs ADMIN_PASSWORD + AUTO_SEED_ADMIN true/1/yes.
   case "$AUTO_SEED_ADMIN" in
@@ -26,5 +30,11 @@ fi
 echo "✅ Startup complete!"
 echo "🎯 Starting Next.js application..."
 
-# Start the Next.js application
-exec node server.js
+# Standalone Docker image ships server.js at cwd; Nixpacks / local prod uses next start
+if [ -f "./server.js" ]; then
+  exec node ./server.js
+elif [ -f "/app/server.js" ]; then
+  exec node /app/server.js
+else
+  exec npx next start
+fi

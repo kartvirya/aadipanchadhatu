@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { sendTransactionalEmail } from "@/lib/email/mailer";
 import { z } from "zod";
+import { requireAdminJson } from "@/lib/auth/admin-api";
 
 const replySchema = z.object({
   message: z.string().min(3, "Reply message is too short"),
@@ -11,6 +12,9 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { id } = await params;
     const body = await request.json();

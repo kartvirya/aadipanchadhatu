@@ -222,7 +222,7 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
                   )}
                   {returnDetails.refundAmount && (
                     <p className="mt-1 text-sm">
-                      Refund Amount: Rs. {Number(returnDetails.refundAmount).toLocaleString()}
+                      Refund Amount: Rs {Number(returnDetails.refundAmount).toLocaleString()}
                     </p>
                   )}
                 </AlertDescription>
@@ -280,7 +280,7 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
                     <div>
                       <p className="text-sm font-medium">Total Amount</p>
                       <p className="text-xs font-semibold text-green-600">
-                        Rs. {Number(order.totalAmount).toLocaleString()}
+                        Rs {Number(order.totalAmount).toLocaleString()}
                       </p>
                     </div>
                   </div>
@@ -330,10 +330,10 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
                           )}
                           <div className="flex items-center justify-between mt-2">
                             <p className="text-sm">
-                              Rs. {Number(item.unitPrice).toLocaleString()} × {item.quantity}
+                              Rs {Number(item.unitPrice).toLocaleString()} × {item.quantity}
                             </p>
                             <p className="text-sm font-semibold">
-                              Rs. {Number(item.totalPrice).toLocaleString()}
+                              Rs {Number(item.totalPrice).toLocaleString()}
                             </p>
                           </div>
                         </div>
@@ -348,24 +348,24 @@ export default function OrderDetailsModal({ orderId, children }: OrderDetailsMod
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Subtotal:</span>
-                    <span>Rs. {Number(order.subtotal).toLocaleString()}</span>
+                    <span>Rs {Number(order.subtotal).toLocaleString()}</span>
                   </div>
                   {Number(order.shippingCost) > 0 && (
                     <div className="flex justify-between text-sm">
                       <span>Shipping:</span>
-                      <span>Rs. {Number(order.shippingCost).toLocaleString()}</span>
+                      <span>Rs {Number(order.shippingCost).toLocaleString()}</span>
                     </div>
                   )}
                   {Number(order.discountAmount) > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
                       <span>Discount:</span>
-                      <span>-Rs. {Number(order.discountAmount).toLocaleString()}</span>
+                      <span>-Rs {Number(order.discountAmount).toLocaleString()}</span>
                     </div>
                   )}
                   <Separator />
                   <div className="flex justify-between font-semibold">
                     <span>Total:</span>
-                    <span>Rs. {Number(order.totalAmount).toLocaleString()}</span>
+                    <span>Rs {Number(order.totalAmount).toLocaleString()}</span>
                   </div>
                 </div>
               </CardContent>

@@ -3,7 +3,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import Breadcrumb from "../Common/Breadcrumb";
 import Image from "next/image";
 import Link from "next/link";
-import Newsletter from "../Common/Newsletter";
 import RecentlyViewdItems from "./DynamicRecentlyViewd";
 import ProductReviews from "./ProductReviews";
 import AddReviewForm from "./AddReviewForm";
@@ -788,8 +787,6 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
           </section>
 
           <RecentlyViewdItems />
-
-          <Newsletter />
         </>
       )}
     </>

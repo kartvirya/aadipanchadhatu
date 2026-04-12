@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { z } from "zod";
+import { requireAdminJson } from "@/lib/auth/admin-api";
 
 // Comment management schema
 const updateCommentSchema = z.object({
@@ -9,6 +10,9 @@ const updateCommentSchema = z.object({
 
 // GET /api/v1/admin/comments - Get all comments for admin
 export async function GET(request: Request) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1");
@@ -66,6 +70,9 @@ export async function GET(request: Request) {
 
 // DELETE /api/v1/admin/comments - Bulk delete comments
 export async function DELETE(request: Request) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { ids } = await request.json();
 

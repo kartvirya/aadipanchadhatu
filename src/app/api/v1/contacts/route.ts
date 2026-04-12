@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { contactFormSchema } from "@/lib/validations/contact.schema";
+import { z } from "zod";
+import { requireAdminJson } from "@/lib/auth/admin-api";
 
 // POST /api/v1/contacts - Submit contact form
 export async function POST(request: Request) {
@@ -30,7 +32,7 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    if (error.name === "ZodError") {
+    if (error instanceof z.ZodError) {
       return NextResponse.json(
         {
           error: "Validation error",
@@ -52,6 +54,9 @@ export async function POST(request: Request) {
 
 // GET /api/v1/contacts - Get all contacts (for admin)
 export async function GET(request: Request) {
+  const auth = await requireAdminJson();
+  if (auth.ok === false) return auth.response;
+
   try {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1");
