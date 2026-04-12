@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Breadcrumb from "../Common/Breadcrumb";
-import { getPublicBankTransferDetails } from "@/lib/payment/bank-transfer-config";
-
 const OrderSuccess = () => {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("orderId");
@@ -66,62 +64,13 @@ const OrderSuccess = () => {
                   <p className="text-custom-sm text-dark mt-1">
                     <strong>Total:</strong> Rs {Number(order.totalAmount).toLocaleString()}
                   </p>
-                  {order.paymentMethod === "bank_transfer" && (
-                    <p className="text-custom-sm text-amber-800 mt-2">
-                      Payment status: <strong>Pending bank transfer</strong> — we will process your order
-                      after we receive your payment.
+                  {order.paymentMethod === "cod" && (
+                    <p className="text-custom-sm text-dark-2 mt-2">
+                      Payment: <strong>Cash on delivery</strong> — please have the order total ready when your
+                      delivery arrives.
                     </p>
                   )}
                 </div>
-
-                {order.paymentMethod === "bank_transfer" && (
-                  <div className="rounded-lg border border-gray-3 bg-white p-5">
-                    <h2 className="font-semibold text-dark mb-3">Pay by bank transfer</h2>
-                    <p className="text-custom-sm text-dark-2 mb-4">
-                      Use your order number <strong className="text-dark">{order.orderNumber}</strong> as the
-                      payment reference / remark so we can match your transfer.
-                    </p>
-                    {(() => {
-                      const bank = getPublicBankTransferDetails();
-                      if (!bank) {
-                        return (
-                          <p className="text-custom-sm text-dark-2">
-                            Bank account details are not configured on this site yet. Please contact us with
-                            your order number to complete payment.
-                          </p>
-                        );
-                      }
-                      return (
-                        <ul className="text-custom-sm text-dark space-y-2 font-mono">
-                          <li>
-                            <span className="text-dark-2 font-sans">Bank:</span> {bank.bankName}
-                          </li>
-                          <li>
-                            <span className="text-dark-2 font-sans">Account name:</span> {bank.accountName}
-                          </li>
-                          <li>
-                            <span className="text-dark-2 font-sans">Account number:</span>{" "}
-                            {bank.accountNumber}
-                          </li>
-                          {bank.branch ? (
-                            <li>
-                              <span className="text-dark-2 font-sans">Branch:</span> {bank.branch}
-                            </li>
-                          ) : null}
-                          {bank.swift ? (
-                            <li>
-                              <span className="text-dark-2 font-sans">SWIFT / BIC:</span> {bank.swift}
-                            </li>
-                          ) : null}
-                          <li className="pt-2 font-sans text-dark">
-                            <span className="text-dark-2">Amount to transfer:</span> Rs{" "}
-                            {Number(order.totalAmount).toLocaleString()}
-                          </li>
-                        </ul>
-                      );
-                    })()}
-                  </div>
-                )}
               </div>
             )}
             <div className="flex flex-wrap justify-center gap-4">

@@ -7,6 +7,7 @@ import {
   Github,
   Instagram,
   Linkedin,
+  Mail,
   MapPin,
   Phone,
   Share2,
@@ -24,12 +25,63 @@ interface ContentBlock {
   id: string;
   identifier: string;
   title: string;
-  content: string;
-  contentType: string;
+  content: unknown;
+  contentType?: string;
   isActive: boolean;
 }
 
 const iconClass = "h-5 w-5 shrink-0";
+
+/** External social URLs must include a scheme or the browser treats them as on-site paths. */
+function outboundHref(raw: unknown): string {
+  const u = String(raw ?? "").trim();
+  if (!u || u === "#") return "#";
+  if (u.startsWith("mailto:") || u.startsWith("tel:")) return u;
+  if (/^https?:\/\//i.test(u)) return u;
+  if (u.startsWith("//")) return `https:${u}`;
+  if (u.startsWith("/")) return u;
+  if (/^[a-z0-9][a-z0-9+.-]*:\/\//i.test(u)) return u;
+  // host… or www… without scheme
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(u)) return `https://${u}`;
+  return u;
+}
+
+/** CMS may store JSON string, object wrapper, or alternate keys (href, link). */
+function normalizeSocialLinksList(parsed: unknown): { name?: string; url: string; icon?: string }[] {
+  let v: unknown = parsed;
+  for (let i = 0; i < 3 && typeof v === "string"; i++) {
+    try {
+      v = JSON.parse(v as string);
+    } catch {
+      return [];
+    }
+  }
+  if (v == null) return [];
+  if (Array.isArray(v)) {
+    return v
+      .map((item) => {
+        if (!item || typeof item !== "object") return null;
+        const o = item as Record<string, unknown>;
+        const rawUrl = o.url ?? o.href ?? o.link ?? o.uri;
+        const url = outboundHref(rawUrl);
+        if (!url || url === "#") return null;
+        return {
+          name: o.name != null ? String(o.name) : undefined,
+          url,
+          icon: o.icon != null ? String(o.icon) : undefined,
+        };
+      })
+      .filter(Boolean) as { name?: string; url: string; icon?: string }[];
+  }
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (Array.isArray(o.links)) return normalizeSocialLinksList(o.links);
+    if (Array.isArray(o.social)) return normalizeSocialLinksList(o.social);
+    if (Array.isArray(o.items)) return normalizeSocialLinksList(o.items);
+    if (typeof o.raw === "string") return normalizeSocialLinksList(o.raw);
+  }
+  return [];
+}
 
 function SocialIcon({
   iconType,
@@ -92,17 +144,30 @@ const Footer = () => {
       try {
         setLoading(true);
 
-        const settingsResponse = await fetch("/api/v1/cms/settings?category=contact,social,general");
+        const settingsResponse = await fetch("/api/v1/cms/settings");
         const settingsData = await settingsResponse.json();
 
-        const contentResponse = await fetch("/api/v1/cms/content-blocks?position=footer");
+        const contentResponse = await fetch("/api/v1/cms/content-blocks");
         const contentData = await contentResponse.json();
 
-        if (settingsData.success) {
-          const settingsMap = settingsData.data.settings.reduce((acc: SiteSettings, setting: any) => {
-            acc[setting.key] = setting.value;
-            return acc;
-          }, {});
+        if (settingsData.success && settingsData.data?.settings) {
+          const raw = settingsData.data.settings;
+          let settingsMap: SiteSettings = {};
+          if (Array.isArray(raw)) {
+            settingsMap = (raw as { key: string; value: string }[]).reduce((acc, s) => {
+              acc[s.key] = s.value;
+              return acc;
+            }, {});
+          } else {
+            settingsMap = Object.fromEntries(
+              Object.entries(raw as Record<string, unknown>).map(([k, v]) => {
+                if (v !== null && typeof v === "object" && "value" in (v as { value: unknown })) {
+                  return [k, String((v as { value: string }).value)];
+                }
+                return [k, String(v)];
+              })
+            );
+          }
           setSettings(settingsMap);
         }
 
@@ -123,16 +188,25 @@ const Footer = () => {
     return settings[key] || defaultValue;
   };
 
+  /** Seed + admin use `contact_phone`; older templates used `company_phone`. */
+  const primaryPhone = getSetting("company_phone") || getSetting("contact_phone");
+  const secondaryPhone = getSetting("company_phone_2") || getSetting("contact_phone_2");
+
   const getContentBlock = (identifier: string): ContentBlock | null => {
     return contentBlocks.find((block) => block.identifier === identifier && block.isActive) || null;
   };
 
-  const parseJsonSafely = (jsonString: string, defaultValue: any = []) => {
-    try {
-      return JSON.parse(jsonString);
-    } catch {
-      return defaultValue;
+  const parseJsonSafely = (input: unknown, defaultValue: unknown = []) => {
+    if (input == null) return defaultValue;
+    if (typeof input === "object") return input;
+    if (typeof input === "string") {
+      try {
+        return JSON.parse(input);
+      } catch {
+        return defaultValue;
+      }
     }
+    return defaultValue;
   };
 
   const normalizeInternalLink = (url: string) => {
@@ -179,11 +253,12 @@ const Footer = () => {
 
   const socialLinksBlock = getContentBlock("footer-social-links");
   const socialLinks = socialLinksBlock
-    ? parseJsonSafely(socialLinksBlock.content, [])
-    : [
-        { name: "Facebook", url: "https://www.facebook.com/", icon: "facebook" },
-        { name: "Instagram", url: "https://www.instagram.com/", icon: "instagram" },
-      ];
+    ? normalizeSocialLinksList(parseJsonSafely(socialLinksBlock.content, []))
+    : normalizeSocialLinksList([
+        { name: "Facebook", url: "https://www.facebook.com/surajelectronicsnepal", icon: "facebook" },
+        { name: "Instagram", url: "https://www.instagram.com/sbvision", icon: "instagram" },
+        { name: "TikTok", url: "https://www.tiktok.com/@s.b.vision", icon: "tiktok" },
+      ]);
 
   const accountMenuBlock = getContentBlock("footer-account-menu");
   const accountMenu = accountMenuBlock
@@ -270,41 +345,72 @@ const Footer = () => {
                 </li>
               )}
 
-              {(getSetting("company_phone") || getSetting("company_phone_2")) && (
+              {getSetting("contact_email") && (
                 <li>
                   <a
-                    href={`tel:${getSetting("company_phone")}`}
+                    href={`mailto:${getSetting("contact_email")}`}
+                    className="flex items-start gap-3.5 text-[15px] leading-relaxed text-dark/80 hover:text-blue transition-colors"
+                  >
+                    <Mail className="h-5 w-5 shrink-0 text-blue mt-0.5" strokeWidth={1.75} aria-hidden />
+                    <span>{getSetting("contact_email")}</span>
+                  </a>
+                </li>
+              )}
+
+              {(primaryPhone || secondaryPhone) && (
+                <li>
+                  <a
+                    href={`tel:${(primaryPhone || secondaryPhone).replace(/\s/g, "")}`}
                     className="flex items-start gap-3.5 text-[15px] leading-relaxed text-dark/80 hover:text-blue transition-colors"
                   >
                     <Phone className="h-5 w-5 shrink-0 text-blue mt-0.5" strokeWidth={1.75} aria-hidden />
                     <span>
-                      {getSetting("company_phone")}
-                      {getSetting("company_phone_2") && (
+                      {primaryPhone}
+                      {secondaryPhone && (
                         <>
                           <br />
-                          {getSetting("company_phone_2")}
+                          {secondaryPhone}
                         </>
                       )}
                     </span>
                   </a>
                 </li>
               )}
+
+              {getSetting("business_hours") && (
+                <li className="flex gap-3.5 text-[15px] leading-relaxed text-dark/80">
+                  <span className="mt-0.5 shrink-0 text-xs font-semibold uppercase tracking-wide text-blue">
+                    Hours
+                  </span>
+                  <span>{getSetting("business_hours")}</span>
+                </li>
+              )}
             </ul>
 
             {socialLinks.length > 0 && (
               <div className="flex flex-wrap items-center gap-2.5 mt-8">
-                {socialLinks.map((social: any, index: number) => (
+                {socialLinks.map((social, index: number) => {
+                  const href = social.url;
+                  const internal = href.startsWith("/") && !href.startsWith("//");
+                  const special = /^(mailto|tel):/i.test(href);
+                  const newTab = !internal && !special && href !== "#";
+                  return (
                   <a
-                    key={index}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${social.name || "Social"} (opens in new tab)`}
+                    key={`${href}-${index}`}
+                    href={href}
+                    target={newTab ? "_blank" : undefined}
+                    rel={newTab ? "noopener noreferrer" : undefined}
+                    aria-label={
+                      newTab
+                        ? `${social.name || "Social"} (opens in new tab)`
+                        : social.name || "Social link"
+                    }
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-3 bg-white text-dark/70 shadow-1 transition-all duration-200 hover:border-blue hover:bg-blue/5 hover:text-blue"
                   >
                     <SocialIcon iconType={social.icon} social={social} />
                   </a>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

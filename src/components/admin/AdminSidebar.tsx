@@ -14,6 +14,7 @@ import {
   Settings,
   Star,
   Upload,
+  Mails,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ const menuItems = [
   { href: "/admin/comments", label: "Comments", icon: FileText },
   { href: "/admin/feedback", label: "Feedback", icon: FileText },
   { href: "/admin/contacts", label: "Contacts", icon: FileText },
+  { href: "/admin/newsletter-contacts", label: "Newsletter contacts", icon: Mails },
   { href: "/admin/testimonials", label: "Testimonials", icon: Star },
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },

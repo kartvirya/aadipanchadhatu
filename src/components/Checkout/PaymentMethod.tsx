@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { Building2 } from "lucide-react";
+import { Banknote } from "lucide-react";
 import { ESEWA_LOGO_SRC } from "@/lib/branding";
 
 interface PaymentMethodProps {
@@ -74,39 +74,39 @@ const PaymentMethod = ({ selectedMethod, onMethodChange }: PaymentMethodProps) =
           </label>
 
           <label
-            htmlFor="bank"
+            htmlFor="cod"
             className="flex cursor-pointer select-none items-center gap-4"
           >
             <div className="relative">
               <input
                 type="radio"
                 name="paymentMethod"
-                id="bank"
+                id="cod"
                 className="sr-only"
-                checked={payment === "bank"}
-                onChange={() => handlePaymentChange("bank")}
+                checked={payment === "cod"}
+                onChange={() => handlePaymentChange("cod")}
               />
               <div
                 className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                  payment === "bank" ? "border-4 border-blue" : "border border-gray-4"
+                  payment === "cod" ? "border-4 border-blue" : "border border-gray-4"
                 }`}
               />
             </div>
             <div
               className={`rounded-md border-[0.5px] py-3.5 px-5 ease-out duration-200 hover:bg-gray-2 hover:border-transparent hover:shadow-none min-w-[240px] flex-1 ${
-                payment === "bank"
+                payment === "cod"
                   ? "border-transparent bg-gray-2"
                   : " border-gray-4 shadow-1"
               }`}
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-gray-3 text-dark">
-                  <Building2 className="h-5 w-5" aria-hidden />
+                  <Banknote className="h-5 w-5" aria-hidden />
                 </div>
                 <div>
-                  <p className="font-medium text-dark">Bank transfer</p>
+                  <p className="font-medium text-dark">Cash on delivery</p>
                   <p className="text-custom-xs text-dark-4 mt-0.5">
-                    Transfer the total from your bank; we confirm and process your order
+                    Pay with cash when your order is delivered
                   </p>
                 </div>
               </div>

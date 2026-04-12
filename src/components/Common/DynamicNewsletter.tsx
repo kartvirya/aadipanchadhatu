@@ -6,8 +6,8 @@ interface ContentBlock {
   id: string;
   identifier: string;
   title: string;
-  content: string;
-  contentType: string;
+  content: unknown;
+  contentType?: string;
   isActive: boolean;
 }
 
@@ -27,8 +27,10 @@ function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVarian
         const response = await fetch("/api/v1/cms/content-blocks?identifier=newsletter-section");
         const data = await response.json();
 
-        if (data.success && data.data.contentBlocks.length > 0) {
-          setContent(data.data.contentBlocks[0]);
+        if (data.success && data.data?.contentBlock) {
+          setContent(data.data.contentBlock as ContentBlock);
+        } else if (data.success && Array.isArray(data.data?.contentBlocks) && data.data.contentBlocks.length > 0) {
+          setContent(data.data.contentBlocks[0] as ContentBlock);
         }
       } catch (error) {
         console.error("Error fetching newsletter content:", error);
@@ -51,16 +53,22 @@ function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVarian
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: email.trim() }),
       });
 
-      const data = await response.json();
+      const payload = await response.json();
 
-      if (data.success) {
-        setMessage("Successfully subscribed to newsletter!");
+      if (payload.success) {
+        setMessage(
+          typeof payload.message === "string" && payload.message.trim()
+            ? payload.message
+            : "Thanks — you're on the list."
+        );
         setEmail("");
       } else {
-        setMessage(data.message || "Failed to subscribe");
+        setMessage(
+          typeof payload.message === "string" ? payload.message : "Something went wrong. Please try again."
+        );
       }
     } catch (error) {
       setMessage("Failed to subscribe. Please try again.");
@@ -69,12 +77,41 @@ function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVarian
     }
   };
 
-  const getContentData = () => {
-    if (content?.contentType === "json") {
+  const getContentData = (): Record<string, string> => {
+    const c = content?.content;
+    if (c == null) return {};
+    if (typeof c === "object" && !Array.isArray(c)) {
+      const o = c as Record<string, unknown>;
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(o)) {
+        if (v != null && typeof v !== "object") out[k] = String(v);
+      }
+      return out;
+    }
+    if (typeof c === "string") {
+      if (content?.contentType === "json") {
+        try {
+          const parsed = JSON.parse(c) as Record<string, unknown>;
+          const out: Record<string, string> = {};
+          for (const [k, v] of Object.entries(parsed)) {
+            if (v != null && typeof v !== "object") out[k] = String(v);
+          }
+          return out;
+        } catch {
+          return {};
+        }
+      }
       try {
-        return JSON.parse(content.content);
+        const parsed = JSON.parse(c) as Record<string, unknown>;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const out: Record<string, string> = {};
+          for (const [k, v] of Object.entries(parsed)) {
+            if (v != null && typeof v !== "object") out[k] = String(v);
+          }
+          return out;
+        }
       } catch {
-        return {};
+        return { description: c };
       }
     }
     return {};
@@ -88,7 +125,12 @@ function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVarian
 
   const title = contentData.title || content?.title || defaultTitle;
   const description =
-    contentData.description || content?.content || defaultDescription;
+    contentData.description ||
+    (typeof content?.content === "string" ? content.content : "") ||
+    defaultDescription;
+
+  const successTone = (msg: string) =>
+    /subscrib|saved|list|confirm|check your email|thanks/i.test(msg) && !/already|invalid|fail/i.test(msg);
 
   if (loading) {
     if (variant === "footer") {
@@ -138,7 +180,9 @@ function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVarian
             </button>
             {message && (
               <p
-                className={`text-[11px] leading-tight ${message.includes("Success") ? "text-green-200" : "text-red-200"}`}
+                className={`text-[11px] leading-tight ${
+                  successTone(message) ? "text-green-200" : "text-red-200"
+                }`}
               >
                 {message}
               </p>
@@ -194,7 +238,9 @@ function DynamicNewsletter({ variant = "default" }: { variant?: NewsletterVarian
 
                 {message && (
                   <p
-                    className={`mt-3 text-sm ${message.includes("Success") ? "text-green-600" : "text-red-600"}`}
+                    className={`mt-3 text-sm ${
+                      successTone(message) ? "text-green-600" : "text-red-600"
+                    }`}
                   >
                     {message}
                   </p>

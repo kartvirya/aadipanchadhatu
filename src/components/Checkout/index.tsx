@@ -144,7 +144,7 @@ const Checkout = () => {
       billingAddress = { ...billingAddress, ...fill };
     }
 
-    const apiPaymentMethod = paymentMethod === "bank" ? "bank_transfer" : "esewa";
+    const apiPaymentMethod = paymentMethod === "cod" ? "cod" : "esewa";
 
     setIsProcessing(true);
 
@@ -202,6 +202,7 @@ const Checkout = () => {
       if (apiPaymentMethod === "esewa") {
         await initiateEsewaPayment(orderId);
       } else {
+        // COD (and any non-eSewa): order created; show confirmation
         window.location.href = `/order-success?orderId=${encodeURIComponent(orderId)}`;
       }
     } catch (error) {
@@ -329,7 +330,7 @@ const Checkout = () => {
                   onApplyCoupon={setDiscount}
                   onCouponCodeChange={setCouponCode}
                 />
-                <ShippingMethod />
+                <ShippingMethod shippingFeeRs={shippingFee} />
                 <PaymentMethod selectedMethod={paymentMethod} onMethodChange={setPaymentMethod} />
 
                 <button

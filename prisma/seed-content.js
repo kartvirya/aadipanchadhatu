@@ -28,6 +28,13 @@ async function seedContentManagement(prismaInstance) {
     // Newsletter Settings
     { key: 'newsletter_title', value: "Don't Miss Out Latest Trends & Offers", type: 'text', group: 'newsletter', isPublic: true },
     { key: 'newsletter_description', value: 'Register to receive news about the latest offers & discount codes', type: 'text', group: 'newsletter', isPublic: true },
+
+    // Footer (DynamicFooter reads public settings + content blocks)
+    { key: 'copyright_text', value: 'SB Vision. All rights reserved', type: 'text', group: 'general', isPublic: true },
+    { key: 'contact_section_title', value: 'Help & Support', type: 'text', group: 'general', isPublic: true },
+    { key: 'account_menu_title', value: 'Account', type: 'text', group: 'general', isPublic: true },
+    { key: 'quick_links_title', value: 'Quick links', type: 'text', group: 'general', isPublic: true },
+    { key: 'payment_methods_title', value: 'We accept', type: 'text', group: 'general', isPublic: true },
   ];
 
   for (const setting of settings) {
@@ -71,8 +78,6 @@ async function seedContentManagement(prismaInstance) {
       linkUrl: '/shop-with-sidebar?category=mobile',
       buttonText: 'Shop Now',
       position: 'side',
-      salePrice: '699',
-      originalPrice: '999',
       isActive: true,
       displayOrder: 2,
     },
@@ -85,8 +90,6 @@ async function seedContentManagement(prismaInstance) {
       linkUrl: '/shop-with-sidebar?category=audio',
       buttonText: 'Shop Now',
       position: 'side',
-      salePrice: '699',
-      originalPrice: '999',
       isActive: true,
       displayOrder: 3,
     },
@@ -229,12 +232,64 @@ async function seedContentManagement(prismaInstance) {
       },
       isActive: true,
     },
+    {
+      identifier: 'footer-social-links',
+      title: 'Footer social links',
+      content: [
+        { name: 'Facebook', url: 'https://www.facebook.com/SurajElectronicsNepal', icon: 'facebook' },
+        { name: 'Instagram', url: 'https://instagram.com/sbvision', icon: 'instagram' },
+        { name: 'Twitter', url: 'https://twitter.com/sbvision', icon: 'twitter' },
+      ],
+      metadata: {},
+      isActive: true,
+    },
+    {
+      identifier: 'footer-account-menu',
+      title: 'Footer account links',
+      content: [
+        { name: 'My Account', url: '/my-account' },
+        { name: 'Login / Register', url: '/signin' },
+        { name: 'Cart', url: '/cart' },
+        { name: 'Wishlist', url: '/wishlist' },
+        { name: 'Shop', url: '/shop-with-sidebar' },
+      ],
+      metadata: {},
+      isActive: true,
+    },
+    {
+      identifier: 'footer-quick-links',
+      title: 'Footer quick links',
+      content: [
+        { name: 'About Us', url: '/about' },
+        { name: 'Privacy Policy', url: '/privacy-policy' },
+        { name: 'Refund Policy', url: '/refund-policy' },
+        { name: 'Terms of Use', url: '/terms-of-use' },
+        { name: 'Blog', url: '/blogs/blog-grid' },
+        { name: "FAQ's", url: '/faq' },
+        { name: 'Contact', url: '/contact' },
+      ],
+      metadata: {},
+      isActive: true,
+    },
+    {
+      identifier: 'footer-payment-methods',
+      title: 'Footer payment methods',
+      content: [{ name: 'eSewa', image: '/images/esewa.png', width: 140, height: 44 }],
+      metadata: {},
+      isActive: true,
+    },
   ];
 
   for (const block of contentBlocks) {
     await prisma.contentBlock.upsert({
       where: { identifier: block.identifier },
-      update: {},
+      update: {
+        title: block.title,
+        content: block.content,
+        metadata: block.metadata ?? {},
+        isActive: block.isActive,
+        ...(block.imageUrl ? { imageUrl: block.imageUrl } : {}),
+      },
       create: block,
     });
   }

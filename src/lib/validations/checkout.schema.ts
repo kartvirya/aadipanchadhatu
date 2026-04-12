@@ -16,7 +16,7 @@ export const addressSchema = z.object({
 export const createOrderSchema = z.object({
   shippingAddress: addressSchema,
   billingAddress: addressSchema,
-  paymentMethod: z.enum(["esewa", "cod", "bank_transfer"], {
+  paymentMethod: z.enum(["esewa", "cod"], {
     required_error: "Payment method is required",
   }),
   shippingMethod: z.enum(["standard", "express"]).default("standard"),
@@ -37,7 +37,7 @@ export const applyCouponSchema = z.object({
 
 export const paymentInitiateSchema = z.object({
   orderId: z.string().uuid("Invalid order ID"),
-  paymentMethod: z.enum(["esewa", "cod", "bank_transfer"]),
+  paymentMethod: z.enum(["esewa", "cod"]),
   returnUrl: z.string().url().optional(),
   failureUrl: z.string().url().optional(),
 });

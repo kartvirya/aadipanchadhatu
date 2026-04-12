@@ -20,7 +20,7 @@ import { orderAddressSchema } from "@/lib/validations/order.schema";
 const createOrderSchema = z.object({
   shippingAddress: orderAddressSchema,
   billingAddress: orderAddressSchema,
-  paymentMethod: z.enum(["esewa", "cod", "bank_transfer"]),
+  paymentMethod: z.enum(["esewa", "cod"]),
   couponCode: z.string().optional(),
   notes: z.string().optional(),
 });
