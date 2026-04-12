@@ -5,4 +5,5 @@
   # Using Dockerfile - no separate build command needed
 
 [deploy]
+  # Matches Docker: ./start.sh at /app. Nixpacks can use `sh scripts/start.sh` if you disable Dockerfile.
   startCommand = "./start.sh"
