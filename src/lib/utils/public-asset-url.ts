@@ -5,7 +5,10 @@
  */
 export function normalizeStoreAssetUrl(url: string | null | undefined): string | undefined {
   if (!url?.trim()) return undefined;
-  const t = url.trim();
+  let t = url.trim();
+  if (t.startsWith("//")) {
+    t = `https:${t}`;
+  }
   if (t.startsWith("/")) return t;
   try {
     const u = new URL(t);

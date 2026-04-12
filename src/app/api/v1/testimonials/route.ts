@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/client';
 import { successResponse, errorResponse } from '@/lib/utils/api-response';
 
@@ -48,24 +48,19 @@ export async function GET(request: NextRequest) {
 
     const totalPages = Math.ceil(total / limit);
 
-    return NextResponse.json(
-      successResponse({
-        testimonials,
-        pagination: {
-          total,
-          page,
-          limit,
-          totalPages,
-          hasNextPage: page < totalPages,
-          hasPreviousPage: page > 1,
-        },
-      })
-    );
+    return successResponse({
+      testimonials,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    });
   } catch (error: any) {
     console.error('Get testimonials error:', error);
-    return NextResponse.json(
-      errorResponse(error.message || 'Failed to fetch testimonials'),
-      { status: 500 }
-    );
+    return errorResponse(error.message || 'Failed to fetch testimonials', 500);
   }
 }

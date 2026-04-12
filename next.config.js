@@ -3,8 +3,11 @@ const nextConfig = {
   // Enable standalone output for Docker optimization
   output: 'standalone',
 
-  // Optimize images
   images: {
+    // Default optimizer fetches each URL server-side; on Railway that often 400s for
+    // same-origin /api/v1/files, /uploads, and some /public assets, and 403s for
+    // hosts (e.g. stock CDNs) that block non-browser requests. Serve src directly.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
