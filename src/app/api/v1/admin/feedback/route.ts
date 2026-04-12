@@ -2,6 +2,14 @@ import { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth/utils";
 import { prisma } from "@/lib/db/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
+import { z } from "zod";
+
+const feedbackListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.string().max(32).optional(),
+  productId: z.string().max(128).optional(),
+});
 
 // GET /api/v1/admin/feedback - List all feedback with filters
 export async function GET(request: NextRequest) {
@@ -9,10 +17,13 @@ export async function GET(request: NextRequest) {
     await requireAdmin();
 
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
-    const status = searchParams.get("status"); // pending, approved, rejected
-    const productId = searchParams.get("productId");
+    const parsed = feedbackListQuerySchema.safeParse(
+      Object.fromEntries(searchParams.entries())
+    );
+    if (!parsed.success) {
+      return errorResponse("Invalid query parameters", 400);
+    }
+    const { page, limit, status, productId } = parsed.data;
 
     const skip = (page - 1) * limit;
 
