@@ -13,7 +13,7 @@ const createBannerSchema = z.object({
   imageUrl: z.string().min(1, 'Image URL is required'),
   linkUrl: z.string().optional(),
   buttonText: z.string().optional(),
-  position: z.enum(['left', 'center', 'right', 'main', 'side']).default('center'),
+  position: z.enum(['left', 'center', 'right', 'main', 'side']).default('main'),
   salePrice: z.string().optional(),
   originalPrice: z.string().optional(),
   isActive: z.boolean().default(true),

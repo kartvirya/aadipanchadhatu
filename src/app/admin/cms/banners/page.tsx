@@ -70,7 +70,7 @@ const initialForm: BannerForm = {
   imageUrl: "",
   linkUrl: "",
   buttonText: "",
-  position: "center",
+  position: "main",
   displayOrder: 1,
   isActive: true,
 };

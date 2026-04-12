@@ -34,7 +34,8 @@ const Hero = () => {
     fetchBanners();
   }, []);
 
-  const mainBanners = banners.filter((b) => b.position === "main");
+  // Carousel: main slot + legacy positions (admin/API default is often "center", not "main")
+  const mainBanners = banners.filter((b) => b.position !== "side");
   const sideOrdered = banners.filter((b) => b.position === "side");
   const side1 = sideOrdered[0] ?? null;
   const side2 = sideOrdered[1] ?? null;
