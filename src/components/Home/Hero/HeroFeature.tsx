@@ -27,10 +27,10 @@ const featureData = [
 const HeroFeature = () => {
   return (
     <div className="max-w-[1060px] w-full mx-auto px-4 sm:px-8 xl:px-0">
-      <div className="flex flex-wrap items-center gap-7.5 xl:gap-12.5 mt-10">
+      <div className="mt-10 grid grid-cols-1 gap-7.5 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4 lg:gap-6 xl:gap-12.5">
         {featureData.map((item, key) => (
-          <div className="flex items-center gap-4" key={key}>
-            <Image src={item.img} alt="icons" width={40} height={41} />
+          <div className="flex min-w-0 items-center gap-4" key={key}>
+            <Image src={item.img} alt="" width={40} height={41} aria-hidden />
 
             <div>
               <h3 className="font-medium text-lg text-dark">{item.title}</h3>
