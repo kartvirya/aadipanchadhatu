@@ -11,7 +11,7 @@ import {
   resolveVariantIdForOrderItem,
 } from "@/lib/services/inventory.service";
 import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
-import { shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
+import { DEFAULT_SHIPPING_FEE_RS, shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
@@ -20,7 +20,7 @@ import { orderAddressSchema } from "@/lib/validations/order.schema";
 const createOrderSchema = z.object({
   shippingAddress: orderAddressSchema,
   billingAddress: orderAddressSchema,
-  paymentMethod: z.enum(["esewa", "cod"]),
+  paymentMethod: z.enum(["esewa", "cod", "bank_transfer"]),
   couponCode: z.string().optional(),
   notes: z.string().optional(),
 });
@@ -98,7 +98,9 @@ export async function POST(request: NextRequest) {
         .map((item) => ({
           productId: item.productId,
           freeShipping: shipMap.get(item.productId) ?? false,
-        }))
+        })),
+      DEFAULT_SHIPPING_FEE_RS,
+      validatedData.shippingAddress
     );
     
     // Apply coupon if provided

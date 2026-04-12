@@ -3,7 +3,11 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { selectCartItems, selectTotalPrice, removeAllItemsFromCart } from "@/redux/features/cart-slice";
 import { syncCartFromServer, clearServerCart } from "@/lib/cart/sync-client";
-import { shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
+import {
+  DEFAULT_SHIPPING_FEE_RS,
+  shippingFeeForCartLines,
+  WAREHOUSE_FREE_DELIVERY_RADIUS_KM,
+} from "@/lib/shipping/order-shipping";
 import Breadcrumb from "../Common/Breadcrumb";
 import Login from "./Login";
 import Shipping from "./Shipping";
@@ -20,19 +24,49 @@ const Checkout = () => {
     syncCartFromServer(dispatch);
   }, [dispatch]);
   const cartTotal = useSelector(selectTotalPrice);
+
+  /** Map pin from billing (preferred for delivery address). */
+  const [mapDeliveryCoords, setMapDeliveryCoords] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  /** Browser geolocation when the user allows it (fallback if map has no pin). */
+  const [browserCoords, setBrowserCoords] = useState<{ lat: number; lng: number } | null>(null);
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setBrowserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      () => {
+        /* denied or unavailable — checkout still works with map pin or no coords */
+      },
+      { enableHighAccuracy: false, maximumAge: 300_000, timeout: 12_000 }
+    );
+  }, []);
+
+  const coordsForShipping =
+    mapDeliveryCoords ??
+    (browserCoords
+      ? { latitude: browserCoords.lat, longitude: browserCoords.lng }
+      : undefined);
+
   const shippingFee = useMemo(
     () =>
       shippingFeeForCartLines(
         cartItems.map((item) => ({
           productId: String(item.id),
           freeShipping: item.freeShipping === true,
-        }))
+        })),
+        DEFAULT_SHIPPING_FEE_RS,
+        coordsForShipping
       ),
-    [cartItems]
+    [cartItems, coordsForShipping]
   );
   const [discount, setDiscount] = useState(0);
   const [couponCode, setCouponCode] = useState<string>("");
-  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [paymentMethod, setPaymentMethod] = useState("esewa");
   const [isProcessing, setIsProcessing] = useState(false);
 
   const subtotal = cartTotal;
@@ -96,10 +130,21 @@ const Checkout = () => {
     if (cartItems.length === 0) return;
 
     const form = e.currentTarget;
-    const billingAddress = buildAddressFromForm(form);
-    const shippingAddress = buildAddressFromForm(form); // Same as billing for now
+    let billingAddress = buildAddressFromForm(form);
+    let shippingAddress = buildAddressFromForm(form);
+    if (
+      (shippingAddress.latitude == null || shippingAddress.longitude == null) &&
+      browserCoords
+    ) {
+      const fill = {
+        latitude: browserCoords.lat,
+        longitude: browserCoords.lng,
+      };
+      shippingAddress = { ...shippingAddress, ...fill };
+      billingAddress = { ...billingAddress, ...fill };
+    }
 
-    const apiPaymentMethod = paymentMethod === "cash" ? "cod" : paymentMethod;
+    const apiPaymentMethod = paymentMethod === "bank" ? "bank_transfer" : "esewa";
 
     setIsProcessing(true);
 
@@ -113,7 +158,16 @@ const Checkout = () => {
         shippingAddress,
         billingAddress,
         paymentMethod: apiPaymentMethod,
-        shippingCost: shippingFee,
+        shippingCost: shippingFeeForCartLines(
+          cartItems.map((item) => ({
+            productId: String(item.id),
+            freeShipping: item.freeShipping === true,
+          })),
+          DEFAULT_SHIPPING_FEE_RS,
+          shippingAddress.latitude != null && shippingAddress.longitude != null
+            ? { latitude: shippingAddress.latitude, longitude: shippingAddress.longitude }
+            : undefined
+        ),
         couponCode: couponCode || undefined,
         notes: (form.elements.namedItem("notes") as HTMLTextAreaElement)?.value?.trim() || undefined,
       };
@@ -148,7 +202,7 @@ const Checkout = () => {
       if (apiPaymentMethod === "esewa") {
         await initiateEsewaPayment(orderId);
       } else {
-        window.location.href = `/order-success?orderId=${orderId}`;
+        window.location.href = `/order-success?orderId=${encodeURIComponent(orderId)}`;
       }
     } catch (error) {
       console.error("Checkout error:", error);
@@ -166,7 +220,7 @@ const Checkout = () => {
             <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-11">
               <div className="lg:max-w-[670px] w-full">
                 <Login />
-                <Billing />
+                <Billing onDeliveryCoordinatesChange={setMapDeliveryCoords} />
                 <Shipping />
                 <div className="bg-white shadow-1 rounded-[10px] p-4 sm:p-8.5 mt-7.5">
                   <div>
@@ -232,6 +286,14 @@ const Checkout = () => {
                         <div className="flex items-center justify-between py-5 border-b border-gray-3">
                           <div>
                             <p className="text-dark">Shipping Fee</p>
+                            {cartItems.length > 0 &&
+                              cartItems.every((i) => i.freeShipping === true) &&
+                              coordsForShipping && (
+                                <p className="text-xs text-dark-4 mt-1 max-w-[280px]">
+                                  Free-shipping items: no delivery fee within {WAREHOUSE_FREE_DELIVERY_RADIUS_KM}{" "}
+                                  km of our store when we have your location.
+                                </p>
+                              )}
                           </div>
                           <div>
                             <p className="text-dark text-right">

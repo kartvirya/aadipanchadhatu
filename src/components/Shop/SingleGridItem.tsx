@@ -16,6 +16,7 @@ import {
   ProductCardRating,
   getProductReviewCount,
 } from "@/components/Common/ProductCardRating";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const SingleGridItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext();
@@ -73,6 +74,7 @@ const SingleGridItem = ({ item }: { item: Product }) => {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
           className="object-contain object-center p-3"
         />
+        <ProductImageWatermark />
 
         <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
           <button

@@ -16,6 +16,7 @@ import {
   ProductCardRating,
   getProductReviewCount,
 } from "@/components/Common/ProductCardRating";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const SingleItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext();
@@ -97,6 +98,7 @@ const SingleItem = ({ item }: { item: Product }) => {
             sizes="280px"
             className="object-contain object-center p-3"
           />
+          <ProductImageWatermark />
         </div>
 
         <div className="absolute right-0 bottom-0 translate-x-full u-w-full flex flex-col gap-2 p-5.5 ease-linear duration-300 group-hover:translate-x-0">

@@ -17,6 +17,7 @@ import {
   ProductCardRating,
   getProductReviewCount,
 } from "@/components/Common/ProductCardRating";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 function excerptFromProduct(product: Partial<Product>, maxLen = 260): string {
   const raw = product.shortDescription || product.description || "";
@@ -247,12 +248,15 @@ const QuickViewModal = () => {
                     </button>
 
                     {galleryImages[activePreview] && (
-                      <Image
-                        src={galleryImages[activePreview]}
-                        alt={product.title || "Product"}
-                        width={400}
-                        height={400}
-                      />
+                      <div className="relative inline-block">
+                        <Image
+                          src={galleryImages[activePreview]}
+                          alt={product.title || "Product"}
+                          width={400}
+                          height={400}
+                        />
+                        <ProductImageWatermark size="lg" />
+                      </div>
                     )}
                   </div>
                 </div>

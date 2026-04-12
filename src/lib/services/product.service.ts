@@ -255,6 +255,48 @@ export async function getProducts(
   return getPaginationResponse(enriched, total, pageNum, limitNum);
 }
 
+/** Max IDs returned in one "select all matching" admin request (avoids huge payloads). */
+export const ADMIN_PRODUCT_BULK_SELECT_CAP = 15_000;
+
+/**
+ * All product IDs matching the same filters as the admin list (for bulk select across pages).
+ */
+export async function getAdminProductSelectionIds(filters: ProductFilters = {}) {
+  const where: Prisma.ProductWhereInput = {
+    ...buildProductListingWhere(filters),
+    ...(filters.hasPaidSales && {
+      orderItems: {
+        some: {
+          order: paidOrderForSales,
+        },
+      },
+    }),
+  };
+
+  const total = await prisma.product.count({ where });
+
+  let orderBy: Prisma.ProductOrderByWithRelationInput = { createdAt: "desc" };
+  if (filters.sortBy && filters.sortBy !== "soldCount") {
+    const sortOrder = filters.sortOrder || "desc";
+    orderBy = { [filters.sortBy]: sortOrder } as Prisma.ProductOrderByWithRelationInput;
+  }
+
+  const rows = await prisma.product.findMany({
+    where,
+    select: { id: true },
+    orderBy,
+    take: ADMIN_PRODUCT_BULK_SELECT_CAP,
+  });
+
+  const ids = rows.map((r) => r.id);
+  return {
+    ids,
+    total,
+    truncated: total > ids.length,
+    cap: ADMIN_PRODUCT_BULK_SELECT_CAP,
+  };
+}
+
 export async function getProductById(id: string) {
   return prisma.product.findUnique({
     where: { id },

@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
 import Image from "next/image";
 import Link from "next/link";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 import { syncCartFromServer } from "@/lib/cart/sync-client";
 
 const SingleItem = ({ item }: { item: any }) => {
@@ -29,6 +30,7 @@ const SingleItem = ({ item }: { item: any }) => {
       <div className="w-full flex items-center gap-6">
         <div className="flex items-center justify-center rounded-[10px] bg-gray-3 max-w-[90px] w-full h-22.5 relative overflow-hidden">
           <Image src={thumb} alt="product" width={100} height={100} />
+          <ProductImageWatermark size="xs" />
         </div>
 
         <div>

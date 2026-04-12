@@ -16,6 +16,7 @@ import {
   ProductCardRating,
   getProductReviewCount,
 } from "@/components/Common/ProductCardRating";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const ProductItem = ({ item }: { item: Product }) => {
   const router = useRouter();
@@ -72,9 +73,10 @@ const ProductItem = ({ item }: { item: Product }) => {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 280px"
           className="object-contain object-center p-3"
         />
+        <ProductImageWatermark />
 
         {item.offerBadge ? (
-          <span className="absolute top-3 left-3 z-[1] rounded-md bg-blue px-2.5 py-1 text-xs font-medium text-white shadow-1 max-w-[85%] truncate">
+          <span className="absolute top-3 left-3 z-[4] rounded-md bg-blue px-2.5 py-1 text-xs font-medium text-white shadow-1 max-w-[85%] truncate">
             {item.offerBadge}
           </span>
         ) : null}

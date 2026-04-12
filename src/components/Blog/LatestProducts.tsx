@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const LatestProducts = ({ products }) => {
   return (
@@ -20,8 +21,9 @@ const LatestProducts = ({ products }) => {
               : "/shop-with-sidebar";
             return (
               <div className="flex items-center gap-6" key={product.id || key}>
-                <div className="flex items-center justify-center rounded-[10px] bg-gray-3 max-w-[90px] w-full h-22.5 overflow-hidden">
+                <div className="relative flex items-center justify-center rounded-[10px] bg-gray-3 max-w-[90px] w-full h-22.5 overflow-hidden">
                   <Image src={imgUrl} alt={product.title || "product"} width={74} height={74} className="object-cover" />
+                  <ProductImageWatermark size="xs" />
                 </div>
 
                 <div>

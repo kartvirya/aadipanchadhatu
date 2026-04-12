@@ -6,6 +6,7 @@ import "swiper/css";
 import Image from "next/image";
 
 import { usePreviewSlider } from "@/app/context/PreviewSliderContext";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 import { useAppSelector } from "@/redux/store";
 
 const PreviewSliderModal = () => {
@@ -101,8 +102,12 @@ const PreviewSliderModal = () => {
       <Swiper ref={sliderRef} slidesPerView={1} spaceBetween={20}>
         {(previewImages.length ? previewImages : ["/images/products/placeholder.png"]).map((img: string, idx: number) => (
           <SwiperSlide key={`${img}-${idx}`}>
-            <div className="flex justify-center items-center">
+            <div className="relative flex justify-center items-center">
               <Image src={img} alt={"product image"} width={450} height={450} />
+              <ProductImageWatermark
+                size="lg"
+                className="!bottom-6 !right-4 sm:!bottom-4 sm:!right-10"
+              />
             </div>
           </SwiperSlide>
         ))}

@@ -3,10 +3,11 @@ import { prisma } from "@/lib/db/client";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { z } from "zod";
 import { createEsewaPaymentRequest, getEsewaPaymentUrl } from "@/lib/integrations/esewa/client";
+import { getPublicBankTransferDetails } from "@/lib/payment/bank-transfer-config";
 
 const paymentInitiateSchema = z.object({
   orderId: z.string().uuid(),
-  paymentMethod: z.enum(["esewa", "cod"]),
+  paymentMethod: z.enum(["esewa", "cod", "bank_transfer"]),
   returnUrl: z.string().url().optional(),
   failureUrl: z.string().url().optional(),
 });
@@ -86,6 +87,22 @@ export async function POST(request: NextRequest) {
         orderNumber: order.orderNumber,
         amount: order.totalAmount,
         message: "Redirect to eSewa for payment",
+      });
+    }
+
+    if (paymentMethod === "bank_transfer") {
+      await prisma.order.update({
+        where: { id: orderId },
+        data: { paymentMethod: "bank_transfer" },
+      });
+
+      return successResponse({
+        paymentGateway: "bank_transfer",
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        amount: order.totalAmount,
+        bankDetails: getPublicBankTransferDetails(),
+        message: "Complete payment via bank transfer using the details provided",
       });
     }
 

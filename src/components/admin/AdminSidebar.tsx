@@ -13,12 +13,14 @@ import {
   Users,
   Settings,
   Star,
+  Upload,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const menuItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/products/import", label: "Import CSV", icon: Upload },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/inventory", label: "Inventory", icon: Warehouse },
   { href: "/admin/blogs", label: "Blogs", icon: FileText },

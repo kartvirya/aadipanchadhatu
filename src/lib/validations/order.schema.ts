@@ -16,7 +16,7 @@ export const orderAddressSchema = z.object({
 export const createOrderSchema = z.object({
   shippingAddress: orderAddressSchema,
   billingAddress: orderAddressSchema,
-  paymentMethod: z.enum(["esewa", "cod"]),
+  paymentMethod: z.enum(["esewa", "cod", "bank_transfer"]),
   shippingCost: z.number().min(0).optional(),
   notes: z.string().optional(),
   couponCode: z.string().optional(),

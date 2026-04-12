@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 
 import Image from "next/image";
 import Link from "next/link";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 import {
   addProductToServerCart,
   syncCartFromServer,
@@ -86,6 +87,7 @@ const SingleItem = ({
                 width={200}
                 height={200}
               />
+              <ProductImageWatermark size="xs" />
             </div>
 
             <div>

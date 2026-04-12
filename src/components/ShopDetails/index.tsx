@@ -19,6 +19,7 @@ import {
   syncCartFromServer,
 } from "@/lib/cart/sync-client";
 import SafeHtml from "@/components/Common/SafeHtml";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 type ShopDetailsProps = { slug?: string };
 
@@ -291,7 +292,7 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
               <div className="flex flex-col lg:flex-row gap-7.5 xl:gap-17.5">
                 <div className="lg:max-w-[570px] w-full">
                   <div className="lg:min-h-[512px] rounded-lg shadow-1 bg-gray-2 p-4 sm:p-7.5 relative flex items-center justify-center">
-                    <div>
+                    <div className="relative">
                       <button
                         onClick={handlePreviewSlider}
                         aria-label="button for zoom"
@@ -315,12 +316,15 @@ const ShopDetails = ({ slug }: ShopDetailsProps) => {
                       </button>
 
                       {product.imgs?.previews?.[previewImg] && (
-                        <Image
-                          src={product.imgs.previews[previewImg]}
-                          alt="products-details"
-                          width={400}
-                          height={400}
-                        />
+                        <div className="relative inline-block">
+                          <Image
+                            src={product.imgs.previews[previewImg]}
+                            alt="products-details"
+                            width={400}
+                            height={400}
+                          />
+                          <ProductImageWatermark size="lg" />
+                        </div>
                       )}
                     </div>
                   </div>

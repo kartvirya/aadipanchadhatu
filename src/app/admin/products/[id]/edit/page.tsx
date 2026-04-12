@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ImageDropzone from "@/components/admin/ImageDropzone";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 import ProductVariants from "@/components/admin/ProductVariants";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import { ArrowLeft, Save, Trash2 } from "lucide-react";
@@ -660,23 +661,26 @@ export default function EditProductPage() {
                     key={img.id}
                     className="relative border border-border rounded-lg p-2"
                   >
-                    <img
-                      src={img.url}
-                      alt={img.altText || "Product image"}
-                      className="w-full h-24 object-cover rounded mb-2"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23ddd' width='100' height='100'/%3E%3Ctext fill='%23999' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EInvalid Image%3C/text%3E%3C/svg%3E";
-                      }}
-                    />
-                    {img.isPrimary && (
-                      <Badge
-                        variant="default"
-                        className="absolute top-2 right-2 text-xs"
-                      >
-                        Primary
-                      </Badge>
-                    )}
+                    <div className="relative mb-2 overflow-hidden rounded">
+                      <img
+                        src={img.url}
+                        alt={img.altText || "Product image"}
+                        className="w-full h-24 object-cover rounded"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23ddd' width='100' height='100'/%3E%3Ctext fill='%23999' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EInvalid Image%3C/text%3E%3C/svg%3E";
+                        }}
+                      />
+                      <ProductImageWatermark />
+                      {img.isPrimary && (
+                        <Badge
+                          variant="default"
+                          className="absolute top-2 left-2 text-xs z-[2]"
+                        >
+                          Primary
+                        </Badge>
+                      )}
+                    </div>
                     <Button
                       type="button"
                       variant="destructive"
@@ -731,21 +735,24 @@ export default function EditProductPage() {
                       key={index}
                       className="relative border border-border rounded-lg p-2"
                     >
-                      <img
-                        src={img.url}
-                        alt={img.altText || "Product image"}
-                        className="w-full h-24 object-cover rounded mb-2"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23ddd' width='100' height='100'/%3E%3Ctext fill='%23999' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EInvalid Image%3C/text%3E%3C/svg%3E";
-                        }}
-                      />
-                      <Badge
-                        variant="secondary"
-                        className="absolute top-2 right-2 text-xs"
-                      >
-                        New
-                      </Badge>
+                      <div className="relative mb-2 overflow-hidden rounded">
+                        <img
+                          src={img.url}
+                          alt={img.altText || "Product image"}
+                          className="w-full h-24 object-cover rounded"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src =
+                              "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23ddd' width='100' height='100'/%3E%3Ctext fill='%23999' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EInvalid Image%3C/text%3E%3C/svg%3E";
+                          }}
+                        />
+                        <ProductImageWatermark />
+                        <Badge
+                          variant="secondary"
+                          className="absolute top-2 left-2 text-xs z-[2]"
+                        >
+                          New
+                        </Badge>
+                      </div>
                       <Button
                         type="button"
                         variant="destructive"

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,24 @@ export default function AdminProducts() {
   const [deleting, setDeleting] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
+  const [selectingAllMatching, setSelectingAllMatching] = useState(false);
+  const selectPageCheckboxRef = useRef<HTMLInputElement>(null);
+
+  const buildListFilterParams = () => {
+    const params = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+    });
+    if (searchQuery) params.append("search", searchQuery);
+    if (statusFilter) params.append("status", statusFilter);
+    if (categoryFilter) params.append("categoryId", categoryFilter);
+    if (stockFilter === "in-stock") params.append("minStock", "1");
+    if (stockFilter === "out-of-stock") params.append("maxStock", "0");
+    if (stockFilter === "low-stock") params.append("lowStock", "true");
+    if (sortBy) params.append("sortBy", sortBy);
+    if (sortOrder) params.append("sortOrder", sortOrder);
+    return params;
+  };
 
   useEffect(() => {
     fetchProducts();
@@ -96,19 +114,7 @@ export default function AdminProducts() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const params = new URLSearchParams({
-        page: page.toString(),
-        limit: limit.toString(),
-      });
-
-      if (searchQuery) params.append("search", searchQuery);
-      if (statusFilter) params.append("status", statusFilter);
-      if (categoryFilter) params.append("categoryId", categoryFilter);
-      if (stockFilter === "in-stock") params.append("minStock", "1");
-      if (stockFilter === "out-of-stock") params.append("maxStock", "0");
-      if (stockFilter === "low-stock") params.append("lowStock", "true");
-      if (sortBy) params.append("sortBy", sortBy);
-      if (sortOrder) params.append("sortOrder", sortOrder);
+      const params = buildListFilterParams();
 
       const res = await fetch(`/api/v1/admin/products?${params}`);
       const data = await res.json();
@@ -171,11 +177,45 @@ export default function AdminProducts() {
     );
   };
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedProducts(products.map((p) => p.id));
-    } else {
-      setSelectedProducts([]);
+  const pageProductIds = products.map((p) => p.id);
+  const allPageSelected =
+    pageProductIds.length > 0 && pageProductIds.every((id) => selectedProducts.includes(id));
+  const somePageSelected =
+    pageProductIds.some((id) => selectedProducts.includes(id)) && !allPageSelected;
+
+  useEffect(() => {
+    const el = selectPageCheckboxRef.current;
+    if (el) el.indeterminate = somePageSelected;
+  }, [somePageSelected]);
+
+  const handleSelectAllMatching = async () => {
+    const params = buildListFilterParams();
+    params.delete("page");
+    params.delete("limit");
+    setSelectingAllMatching(true);
+    try {
+      const res = await fetch(`/api/v1/admin/products/selection-ids?${params}`);
+      const data = await res.json();
+      if (!data.success || !data.data) {
+        alert(data.message || "Could not load all product IDs");
+        return;
+      }
+      const { ids, total, truncated, cap } = data.data as {
+        ids: string[];
+        total: number;
+        truncated: boolean;
+        cap: number;
+      };
+      setSelectedProducts(ids);
+      if (truncated) {
+        alert(
+          `Selected ${ids.length} of ${total} matching products (server limit ${cap}). Narrow filters if you need the rest.`
+        );
+      }
+    } catch {
+      alert("Failed to select all matching products");
+    } finally {
+      setSelectingAllMatching(false);
     }
   };
 
@@ -339,6 +379,9 @@ export default function AdminProducts() {
           >
             Add from Inventory
           </Button>
+          <Link href="/admin/products/import">
+            <Button variant="outline">Import CSV</Button>
+          </Link>
           <Link href="/admin/products/new">
             <Button>
               <Plus className="w-4 h-4 mr-2" />
@@ -494,11 +537,22 @@ export default function AdminProducts() {
       {/* Products Table */}
       <Card>
         <CardHeader>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
             <CardTitle>Products ({total})</CardTitle>
-            <div className="text-sm text-muted-foreground">
-              Showing {(page - 1) * limit + 1} to{" "}
-              {Math.min(page * limit, total)} of {total} products
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={total === 0 || selectingAllMatching}
+                onClick={handleSelectAllMatching}
+              >
+                {selectingAllMatching ? "Loading…" : `Select all matching (${total})`}
+              </Button>
+              <div className="text-sm text-muted-foreground">
+                Showing {(page - 1) * limit + 1} to{" "}
+                {Math.min(page * limit, total)} of {total} products
+              </div>
             </div>
           </div>
         </CardHeader>
@@ -507,19 +561,22 @@ export default function AdminProducts() {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[50px]">
-                  <button
-                    onClick={(e) => {
-                      const checked = (e.target as HTMLInputElement).checked;
-                      handleSelectAll(checked);
+                  <input
+                    ref={selectPageCheckboxRef}
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-input cursor-pointer accent-primary"
+                    title="Select all on this page"
+                    checked={allPageSelected}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedProducts((prev) =>
+                          Array.from(new Set([...prev, ...pageProductIds]))
+                        );
+                      } else {
+                        setSelectedProducts((prev) => prev.filter((id) => !pageProductIds.includes(id)));
+                      }
                     }}
-                    className="flex items-center justify-center"
-                  >
-                    {selectedProducts.length === products.length && products.length > 0 ? (
-                      <CheckSquare className="w-4 h-4" />
-                    ) : (
-                      <Square className="w-4 h-4" />
-                    )}
-                  </button>
+                  />
                 </TableHead>
                 <TableHead>Product</TableHead>
                 <TableHead>SKU</TableHead>

@@ -125,6 +125,8 @@ model Product {
   dimensions        Json? // {length, width, height}
   metaTitle         String?  @map("meta_title")
   metaDescription   String?  @map("meta_description") @db.Text
+  /// CSV import / catalog grouping: same brand + model + family title → one PDP with variants
+  variantGroupKey   String?  @map("variant_group_key") @db.Text
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -146,6 +148,7 @@ model Product {
   @@index([slug])
   @@index([categoryId])
   @@index([status])
+  @@index([variantGroupKey])
   @@map("products")
 }
 
@@ -212,7 +215,7 @@ model Order {
   userId                   String?  @map("user_id")
   status                   String   @default("pending") // 'pending', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded'
   paymentStatus            String   @default("pending") @map("payment_status") // 'pending', 'paid', 'failed', 'refunded'
-  paymentMethod            String?  @map("payment_method") // 'esewa', 'cod'
+  paymentMethod            String?  @map("payment_method") // 'esewa', 'cod', 'bank_transfer'
   esewaTransactionId       String?  @map("esewa_transaction_id")
   subtotal                 Decimal  @db.Decimal(10, 2)
   shippingCost             Decimal  @default(0) @map("shipping_cost") @db.Decimal(10, 2)

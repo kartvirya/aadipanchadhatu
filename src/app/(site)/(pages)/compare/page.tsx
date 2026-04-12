@@ -5,6 +5,7 @@ import Breadcrumb from "@/components/Common/Breadcrumb";
 import { useCompare } from "@/app/context/CompareContext";
 import Image from "next/image";
 import Link from "next/link";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
 import { updateproductDetails } from "@/redux/features/product-details";
@@ -75,6 +76,7 @@ export default function ComparePage() {
                               height={96}
                               className="object-contain"
                             />
+                            <ProductImageWatermark size="xs" />
                           </div>
                           <Link
                             href={`/shop-details/${item.slug || item.id}`}

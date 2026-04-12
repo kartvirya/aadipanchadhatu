@@ -54,7 +54,12 @@ function normalizeCountry(country: string | undefined): string {
   return "Nepal";
 }
 
-const Billing = () => {
+type BillingProps = {
+  /** Fired when the delivery map pin changes (or is cleared) so checkout can apply local free-delivery rules. */
+  onDeliveryCoordinatesChange?: (coords: { latitude: number; longitude: number } | null) => void;
+};
+
+const Billing = ({ onDeliveryCoordinatesChange }: BillingProps) => {
   const { data: session, status } = useSession();
   const [hydrated, setHydrated] = useState(false);
 
@@ -69,6 +74,20 @@ const Billing = () => {
   const [email, setEmail] = useState("");
   const [mapLat, setMapLat] = useState<number | null>(null);
   const [mapLng, setMapLng] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!onDeliveryCoordinatesChange) return;
+    if (
+      mapLat != null &&
+      mapLng != null &&
+      Number.isFinite(mapLat) &&
+      Number.isFinite(mapLng)
+    ) {
+      onDeliveryCoordinatesChange({ latitude: mapLat, longitude: mapLng });
+    } else {
+      onDeliveryCoordinatesChange(null);
+    }
+  }, [mapLat, mapLng, onDeliveryCoordinatesChange]);
 
   const userId = session?.user?.id;
 

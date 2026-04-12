@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ImageDropzone from "@/components/admin/ImageDropzone";
+import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 import ProductVariants from "@/components/admin/ProductVariants";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import { ArrowLeft, Save, Star, Trash2, Copy, Eye, ChevronUp, ChevronDown } from "lucide-react";
@@ -831,6 +832,7 @@ export default function EditProductPage() {
                                   target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23ddd' width='100' height='100'/%3E%3Ctext fill='%23999' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EInvalid Image%3C/text%3E%3C/svg%3E";
                                 }}
                               />
+                              <ProductImageWatermark size="md" />
                             </div>
                             <div className="flex items-center justify-between mb-2">
                               {image.isPrimary && (
