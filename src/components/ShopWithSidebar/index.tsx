@@ -108,6 +108,7 @@ const ShopWithSidebar = () => {
             name: cat.name,
             id: cat.id,
             slug: cat.slug,
+            isPopular: Boolean(cat.isPopular),
             products: cat._count?.products || 0,
             isRefined: cat.id === selectedCategory,
           }));

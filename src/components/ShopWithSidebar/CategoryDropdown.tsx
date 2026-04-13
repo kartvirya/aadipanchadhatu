@@ -50,6 +50,21 @@ const CategoryItem = ({ category, onSelect, isSelected }) => {
 
 const CategoryDropdown = ({ categories, selectedCategory, onSelect }) => {
   const [toggleDropdown, setToggleDropdown] = useState(true);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+
+  const popularCategories = categories.filter((category) => category.isPopular);
+  const selectedCategoryItem = categories.find((category) => category.id === selectedCategory);
+  const shouldInjectSelectedCategory =
+    !showAllCategories &&
+    selectedCategoryItem &&
+    !selectedCategoryItem.isPopular &&
+    !popularCategories.some((category) => category.id === selectedCategoryItem.id);
+
+  const visibleCategories = showAllCategories
+    ? categories
+    : shouldInjectSelectedCategory
+      ? [selectedCategoryItem, ...popularCategories]
+      : popularCategories;
 
   return (
     <div className="bg-white shadow-1 rounded-lg">
@@ -94,7 +109,7 @@ const CategoryDropdown = ({ categories, selectedCategory, onSelect }) => {
           toggleDropdown ? "flex" : "hidden"
         }`}
       >
-        {categories.map((category, key) => (
+        {visibleCategories.map((category, key) => (
           <CategoryItem 
             key={key} 
             category={category} 
@@ -102,6 +117,15 @@ const CategoryDropdown = ({ categories, selectedCategory, onSelect }) => {
             onSelect={onSelect}
           />
         ))}
+        {categories.length > popularCategories.length && (
+          <button
+            type="button"
+            onClick={() => setShowAllCategories((prev) => !prev)}
+            className="mt-1 text-left text-sm font-medium text-blue hover:underline"
+          >
+            {showAllCategories ? "Show popular only" : "Show all"}
+          </button>
+        )}
       </div>
     </div>
   );
