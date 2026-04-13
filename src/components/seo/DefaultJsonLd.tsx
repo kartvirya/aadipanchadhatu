@@ -16,12 +16,14 @@ export default function DefaultJsonLd() {
     description: SITE_DESCRIPTION,
     url: origin,
     logo,
+    areaServed: { "@type": "Country", name: "Nepal" },
   };
 
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
+    inLanguage: "en-NP",
     url: origin,
     description: SITE_DESCRIPTION,
     publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: logo } },

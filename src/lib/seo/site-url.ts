@@ -1,7 +1,9 @@
 /**
  * Canonical public origin for metadata, sitemap, robots, and JSON-LD.
- * Keep NEXT_PUBLIC_APP_URL (or NEXTAUTH_URL in dev) aligned with the live domain.
+ * Production builds use the live domain; local/dev use NEXT_PUBLIC_APP_URL (or fallbacks).
  */
+
+export const PRODUCTION_SITE_ORIGIN = "https://sbvision.com.np";
 
 function ensureAbsoluteOrigin(raw: string): string {
   const trimmed = raw.trim();
@@ -15,6 +17,9 @@ function ensureAbsoluteOrigin(raw: string): string {
 
 /** e.g. https://sbvision.com.np — no trailing slash */
 export function getSiteOrigin(): string {
+  if (process.env.NODE_ENV === "production") {
+    return PRODUCTION_SITE_ORIGIN;
+  }
   const fromEnv =
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
     process.env.NEXT_PUBLIC_SITE_URL?.trim() ||

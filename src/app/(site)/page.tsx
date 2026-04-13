@@ -1,25 +1,26 @@
 import Home from "@/components/Home";
 import { Metadata } from "next";
-import { pageDescriptions, SITE_NAME } from "@/lib/site-metadata";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_SEO_TITLE_DEFAULT } from "@/lib/site-metadata";
 import { getSiteOrigin, toAbsoluteUrl } from "@/lib/seo/site-url";
 
-const homeTitle = `${SITE_NAME} — Shop online`;
 const ogImage = toAbsoluteUrl("/logo.png");
 
 export const metadata: Metadata = {
-  title: { absolute: homeTitle },
-  description: pageDescriptions.home,
+  title: { absolute: SITE_SEO_TITLE_DEFAULT },
+  description: SITE_DESCRIPTION,
+  keywords: [...SITE_KEYWORDS],
   alternates: { canonical: `${getSiteOrigin()}/` },
   openGraph: {
-    title: homeTitle,
-    description: pageDescriptions.home,
+    title: SITE_SEO_TITLE_DEFAULT,
+    description: SITE_DESCRIPTION,
     url: `${getSiteOrigin()}/`,
-    images: ogImage ? [{ url: ogImage, alt: SITE_NAME }] : [],
+    locale: "en_NP",
+    images: ogImage ? [{ url: ogImage, width: 512, height: 512, alt: `${SITE_NAME} Nepal` }] : [],
   },
   twitter: {
     card: "summary_large_image",
-    title: homeTitle,
-    description: pageDescriptions.home,
+    title: SITE_SEO_TITLE_DEFAULT,
+    description: SITE_DESCRIPTION,
     images: ogImage ? [ogImage] : [],
   },
 };

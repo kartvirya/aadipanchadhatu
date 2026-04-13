@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import SessionProviderWrapper from "@/components/providers/SessionProviderWrapper";
 import DefaultJsonLd from "@/components/seo/DefaultJsonLd";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site-metadata";
+import {
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_SEO_TITLE_DEFAULT,
+  SITE_SEO_TITLE_TEMPLATE,
+} from "@/lib/site-metadata";
 import { getMetadataBase, getSiteOrigin, toAbsoluteUrl } from "@/lib/seo/site-url";
 import "./css/euclid-circular-a-font.css";
 import "./css/style.css";
@@ -11,10 +17,11 @@ const ogImage = toAbsoluteUrl("/logo.png");
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
   title: {
-    default: `${SITE_NAME} — Shop online`,
-    template: `%s | ${SITE_NAME}`,
+    default: SITE_SEO_TITLE_DEFAULT,
+    template: SITE_SEO_TITLE_TEMPLATE,
   },
   description: SITE_DESCRIPTION,
+  keywords: [...SITE_KEYWORDS],
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME, url: getSiteOrigin() }],
   creator: SITE_NAME,
@@ -33,13 +40,13 @@ export const metadata: Metadata = {
     locale: "en_NP",
     url: getSiteOrigin(),
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Shop online`,
+    title: SITE_SEO_TITLE_DEFAULT,
     description: SITE_DESCRIPTION,
-    images: ogImage ? [{ url: ogImage, width: 512, height: 512, alt: SITE_NAME }] : [],
+    images: ogImage ? [{ url: ogImage, width: 512, height: 512, alt: `${SITE_NAME} Nepal` }] : [],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Shop online`,
+    title: SITE_SEO_TITLE_DEFAULT,
     description: SITE_DESCRIPTION,
     images: ogImage ? [ogImage] : [],
   },
@@ -62,7 +69,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
+    <html lang="en-NP" suppressHydrationWarning={true}>
       <body>
         <DefaultJsonLd />
         <SessionProviderWrapper>{children}</SessionProviderWrapper>

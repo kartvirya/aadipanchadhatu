@@ -1,13 +1,24 @@
 /** Shared branding and SEO helpers for SB Vision storefront pages. */
 
+import { NP_SEO_KEYWORDS_FOR_METADATA } from "@/lib/seo/np-market-keywords";
+
 export const SITE_NAME = "SB Vision";
 
-export const SITE_DESCRIPTION =
-  "Shop quality electronics and accessories online with SB Vision in Nepal—secure checkout, reliable delivery, and support you can count on.";
+/** Root `<title>` default (home uses a dedicated line via `page.tsx`). */
+export const SITE_SEO_TITLE_DEFAULT = "SB Vision | Mobile Phones & Accessories Nepal";
 
-/** Use with root layout `title.template` so each page sets `title: "Cart"` → "Cart | SB Vision". */
+/** Subpages: `title: "Cart"` → `Cart | SB Vision Nepal`. */
+export const SITE_SEO_TITLE_TEMPLATE = "%s | SB Vision Nepal";
+
+export const SITE_DESCRIPTION =
+  "Buy latest smartphones and accessories in Nepal at best prices. iPhones, Samsung, Vivo, earbuds, cases and more — fast delivery in Kathmandu.";
+
+/** Curated Nepal + shopping intent; see `np-market-keywords.ts` for full research clusters. */
+export const SITE_KEYWORDS = NP_SEO_KEYWORDS_FOR_METADATA;
+
+/** Use with root layout `title.template` so each page sets `title: "Cart"` → "Cart | SB Vision Nepal". */
 export const pageDescriptions = {
-  home: "Discover products, deals, and categories at SB Vision. Shop online with confidence.",
+  home: SITE_DESCRIPTION,
   shop: "Browse our catalog—filter by category, price, and more. Find what you need at SB Vision.",
   cart: "Review items in your cart, update quantities, and proceed to checkout.",
   checkout: "Complete your purchase securely. Enter shipping and payment details to place your order.",

@@ -32,9 +32,15 @@ export async function generateMetadata({
   const description = blog.metaDescription || blog.excerpt || "";
   const ogImage = blog.featuredImage ? toAbsoluteUrl(blog.featuredImage) : undefined;
 
+  const categoryNames = blog.categories?.map((c) => c.category.name).filter(Boolean) ?? [];
+  const keywords = Array.from(
+    new Set([...categoryNames, ...blog.tags, blog.title, "SB Vision", "Nepal"]),
+  ).filter(Boolean);
+
   return {
     title,
     description,
+    keywords,
     alternates: { canonical },
     openGraph: {
       title,
@@ -42,7 +48,9 @@ export async function generateMetadata({
       images: ogImage ? [{ url: ogImage, alt: title }] : [],
       type: "article",
       url: canonical,
+      locale: "en_NP",
       publishedTime: blog.publishedAt?.toISOString(),
+      modifiedTime: blog.updatedAt.toISOString(),
       authors: blog.author?.fullName ? [blog.author.fullName] : [],
     },
     twitter: {

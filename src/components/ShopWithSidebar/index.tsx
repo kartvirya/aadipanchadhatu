@@ -8,6 +8,7 @@ import GenderDropdown from "./GenderDropdown";
 import SizeDropdown from "./SizeDropdown";
 import ColorsDropdwon from "./ColorsDropdwon";
 import PriceDropdown from "./PriceDropdown";
+import ShopCategoryIntro from "./ShopCategoryIntro";
 import { fetchProducts, fetchCategories } from "@/lib/api/client";
 import SingleGridItem from "../Shop/SingleGridItem";
 import SingleListItem from "../Shop/SingleListItem";
@@ -194,6 +195,11 @@ const ShopWithSidebar = () => {
       />
       <section className="overflow-hidden relative pb-20 pt-5 lg:pt-20 xl:pt-28 bg-[#f3f4f6]">
         <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
+          <ShopCategoryIntro
+            categories={categories}
+            selectedCategory={selectedCategory}
+            searchTerm={searchTerm}
+          />
           <div className="flex gap-7.5">
             {/* <!-- Sidebar Start --> */}
             <div
