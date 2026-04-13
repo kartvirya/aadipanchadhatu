@@ -635,6 +635,7 @@ export default function AddInventoryProductModal({
                         multiple
                         maxImages={5}
                         currentImageCount={images.length}
+                        uploadDirectory="products"
                       />
                     ) : (
                       <p className="text-sm text-muted-foreground">

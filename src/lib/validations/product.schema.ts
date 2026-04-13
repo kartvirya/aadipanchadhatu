@@ -34,6 +34,7 @@ export const productQuerySchema = z.object({
   categoryId: z.string().uuid().optional(),
   status: z.enum(["draft", "published", "archived"]).optional(),
   search: z.string().optional(),
+  brand: z.string().optional(),
   sortBy: z.enum(["price", "createdAt", "title", "stockQuantity", "soldCount"]).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),
   minPrice: z.string().optional().transform((val) => (val ? parseFloat(val) : undefined)),

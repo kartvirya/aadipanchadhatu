@@ -28,6 +28,7 @@ export interface ProductFilters {
   categoryId?: string;
   status?: string;
   search?: string;
+  brand?: string;
   sortBy?: "price" | "createdAt" | "title" | "stockQuantity" | "soldCount";
   sortOrder?: "asc" | "desc";
   minPrice?: number;
@@ -59,6 +60,9 @@ function buildProductListingWhere(
         { description: { contains: filters.search, mode: "insensitive" } },
         { sku: { contains: filters.search, mode: "insensitive" } },
       ],
+    }),
+    ...(filters.brand && {
+      brand: { equals: filters.brand, mode: "insensitive" },
     }),
     ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
       price: {

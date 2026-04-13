@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import ImageDropzone from "@/components/admin/ImageDropzone";
 import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
@@ -34,6 +34,10 @@ interface ProductVariant {
   stockQuantity: number;
   isDefault: boolean;
 }
+interface AdminBrand {
+  id: string;
+  name: string;
+}
 
 export default function EditProductPage() {
   const router = useRouter();
@@ -43,6 +47,8 @@ export default function EditProductPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
+  const [brands, setBrands] = useState<AdminBrand[]>([]);
+  const [useCustomBrand, setUseCustomBrand] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [images, setImages] = useState<ImageData[]>([]);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
@@ -72,9 +78,18 @@ export default function EditProductPage() {
   useEffect(() => {
     if (productId) {
       fetchCategories();
+      fetchBrands();
       fetchProduct();
     }
   }, [productId]);
+
+  useEffect(() => {
+    if (!formData.brand?.trim() || brands.length === 0) return;
+    const exists = brands.some(
+      (b) => b.name.toLowerCase() === formData.brand.trim().toLowerCase()
+    );
+    setUseCustomBrand(!exists);
+  }, [brands, formData.brand]);
 
   const fetchCategories = async () => {
     try {
@@ -85,6 +100,18 @@ export default function EditProductPage() {
       }
     } catch (error) {
       console.error("Failed to fetch categories", error);
+    }
+  };
+
+  const fetchBrands = async () => {
+    try {
+      const res = await fetch("/api/v1/admin/brands?limit=500&status=active");
+      const data = await res.json();
+      if (data.success) {
+        setBrands(data.data.data || data.data || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch brands", error);
     }
   };
 
@@ -524,12 +551,40 @@ export default function EditProductPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="brand">Brand</Label>
-                <Input
-                  id="brand"
-                  name="brand"
-                  value={formData.brand}
-                  onChange={handleChange}
-                />
+                {!useCustomBrand ? (
+                  <select
+                    id="brand"
+                    name="brand"
+                    value={formData.brand}
+                    onChange={handleChange}
+                    className={cn(
+                      "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm",
+                      errors.brand && "border-destructive"
+                    )}
+                  >
+                    <option value="">Select brand</option>
+                    {brands.map((brand) => (
+                      <option key={brand.id} value={brand.name}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <Input
+                    id="brand"
+                    name="brand"
+                    value={formData.brand}
+                    onChange={handleChange}
+                    placeholder="Custom/local brand name"
+                  />
+                )}
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox
+                    checked={useCustomBrand}
+                    onCheckedChange={(v) => setUseCustomBrand(Boolean(v))}
+                  />
+                  Use custom/local brand
+                </label>
               </div>
             </div>
           </CardContent>
@@ -702,6 +757,13 @@ export default function EditProductPage() {
         <Card>
           <CardHeader>
             <CardTitle>Add New Product Images</CardTitle>
+            <CardDescription>
+              Bulk upload images or ZIP archives in the{" "}
+              <Link href="/admin/media" className="text-primary underline font-medium">
+                Media library
+              </Link>
+              , then paste URLs here or use the dropzone below.
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {(images.length + newImages.length) < 5 ? (
@@ -710,6 +772,7 @@ export default function EditProductPage() {
                 multiple={true}
                 maxImages={5}
                 currentImageCount={images.length + newImages.length}
+                uploadDirectory="products"
               />
             ) : (
               <div className="p-4 border border-border rounded-lg bg-muted/30 text-center">

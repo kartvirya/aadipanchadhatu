@@ -25,6 +25,7 @@ export async function fetchProducts(params?: {
   page?: number;
   limit?: number;
   categoryId?: string;
+  brand?: string;
   search?: string;
   sort?: string;
   minPrice?: number;
@@ -37,6 +38,7 @@ export async function fetchProducts(params?: {
   if (params?.page) searchParams.append('page', params.page.toString());
   if (params?.limit) searchParams.append('limit', params.limit.toString());
   if (params?.categoryId) searchParams.append('categoryId', params.categoryId);
+  if (params?.brand) searchParams.append('brand', params.brand);
   if (params?.search) searchParams.append('search', params.search);
   if (params?.sort) searchParams.append('sort', params.sort);
   if (params?.minPrice) searchParams.append('minPrice', params.minPrice.toString());
@@ -48,6 +50,13 @@ export async function fetchProducts(params?: {
   }
 
   const response = await fetch(`${API_BASE_URL}/products?${searchParams}`);
+  return response.json();
+}
+
+export async function fetchBrands(params?: { q?: string }) {
+  const sp = new URLSearchParams();
+  if (params?.q) sp.append("q", params.q);
+  const response = await fetch(`${API_BASE_URL}/brands?${sp.toString()}`);
   return response.json();
 }
 

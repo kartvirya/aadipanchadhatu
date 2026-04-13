@@ -71,6 +71,41 @@ export async function saveUploadedFile(
   return `${base}/${safeDirectory}/${filename}`;
 }
 
+/** Save raw bytes (e.g. from ZIP extraction) to the same storage as `saveUploadedFile`. */
+export async function saveUploadedBuffer(
+  buffer: Buffer,
+  extension: string,
+  directory: string = "uploads"
+): Promise<string> {
+  const ext = extension.replace(/^\./, "").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+  const filename = `${randomBytes(16).toString("hex")}.${ext}`;
+  const safeDirectory = directory.replace(/^\/+/, "");
+  let chosenRoot: string | null = null;
+  let lastError: unknown = null;
+
+  for (const rootDir of getUploadRootCandidates()) {
+    try {
+      const uploadDir = join(rootDir, safeDirectory);
+      await mkdir(uploadDir, { recursive: true });
+      const filepath = join(uploadDir, filename);
+      await writeFile(filepath, buffer);
+      chosenRoot = rootDir;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  if (!chosenRoot) {
+    throw lastError instanceof Error
+      ? lastError
+      : new Error("Failed to save uploaded buffer");
+  }
+
+  const base = getPublicUploadBase().replace(/\/+$/, "");
+  return `${base}/${safeDirectory}/${filename}`;
+}
+
 export function validateImageFile(
   file: File,
   options?: {

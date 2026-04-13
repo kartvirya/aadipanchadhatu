@@ -436,6 +436,7 @@ export default function EditBlogPage() {
                 multiple={false}
                 maxImages={1}
                 currentImageCount={0}
+                uploadDirectory="blogs"
                 recommendedDimensions={{
                   width: 1200,
                   height: 630,
@@ -485,6 +486,7 @@ export default function EditBlogPage() {
                   multiple={false}
                   maxImages={1}
                   currentImageCount={1}
+                  uploadDirectory="blogs"
                   recommendedDimensions={{
                     width: 1200,
                     height: 630,

@@ -369,6 +369,7 @@ export default function EditCategoryPage() {
                 multiple={false}
                 maxImages={1}
                 currentImageCount={0}
+                uploadDirectory="categories"
               />
             ) : (
               <div className="space-y-4">
@@ -397,6 +398,7 @@ export default function EditCategoryPage() {
                   multiple={false}
                   maxImages={1}
                   currentImageCount={1}
+                  uploadDirectory="categories"
                 />
               </div>
             )}

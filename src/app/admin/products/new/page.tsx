@@ -20,11 +20,17 @@ interface ImageData {
   url: string;
   altText: string;
 }
+interface AdminBrand {
+  id: string;
+  name: string;
+}
 
 export default function NewProductPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
+  const [brands, setBrands] = useState<AdminBrand[]>([]);
+  const [useCustomBrand, setUseCustomBrand] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [images, setImages] = useState<ImageData[]>([]);
   const [variants, setVariants] = useState<any[]>([]);
@@ -53,7 +59,16 @@ export default function NewProductPage() {
 
   useEffect(() => {
     fetchCategories();
+    fetchBrands();
   }, []);
+
+  useEffect(() => {
+    if (!formData.brand?.trim() || brands.length === 0) return;
+    const exists = brands.some(
+      (b) => b.name.toLowerCase() === formData.brand.trim().toLowerCase()
+    );
+    if (!exists) setUseCustomBrand(true);
+  }, [brands, formData.brand]);
 
   const fetchCategories = async () => {
     try {
@@ -65,6 +80,18 @@ export default function NewProductPage() {
       }
     } catch (error) {
       console.error("Failed to fetch categories", error);
+    }
+  };
+
+  const fetchBrands = async () => {
+    try {
+      const res = await fetch("/api/v1/admin/brands?limit=500&status=active");
+      const data = await res.json();
+      if (data.success) {
+        setBrands(data.data.data || data.data || []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch brands", error);
     }
   };
 
@@ -447,12 +474,40 @@ export default function NewProductPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="brand">Brand</Label>
-                <Input
-                  id="brand"
-                  name="brand"
-                  value={formData.brand}
-                  onChange={handleChange}
-                />
+                {!useCustomBrand ? (
+                  <select
+                    id="brand"
+                    name="brand"
+                    value={formData.brand}
+                    onChange={handleChange}
+                    className={cn(
+                      "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm",
+                      errors.brand && "border-destructive"
+                    )}
+                  >
+                    <option value="">Select brand</option>
+                    {brands.map((brand) => (
+                      <option key={brand.id} value={brand.name}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <Input
+                    id="brand"
+                    name="brand"
+                    value={formData.brand}
+                    onChange={handleChange}
+                    placeholder="Custom/local brand name"
+                  />
+                )}
+                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Checkbox
+                    checked={useCustomBrand}
+                    onCheckedChange={(v) => setUseCustomBrand(Boolean(v))}
+                  />
+                  Use custom/local brand
+                </label>
               </div>
             </div>
           </CardContent>
@@ -583,6 +638,7 @@ export default function NewProductPage() {
                 multiple={true}
                 maxImages={5}
                 currentImageCount={images.length}
+                uploadDirectory="products"
               />
             ) : (
               <div className="p-4 border border-border rounded-lg bg-muted/30 text-center">

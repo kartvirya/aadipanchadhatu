@@ -178,6 +178,7 @@ function SortableSection({
                     multiple={false}
                     maxImages={1}
                     currentImageCount={0}
+                    uploadDirectory="blogs"
                     recommendedDimensions={{
                       width: 1200,
                       height: 800,
@@ -226,6 +227,7 @@ function SortableSection({
                 multiple={true}
                 maxImages={10}
                 currentImageCount={section.data.gallery?.length || 0}
+                uploadDirectory="blogs"
                 recommendedDimensions={{
                   width: 800,
                   height: 600,

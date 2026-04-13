@@ -9,7 +9,8 @@ import SizeDropdown from "./SizeDropdown";
 import ColorsDropdwon from "./ColorsDropdwon";
 import PriceDropdown from "./PriceDropdown";
 import ShopCategoryIntro from "./ShopCategoryIntro";
-import { fetchProducts, fetchCategories } from "@/lib/api/client";
+import BrandDropdown from "./BrandDropdown";
+import { fetchProducts, fetchCategories, fetchBrands } from "@/lib/api/client";
 import SingleGridItem from "../Shop/SingleGridItem";
 import SingleListItem from "../Shop/SingleListItem";
 
@@ -26,6 +27,7 @@ const ShopWithSidebar = () => {
   // API state
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState<{ id: string; name: string; slug?: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -37,6 +39,7 @@ const ShopWithSidebar = () => {
   const [priceRange, setPriceRange] = useState({ min: 0, max: 10000 });
   const [sortBy, setSortBy] = useState('-createdAt');
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
 
   const handleStickyMenu = () => {
     if (window.scrollY >= 80) {
@@ -70,6 +73,7 @@ const ShopWithSidebar = () => {
           maxPrice: priceRange.max,
           sort: sortBy,
           search: searchTerm || undefined,
+          brand: selectedBrand || undefined,
           inStock: true,
         });
         
@@ -92,7 +96,7 @@ const ShopWithSidebar = () => {
     };
 
     loadProducts();
-  }, [page, selectedCategory, priceRange, sortBy, searchTerm]);
+  }, [page, selectedCategory, priceRange, sortBy, searchTerm, selectedBrand]);
 
   // Fetch categories
   useEffect(() => {
@@ -143,8 +147,24 @@ const ShopWithSidebar = () => {
   }, [searchParams]);
 
   useEffect(() => {
+    const loadBrands = async () => {
+      try {
+        const response = await fetchBrands();
+        if (response.success && Array.isArray(response.data)) {
+          setBrands(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to load brands:", error);
+      }
+    };
+    loadBrands();
+  }, []);
+
+  useEffect(() => {
     const query = searchParams.get("search");
     setSearchTerm(query ? query.trim() : "");
+    const brand = searchParams.get("brand");
+    setSelectedBrand(brand ? brand.trim() : null);
   }, [searchParams]);
 
   const handleSortChange = (option: any) => {
@@ -162,8 +182,14 @@ const ShopWithSidebar = () => {
     setPage(1);
   };
 
+  const handleBrandFilter = (brandName: string) => {
+    setSelectedBrand((prev) => (prev === brandName ? null : brandName));
+    setPage(1);
+  };
+
   const clearFilters = () => {
     setSelectedCategory(null);
+    setSelectedBrand(null);
     setPriceRange({ min: 0, max: 10000 });
     setPage(1);
   };
@@ -262,6 +288,12 @@ const ShopWithSidebar = () => {
                     categories={categories} 
                     selectedCategory={selectedCategory}
                     onSelect={handleCategoryFilter}
+                  />
+
+                  <BrandDropdown
+                    brands={brands}
+                    selectedBrand={selectedBrand}
+                    onSelect={handleBrandFilter}
                   />
 
                   {/* <!-- gender box --> */}

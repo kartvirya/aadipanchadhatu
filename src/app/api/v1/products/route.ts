@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
       categoryId: searchParams.get("categoryId") || undefined,
       status: searchParams.get("status") || "published",
       search: searchParams.get("search") || undefined,
+      brand: searchParams.get("brand") || undefined,
       sortBy: searchParams.get("sortBy") || sortByFromSort || undefined,
       sortOrder:
         searchParams.get("sortOrder") ||
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
         categoryId: validatedQuery.categoryId,
         status: validatedQuery.status,
         search: validatedQuery.search,
+        brand: validatedQuery.brand,
         sortBy: validatedQuery.sortBy,
         sortOrder: validatedQuery.sortOrder,
         minPrice: validatedQuery.minPrice,

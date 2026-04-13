@@ -27,6 +27,8 @@ const nextConfig = {
   // Performance optimizations
   experimental: {
     esmExternals: true,
+    // Allow larger multipart uploads from browser through proxy/middleware layer.
+    middlewareClientMaxBodySize: '50mb',
   },
 
   // Security headers

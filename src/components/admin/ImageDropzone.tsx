@@ -13,6 +13,8 @@ interface ImageDropzoneProps {
   currentImageCount?: number;
   recommendedDimensions?: { width: number; height: number; label?: string };
   requiredDimensions?: { width: number; height: number; label?: string };
+  /** Storage folder for `/api/v1/admin/upload` (e.g. products, blogs, categories). */
+  uploadDirectory?: string;
 }
 
 export default function ImageDropzone({
@@ -22,6 +24,7 @@ export default function ImageDropzone({
   currentImageCount = 0,
   recommendedDimensions,
   requiredDimensions,
+  uploadDirectory = "products",
 }: ImageDropzoneProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -136,7 +139,7 @@ export default function ImageDropzone({
 
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("type", "blogs"); // Use blogs type for blog images
+      formData.append("type", uploadDirectory);
 
       const res = await fetch("/api/v1/admin/upload", {
         method: "POST",
