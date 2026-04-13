@@ -1,10 +1,12 @@
 -- AlterTable
-ALTER TABLE "product_feedback" ADD COLUMN     "helpful_count" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "product_feedback"
+ADD COLUMN IF NOT EXISTS "helpful_count" INTEGER NOT NULL DEFAULT 0;
 
 -- AlterTable
-ALTER TABLE "products" ADD COLUMN     "available_quantity" INTEGER NOT NULL DEFAULT 0,
-ADD COLUMN     "free_shipping" BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN     "reserved_quantity" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "products"
+ADD COLUMN IF NOT EXISTS "available_quantity" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN IF NOT EXISTS "free_shipping" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "reserved_quantity" INTEGER NOT NULL DEFAULT 0;
 
 -- CreateTable
 CREATE TABLE "brands" (
