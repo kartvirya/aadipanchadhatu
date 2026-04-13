@@ -20,7 +20,11 @@ export const ALLOWED_MEDIA_EXTENSIONS = new Set([
   ".m4v",
 ]);
 
-export const MAX_ZIP_ENTRIES = 250;
+const ZIP_ENTRY_LIMIT_FROM_ENV = Number(process.env.MEDIA_ZIP_MAX_ENTRIES ?? "");
+export const MAX_ZIP_ENTRIES =
+  Number.isFinite(ZIP_ENTRY_LIMIT_FROM_ENV) && ZIP_ENTRY_LIMIT_FROM_ENV > 0
+    ? Math.floor(ZIP_ENTRY_LIMIT_FROM_ENV)
+    : 2000;
 export const MAX_EXTRACTED_FILE_BYTES = 80 * 1024 * 1024;
 export const MAX_ZIP_UPLOAD_BYTES = 200 * 1024 * 1024;
 

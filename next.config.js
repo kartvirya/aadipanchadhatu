@@ -27,8 +27,9 @@ const nextConfig = {
   // Performance optimizations
   experimental: {
     esmExternals: true,
-    // Allow larger multipart uploads from browser through proxy/middleware layer.
-    middlewareClientMaxBodySize: '50mb',
+    // Media library accepts ZIP uploads up to 200MB.
+    // Keep a small buffer above UI limit to avoid parser failures near the cap.
+    middlewareClientMaxBodySize: '220mb',
   },
 
   // Security headers

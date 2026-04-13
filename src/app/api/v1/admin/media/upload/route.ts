@@ -22,7 +22,20 @@ export async function POST(request: NextRequest) {
       return errorResponse("Forbidden: Admin access required", 403);
     }
 
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch (parseError) {
+      const message =
+        parseError instanceof Error ? parseError.message : "Failed to parse upload body";
+      if (message.toLowerCase().includes("formdata")) {
+        return errorResponse(
+          "Invalid or too-large multipart upload body. Please re-upload and keep ZIP size under 200MB.",
+          413
+        );
+      }
+      throw parseError;
+    }
     const directory = normalizeMediaDirectory(formData.get("directory")?.toString());
 
     const files: File[] = [];

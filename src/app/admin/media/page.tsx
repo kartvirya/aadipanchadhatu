@@ -90,7 +90,8 @@ export default function AdminMediaPage() {
           <CardTitle>Upload</CardTitle>
           <CardDescription>
             Images up to 15MB, videos up to 120MB, ZIP up to 200MB. ZIPs are unpacked; only image and
-            video types are kept (JPEG, PNG, WebP, GIF, SVG, MP4, WebM, MOV).
+            video types are kept (JPEG, PNG, WebP, GIF, SVG, MP4, WebM, MOV). ZIPs support up to
+            2000 media files per archive.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
