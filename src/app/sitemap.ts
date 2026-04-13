@@ -1,9 +1,31 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db/client";
-import { getSiteOrigin } from "@/lib/seo/site-url";
+
+const LOCAL_SITEMAP_FALLBACK = "http://localhost:3000";
+const PRODUCTION_SITEMAP_ORIGIN = "https://sbvision.com.np";
+
+function normalizeSitemapOrigin(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return LOCAL_SITEMAP_FALLBACK;
+  const noTrailingSlash = trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
+  if (/^https?:\/\//i.test(noTrailingSlash)) {
+    return noTrailingSlash;
+  }
+  return `https://${noTrailingSlash}`;
+}
+
+/** Local/dev uses NEXT_PUBLIC_APP_URL or localhost; production builds use the live domain. */
+function getSitemapBaseUrl(): string {
+  if (process.env.NODE_ENV === "production") {
+    return PRODUCTION_SITEMAP_ORIGIN;
+  }
+  return normalizeSitemapOrigin(
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || LOCAL_SITEMAP_FALLBACK,
+  );
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getSiteOrigin();
+  const baseUrl = getSitemapBaseUrl();
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
