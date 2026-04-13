@@ -11,6 +11,7 @@ import {
 } from "@/lib/cart/sync-client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import {
   ProductCardRating,
@@ -20,6 +21,7 @@ import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const SingleItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext();
+  const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
 
   // update the QuickView state
@@ -64,7 +66,12 @@ const SingleItem = ({ item }: { item: Product }) => {
   const imageUrl = item.images?.[0]?.imageUrl || item.imgs?.previews?.[0] || '/images/products/placeholder.png';
 
   return (
-    <div className="group">
+    <div
+      className="group cursor-pointer"
+      onClick={() => {
+        router.push(`/shop-details/${item.slug || item.id}`);
+      }}
+    >
       <div className="relative flex flex-col overflow-hidden rounded-lg bg-[#F6F7FB]">
         <div className="text-center px-4 py-7.5">
           <ProductCardRating
@@ -75,7 +82,10 @@ const SingleItem = ({ item }: { item: Product }) => {
           />
 
           <h3 className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5">
-            <Link href={`/shop-details/${item.slug || item.id}`}> {item.title} </Link>
+            <Link href={`/shop-details/${item.slug || item.id}`} onClick={(e) => e.stopPropagation()}>
+              {" "}
+              {item.title}{" "}
+            </Link>
           </h3>
 
           <span className="flex items-center justify-center gap-2 font-medium text-lg">
@@ -103,7 +113,8 @@ const SingleItem = ({ item }: { item: Product }) => {
 
         <div className="absolute right-0 bottom-0 translate-x-full u-w-full flex flex-col gap-2 p-5.5 ease-linear duration-300 group-hover:translate-x-0">
           <button
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               handleQuickViewUpdate();
               openModal();
             }}
@@ -135,7 +146,10 @@ const SingleItem = ({ item }: { item: Product }) => {
           </button>
 
           <button
-            onClick={() => handleAddToCart()}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleAddToCart();
+            }}
             aria-label="button for add to cart"
             id="addCartOne"
             className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-white hover:bg-blue"
@@ -170,8 +184,9 @@ const SingleItem = ({ item }: { item: Product }) => {
           </button>
 
           <button
-            onClick={() => {
-              handleItemToWishList();
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleItemToWishList();
             }}
             aria-label="button for add to fav"
             id="addFavOne"

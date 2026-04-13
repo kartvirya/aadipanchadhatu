@@ -2,12 +2,14 @@
 import React from "react";
 import Image from "next/image";
 import { Product } from "@/types/product";
+import { useModalContext } from "@/app/context/QuickViewModalContext";
 import { addItemToWishlist } from "@/redux/features/wishlist-slice";
 import {
   addProductToServerCart,
   syncCartFromServer,
 } from "@/lib/cart/sync-client";
 import { updateproductDetails } from "@/redux/features/product-details";
+import { updateQuickView } from "@/redux/features/quickView-slice";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
 import Link from "next/link";
@@ -20,6 +22,7 @@ import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const ProductItem = ({ item }: { item: Product }) => {
   const router = useRouter();
+  const { openModal } = useModalContext();
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -60,11 +63,23 @@ const ProductItem = ({ item }: { item: Product }) => {
     dispatch(updateproductDetails({ ...item }));
   };
 
+  const handleQuickView = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    dispatch(updateQuickView({ ...item }));
+    openModal();
+  };
+
   // Get the image URL from the API structure or use a placeholder
   const imageUrl = item.images?.[0]?.imageUrl || item.imgs?.previews?.[0] || '/images/products/placeholder.png';
 
   return (
-    <div className="group">
+    <div
+      className="group cursor-pointer"
+      onClick={() => {
+        handleProductDetails();
+        router.push(`/shop-details/${item.slug || item.id}`);
+      }}
+    >
       <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-[#F6F7FB]">
         <Image
           src={imageUrl}
@@ -83,10 +98,7 @@ const ProductItem = ({ item }: { item: Product }) => {
 
         <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
           <button
-            onClick={() => {
-              handleProductDetails();
-              router.push(`/shop-details/${item.slug || item.id}`);
-            }}
+            onClick={handleQuickView}
             id="newOne"
             aria-label="button for quick view"
             className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
@@ -115,14 +127,20 @@ const ProductItem = ({ item }: { item: Product }) => {
           </button>
 
           <button
-            onClick={() => handleAddToCart()}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleAddToCart();
+            }}
             className="inline-flex font-medium text-custom-sm py-[7px] px-5 rounded-[5px] bg-blue text-white ease-out duration-200 hover:bg-blue-dark"
           >
             Add to cart
           </button>
 
           <button
-            onClick={() => handleItemToWishList()}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleItemToWishList();
+            }}
             aria-label="button for favorite select"
             id="favOne"
             className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
@@ -154,7 +172,7 @@ const ProductItem = ({ item }: { item: Product }) => {
 
       <h3
         className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5"
-        onClick={() => handleProductDetails()}
+        onClick={(e) => e.stopPropagation()}
       >
         <Link href={`/shop-details/${item.slug || item.id}`}> {item.title} </Link>
       </h3>

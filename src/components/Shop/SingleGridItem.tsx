@@ -12,6 +12,7 @@ import {
 } from "@/lib/cart/sync-client";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   ProductCardRating,
   getProductReviewCount,
@@ -20,6 +21,7 @@ import ProductImageWatermark from "@/components/Common/ProductImageWatermark";
 
 const SingleGridItem = ({ item }: { item: Product }) => {
   const { openModal } = useModalContext();
+  const router = useRouter();
 
   const dispatch = useDispatch<AppDispatch>();
 
@@ -65,7 +67,12 @@ const SingleGridItem = ({ item }: { item: Product }) => {
   const imageUrl = item.images?.[0]?.imageUrl || item.imgs?.previews?.[0] || '/images/products/placeholder.png';
 
   return (
-    <div className="group">
+    <div
+      className="group cursor-pointer"
+      onClick={() => {
+        router.push(`/shop-details/${item.slug || item.id}`);
+      }}
+    >
       <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-white shadow-1">
         <Image
           src={imageUrl}
@@ -78,7 +85,8 @@ const SingleGridItem = ({ item }: { item: Product }) => {
 
         <div className="absolute left-0 bottom-0 translate-y-full w-full flex items-center justify-center gap-2.5 pb-5 ease-linear duration-200 group-hover:translate-y-0">
           <button
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               openModal();
               handleQuickViewUpdate();
             }}
@@ -110,14 +118,20 @@ const SingleGridItem = ({ item }: { item: Product }) => {
           </button>
 
           <button
-            onClick={() => handleAddToCart()}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleAddToCart();
+            }}
             className="inline-flex font-medium text-custom-sm py-[7px] px-5 rounded-[5px] bg-blue text-white ease-out duration-200 hover:bg-blue-dark"
           >
             Add to cart
           </button>
 
           <button
-            onClick={() => handleItemToWishList()}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleItemToWishList();
+            }}
             aria-label="button for favorite select"
             id="favOne"
             className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
@@ -147,7 +161,10 @@ const SingleGridItem = ({ item }: { item: Product }) => {
       />
 
       <h3 className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5">
-        <Link href={`/shop-details/${item.slug || item.id}`}> {item.title} </Link>
+        <Link href={`/shop-details/${item.slug || item.id}`} onClick={(e) => e.stopPropagation()}>
+          {" "}
+          {item.title}{" "}
+        </Link>
       </h3>
 
       <span className="flex items-center gap-2 font-medium text-lg">
