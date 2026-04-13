@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     const parentId = searchParams.get("parentId") || undefined;
     const sortBy = searchParams.get("sortBy") || "displayOrder";
     const sortOrder = searchParams.get("sortOrder") || "asc";
+    const exportType = searchParams.get("export");
 
     const { page: pageNum, limit: limitNum } = getPaginationParams(page, limit);
 
@@ -53,6 +54,31 @@ export async function GET(request: NextRequest) {
       orderBy.createdAt = sortOrder as "asc" | "desc";
     } else {
       orderBy.displayOrder = sortOrder as "asc" | "desc";
+    }
+
+    if (exportType === "csv") {
+      const exportRows = await prisma.category.findMany({
+        where,
+        select: {
+          id: true,
+          name: true,
+        },
+        orderBy,
+      });
+
+      const csvBody = [
+        "category_id,category_name",
+        ...exportRows.map((row) => `"${row.id}","${String(row.name).replace(/"/g, '""')}"`),
+      ].join("\n");
+
+      return new Response(csvBody, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="categories-export.csv"',
+          "Cache-Control": "no-store",
+        },
+      });
     }
 
     const [categories, total] = await Promise.all([

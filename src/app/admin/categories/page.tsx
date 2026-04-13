@@ -35,6 +35,7 @@ import {
   ChevronDown,
   List,
   Network,
+  Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -285,6 +286,18 @@ export default function AdminCategories() {
     }
   };
 
+  const handleExportCategories = () => {
+    const params = new URLSearchParams({
+      export: "csv",
+      ...(searchQuery && { search: searchQuery }),
+      ...(statusFilter && { status: statusFilter }),
+      ...(parentFilter && { parentId: parentFilter }),
+      ...(sortBy && { sortBy }),
+      ...(sortOrder && { sortOrder }),
+    });
+    window.open(`/api/v1/admin/categories?${params.toString()}`, "_blank");
+  };
+
   const toggleSelectCategory = (id: string) => {
     setSelectedCategories((prev) =>
       prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
@@ -472,6 +485,10 @@ export default function AdminCategories() {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-foreground">Categories</h1>
         <div className="flex gap-2">
+          <Button variant="outline" onClick={handleExportCategories}>
+            <Download className="w-4 h-4 mr-2" />
+            Export Categories
+          </Button>
           <div className="flex border border-border rounded-lg">
             <Button
               variant={viewMode === "list" ? "default" : "ghost"}
