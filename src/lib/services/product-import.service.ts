@@ -112,6 +112,123 @@ function parseNum(v: string | undefined): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatInlineMarkdown(text: string): string {
+  const escaped = escapeHtml(text);
+  return escaped
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
+
+function parseTableCells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim())
+    .filter((cell) => cell.length > 0);
+}
+
+function isTableSeparator(line: string): boolean {
+  const trimmed = line.trim();
+  return /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(trimmed);
+}
+
+function formatImportedDescription(input: string | undefined): string | undefined {
+  const raw = input?.trim();
+  if (!raw) return undefined;
+  if (/<[a-z][\s\S]*>/i.test(raw)) {
+    return raw;
+  }
+
+  const lines = raw.replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) {
+      i += 1;
+      continue;
+    }
+
+    if (line.startsWith("## ")) {
+      out.push(`<h2>${formatInlineMarkdown(line.slice(3).trim())}</h2>`);
+      i += 1;
+      continue;
+    }
+
+    if (line.startsWith("### ")) {
+      out.push(`<h3>${formatInlineMarkdown(line.slice(4).trim())}</h3>`);
+      i += 1;
+      continue;
+    }
+
+    if (/^- /.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^- /.test(lines[i].trim())) {
+        items.push(`<li>${formatInlineMarkdown(lines[i].trim().replace(/^- /, ""))}</li>`);
+        i += 1;
+      }
+      out.push(`<ul>${items.join("")}</ul>`);
+      continue;
+    }
+
+    if (line.includes("|")) {
+      const header = parseTableCells(line);
+      const next = i + 1 < lines.length ? lines[i + 1].trim() : "";
+      if (header.length > 1 && isTableSeparator(next)) {
+        i += 2;
+        const rows: string[] = [];
+        while (i < lines.length && lines[i].includes("|")) {
+          const cells = parseTableCells(lines[i]);
+          if (!cells.length) break;
+          rows.push(
+            `<tr>${cells.map((cell) => `<td>${formatInlineMarkdown(cell)}</td>`).join("")}</tr>`
+          );
+          i += 1;
+        }
+        out.push(
+          `<table><thead><tr>${header
+            .map((cell) => `<th>${formatInlineMarkdown(cell)}</th>`)
+            .join("")}</tr></thead><tbody>${rows.join("")}</tbody></table>`
+        );
+        continue;
+      }
+    }
+
+    const paragraph: string[] = [line];
+    while (
+      i + 1 < lines.length &&
+      lines[i + 1].trim() &&
+      !lines[i + 1].trim().startsWith("## ") &&
+      !lines[i + 1].trim().startsWith("### ") &&
+      !/^- /.test(lines[i + 1].trim())
+    ) {
+      const next = lines[i + 1].trim();
+      if (next.includes("|") && isTableSeparator(lines[i + 2]?.trim() || "")) {
+        break;
+      }
+      paragraph.push(next);
+      i += 1;
+    }
+    out.push(`<p>${formatInlineMarkdown(paragraph.join(" "))}</p>`);
+    i += 1;
+  }
+
+  return out.join("\n");
+}
+
 /** Title without trailing " - Variant" segment (color / spec). */
 export function baseTitleFromTitle(title: string): string {
   const t = title.trim();
@@ -290,7 +407,7 @@ async function prepareRow(
     status,
     categoryId: categoryId && /^[0-9a-f-]{36}$/i.test(categoryId) ? categoryId : undefined,
     brand: raw.brand?.trim() || undefined,
-    description: raw.description?.trim() || undefined,
+    description: formatImportedDescription(raw.description),
     shortDescription: raw.shortDescription?.trim() || undefined,
     discountedPrice: disc !== undefined && disc > 0 ? disc : undefined,
     freeShipping: freeShip,
