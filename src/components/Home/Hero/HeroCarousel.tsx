@@ -19,8 +19,32 @@ export interface HeroBanner {
   buttonText?: string;
   position?: string;
   displayOrder: number;
-  salePrice?: string;
-  originalPrice?: string;
+  salePrice?: string | null;
+  originalPrice?: string | null;
+  discountPrimary?: string | null;
+  discountLine1?: string | null;
+  discountLine2?: string | null;
+}
+
+/** Prefer explicit CMS fields; fall back to legacy subtitle heuristics for old rows. */
+function discountFromBanner(banner: HeroBanner): {
+  primary: string;
+  line1: string;
+  line2: string;
+} | null {
+  const primary = (banner.discountPrimary ?? "").trim();
+  const line1 = (banner.discountLine1 ?? "").trim();
+  const line2 = (banner.discountLine2 ?? "").trim();
+  if (primary || line1 || line2) {
+    return { primary, line1, line2 };
+  }
+  const sub = banner.subtitle?.trim();
+  if (!sub) return null;
+  return {
+    primary: sub.includes("%") ? (sub.split(/\s+/)[0] || "30%") : "30%",
+    line1: sub.includes("Sale") ? "Sale" : "Off",
+    line2: sub.includes("Sale") ? "Off" : "Now",
+  };
 }
 
 interface HeroCarouselProps {
@@ -100,20 +124,40 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
       modules={[Autoplay, Pagination]}
       className="hero-carousel"
     >
-      {banners.map((banner) => (
+      {banners.map((banner) => {
+        const disc = discountFromBanner(banner);
+        const showDisc = disc && (disc.primary || disc.line1 || disc.line2);
+        const sale = (banner.salePrice ?? "").trim();
+        const orig = (banner.originalPrice ?? "").trim();
+
+        return (
         <SwiperSlide key={banner.id}>
           <div className="flex items-center pt-6 sm:pt-0 flex-col-reverse sm:flex-row">
             <div className="max-w-[394px] py-10 sm:py-15 lg:py-24.5 pl-4 sm:pl-7.5 lg:pl-12.5">
-              {banner.subtitle && (
+              {showDisc && (
                 <div className="flex items-center gap-4 mb-7.5 sm:mb-10">
-                  <span className="block font-semibold text-heading-3 sm:text-heading-1 text-blue">
-                    {banner.subtitle.includes('%') ? banner.subtitle.split(' ')[0] : '30%'}
-                  </span>
-                  <span className="block text-dark text-sm sm:text-custom-1 sm:leading-[24px]">
-                    {banner.subtitle.includes('Sale') ? 'Sale' : 'Off'}
-                    <br />
-                    {banner.subtitle.includes('Sale') ? 'Off' : 'Now'}
-                  </span>
+                  {disc!.primary ? (
+                    <span className="block font-semibold text-heading-3 sm:text-heading-1 text-blue">
+                      {disc!.primary}
+                    </span>
+                  ) : null}
+                  {(disc!.line1 || disc!.line2) ? (
+                    <span className="block text-dark text-sm sm:text-custom-1 sm:leading-[24px]">
+                      {disc!.line1 ? (
+                        <>
+                          {disc!.line1}
+                          {disc!.line2 ? (
+                            <>
+                              <br />
+                              {disc!.line2}
+                            </>
+                          ) : null}
+                        </>
+                      ) : (
+                        disc!.line2
+                      )}
+                    </span>
+                  ) : null}
                 </div>
               )}
 
@@ -124,6 +168,17 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
                   banner.title
                 )}
               </h1>
+
+              {(sale || orig) ? (
+                <p className="mb-3 flex flex-wrap items-center gap-3">
+                  {sale ? (
+                    <span className="font-medium text-heading-5 text-red">Rs {sale}</span>
+                  ) : null}
+                  {orig ? (
+                    <span className="font-medium text-xl text-dark-4 line-through">Rs {orig}</span>
+                  ) : null}
+                </p>
+              ) : null}
 
               {banner.description && (
                 <p className="mb-6">{banner.description}</p>
@@ -149,7 +204,8 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
             </div>
           </div>
         </SwiperSlide>
-      ))}
+        );
+      })}
     </Swiper>
   );
 };

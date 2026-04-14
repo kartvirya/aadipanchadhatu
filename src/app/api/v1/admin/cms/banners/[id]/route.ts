@@ -5,17 +5,25 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/config';
 import { z } from 'zod';
 
+const emptyToNull = (v: unknown) => {
+  if (v === "" || (typeof v === "string" && v.trim() === "")) return null;
+  return v;
+};
+
 const updateBannerSchema = z.object({
   type: z.string().optional(),
   title: z.string().min(1).optional(),
-  subtitle: z.string().optional(),
-  description: z.string().optional(),
+  subtitle: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  description: z.preprocess(emptyToNull, z.string().nullable().optional()),
   imageUrl: z.string().optional(),
-  linkUrl: z.string().optional(),
-  buttonText: z.string().optional(),
+  linkUrl: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  buttonText: z.preprocess(emptyToNull, z.string().nullable().optional()),
   position: z.enum(['left', 'center', 'right', 'main', 'side']).optional(),
-  salePrice: z.string().optional(),
-  originalPrice: z.string().optional(),
+  discountPrimary: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  discountLine1: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  discountLine2: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  salePrice: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  originalPrice: z.preprocess(emptyToNull, z.string().nullable().optional()),
   isActive: z.boolean().optional(),
   displayOrder: z.number().int().min(0).optional(),
   startDate: z.string().datetime().optional(),

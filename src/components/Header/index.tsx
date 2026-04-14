@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import CustomSelect from "./CustomSelect";
 import { menuData } from "./menuData";
 import { useAppDispatch, useAppSelector } from "@/redux/store";
 import { useSelector } from "react-redux";
@@ -13,14 +12,6 @@ import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
 import { syncCartFromServer } from "@/lib/cart/sync-client";
 import { Search } from "lucide-react";
 import { SITE_NAME } from "@/lib/site-metadata";
-
-interface Category {
-  id: string;
-  name: string;
-  slug: string;
-  isActive: boolean;
-  _count: { products: number };
-}
 
 const Header = () => {
   const dispatch = useAppDispatch();
@@ -31,57 +22,22 @@ const Header = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-  const [categoriesError, setCategoriesError] = useState<string | null>(null);
-  const [selectedCategoryId, setSelectedCategoryId] = useState("0");
   const router = useRouter();
 
   const handleStickyMenu = () => {
     setStickyMenu(window.scrollY >= 80);
   };
 
-  const fetchCategories = async () => {
-    try {
-      setCategoriesLoading(true);
-      setCategoriesError(null);
-      const response = await fetch("/api/v1/categories");
-      if (response.ok) {
-        const data = await response.json();
-        if (data.success) setCategories(data.data || []);
-        else setCategoriesError(data.message || "Failed to load categories");
-      } else {
-        setCategoriesError(`HTTP ${response.status}: Failed to load categories`);
-      }
-    } catch {
-      setCategoriesError("Network error: Unable to load categories");
-    } finally {
-      setCategoriesLoading(false);
-    }
-  };
-
   useEffect(() => {
     window.addEventListener("scroll", handleStickyMenu);
-    fetchCategories();
     syncCartFromServer(dispatch);
     return () => window.removeEventListener("scroll", handleStickyMenu);
   }, [dispatch]);
 
-  const options = React.useMemo(() => {
-    if (categoriesError) return [{ label: "Categories Unavailable", value: "0" }];
-    if (categoriesLoading) return [{ label: "All Categories", value: "0" }];
-    return [
-      { label: "All Categories", value: "0" },
-      ...categories.map((c) => ({ label: `${c.name} (${c._count.products})`, value: c.id })),
-    ];
-  }, [categories, categoriesLoading, categoriesError]);
-
   const handleSearch = () => {
     const query = searchQuery.trim();
     const params = new URLSearchParams();
-
     if (query) params.set("search", query);
-    if (selectedCategoryId !== "0") params.set("category", selectedCategoryId);
 
     const url = params.toString()
       ? `/shop-with-sidebar?${params.toString()}`
@@ -129,12 +85,6 @@ const Header = () => {
           {/* Search - compact */}
           <div className="hidden sm:flex flex-1 max-w-[520px] min-w-0">
             <div className="flex items-center w-full border border-gray-3 rounded-md overflow-hidden bg-gray-1">
-              <CustomSelect
-                options={options}
-                disabled={categoriesLoading || !!categoriesError}
-                onSelect={(option) => setSelectedCategoryId(option.value)}
-              />
-              <span className="w-px h-5 bg-gray-4" />
               <input
                 type="search"
                 value={searchQuery}
@@ -216,12 +166,6 @@ const Header = () => {
         {/* Mobile search */}
         <div className="sm:hidden mt-3">
           <div className="flex items-center w-full border border-gray-3 rounded-md overflow-hidden bg-gray-1">
-            <CustomSelect
-              options={options}
-              disabled={categoriesLoading || !!categoriesError}
-              onSelect={(option) => setSelectedCategoryId(option.value)}
-            />
-            <span className="w-px h-5 bg-gray-4 shrink-0" />
             <input
               type="search"
               value={searchQuery}

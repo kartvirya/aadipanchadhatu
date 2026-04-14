@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/client';
-import { successResponse, errorResponse, unauthorizedResponse } from '@/lib/utils/api-response';
+import { successResponse, errorResponse } from '@/lib/utils/api-response';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/config';
+
+/** NextAuth `session.user.id` must exist in `users` or FK insert fails (stale JWT / different DB). */
+async function sessionUserIdIfValid(sessionUserId?: string | null): Promise<string | null> {
+  if (!sessionUserId) return null;
+  const exists = await prisma.user.findUnique({
+    where: { id: sessionUserId },
+    select: { id: true },
+  });
+  return exists ? sessionUserId : null;
+}
 
 /**
  * @route POST /api/v1/user/recently-viewed
@@ -27,12 +37,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(errorResponse('Product not found'), { status: 404 });
     }
 
-    // Get userId or sessionId from cookies/headers
-    let userId = session?.user?.id;
-    let sessionId = req.cookies.get('sessionId')?.value;
+    const userId = await sessionUserIdIfValid(session?.user?.id);
+    let sessionId: string | null = req.cookies.get('sessionId')?.value ?? null;
 
     if (!userId && !sessionId) {
-      // Generate a new session ID for guests
       sessionId = `guest_${Date.now()}_${Math.random().toString(36).substring(7)}`;
     }
 
@@ -54,13 +62,14 @@ export async function POST(req: NextRequest) {
         data: { viewedAt: new Date() },
       });
     } else {
-      // Create new view record
+      // Create new view record (only set userId OR guest sessionId to satisfy FK + uniques)
       await prisma.recentlyViewed.create({
         data: {
           productId: body.productId,
-          userId,
-          sessionId,
           viewedAt: new Date(),
+          ...(userId
+            ? { userId, sessionId: null }
+            : { userId: null, sessionId: sessionId! }),
         },
       });
     }
@@ -115,8 +124,8 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
-    const sessionId = req.cookies.get('sessionId')?.value;
+    const userId = await sessionUserIdIfValid(session?.user?.id);
+    const sessionId = req.cookies.get('sessionId')?.value ?? null;
 
     if (!userId && !sessionId) {
       return NextResponse.json(
@@ -179,8 +188,8 @@ export async function GET(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    const userId = session?.user?.id;
-    const sessionId = req.cookies.get('sessionId')?.value;
+    const userId = await sessionUserIdIfValid(session?.user?.id);
+    const sessionId = req.cookies.get('sessionId')?.value ?? null;
 
     if (!userId && !sessionId) {
       return NextResponse.json(errorResponse('No session found'), { status: 400 });

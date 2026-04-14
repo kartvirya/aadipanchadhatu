@@ -37,14 +37,19 @@ import {
 interface Banner {
   id: string;
   title: string;
-  subtitle?: string;
-  description?: string;
+  subtitle?: string | null;
+  description?: string | null;
   imageUrl: string;
-  linkUrl?: string;
-  buttonText?: string;
+  linkUrl?: string | null;
+  buttonText?: string | null;
   position: string;
   displayOrder: number;
   isActive: boolean;
+  discountPrimary?: string | null;
+  discountLine1?: string | null;
+  discountLine2?: string | null;
+  salePrice?: string | null;
+  originalPrice?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -60,6 +65,11 @@ interface BannerForm {
   position: string;
   displayOrder: number;
   isActive: boolean;
+  discountPrimary: string;
+  discountLine1: string;
+  discountLine2: string;
+  salePrice: string;
+  originalPrice: string;
 }
 
 const initialForm: BannerForm = {
@@ -73,6 +83,11 @@ const initialForm: BannerForm = {
   position: "main",
   displayOrder: 1,
   isActive: true,
+  discountPrimary: "",
+  discountLine1: "",
+  discountLine2: "",
+  salePrice: "",
+  originalPrice: "",
 };
 
 export default function BannersPage() {
@@ -155,7 +170,7 @@ export default function BannersPage() {
     setEditingBanner(banner);
     setForm({
       title: banner.title,
-      type: (banner as any).type || "hero",
+      type: (banner as Banner & { type?: string }).type || "hero",
       subtitle: banner.subtitle || "",
       description: banner.description || "",
       imageUrl: banner.imageUrl,
@@ -164,6 +179,11 @@ export default function BannersPage() {
       position: banner.position,
       displayOrder: banner.displayOrder,
       isActive: banner.isActive,
+      discountPrimary: banner.discountPrimary || "",
+      discountLine1: banner.discountLine1 || "",
+      discountLine2: banner.discountLine2 || "",
+      salePrice: banner.salePrice || "",
+      originalPrice: banner.originalPrice || "",
     });
     setIsDialogOpen(true);
   };
@@ -253,12 +273,69 @@ export default function BannersPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="subtitle">Subtitle</Label>
+                    <Label htmlFor="subtitle">Subtitle (optional tagline)</Label>
                     <Input
                       id="subtitle"
                       value={form.subtitle}
                       onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                      placeholder="Shown on side banners; legacy hero discount if badge fields empty"
                     />
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border p-4 space-y-3 bg-muted/30">
+                  <p className="text-sm font-medium text-foreground">Hero discount badge</p>
+                  <p className="text-xs text-muted-foreground">
+                    Controls the large blue offer text on the main carousel (e.g. &quot;30%&quot; + &quot;Off&quot; / &quot;Now&quot;). Leave all blank to hide the badge (unless subtitle uses the old % pattern).
+                  </p>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <Label htmlFor="discountPrimary">Highlight</Label>
+                      <Input
+                        id="discountPrimary"
+                        value={form.discountPrimary}
+                        onChange={(e) => setForm({ ...form, discountPrimary: e.target.value })}
+                        placeholder="e.g. 30%"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="discountLine1">Line 1</Label>
+                      <Input
+                        id="discountLine1"
+                        value={form.discountLine1}
+                        onChange={(e) => setForm({ ...form, discountLine1: e.target.value })}
+                        placeholder="e.g. Off"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="discountLine2">Line 2</Label>
+                      <Input
+                        id="discountLine2"
+                        value={form.discountLine2}
+                        onChange={(e) => setForm({ ...form, discountLine2: e.target.value })}
+                        placeholder="e.g. Now"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="salePrice">Sale price (Rs)</Label>
+                      <Input
+                        id="salePrice"
+                        value={form.salePrice}
+                        onChange={(e) => setForm({ ...form, salePrice: e.target.value })}
+                        placeholder="e.g. 4999 — numbers only, no Rs"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="originalPrice">Original / list price (Rs)</Label>
+                      <Input
+                        id="originalPrice"
+                        value={form.originalPrice}
+                        onChange={(e) => setForm({ ...form, originalPrice: e.target.value })}
+                        placeholder="e.g. 6999 — shown struck-through if set"
+                      />
+                    </div>
                   </div>
                 </div>
                 <div>

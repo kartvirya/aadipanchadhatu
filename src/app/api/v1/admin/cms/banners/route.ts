@@ -5,24 +5,28 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth/config';
 import { z } from 'zod';
 
+const emptyToUndefined = (v: unknown) =>
+  typeof v === 'string' && v.trim() === '' ? undefined : v;
+
 const createBannerSchema = z.object({
   type: z.string().default('hero'),
   title: z.string().min(1, 'Title is required'),
-  subtitle: z.string().optional(),
-  description: z.string().optional(),
+  subtitle: z.preprocess(emptyToUndefined, z.string().optional()),
+  description: z.preprocess(emptyToUndefined, z.string().optional()),
   imageUrl: z.string().min(1, 'Image URL is required'),
-  linkUrl: z.string().optional(),
-  buttonText: z.string().optional(),
+  linkUrl: z.preprocess(emptyToUndefined, z.string().optional()),
+  buttonText: z.preprocess(emptyToUndefined, z.string().optional()),
   position: z.enum(['left', 'center', 'right', 'main', 'side']).default('main'),
-  salePrice: z.string().optional(),
-  originalPrice: z.string().optional(),
+  discountPrimary: z.preprocess(emptyToUndefined, z.string().optional()),
+  discountLine1: z.preprocess(emptyToUndefined, z.string().optional()),
+  discountLine2: z.preprocess(emptyToUndefined, z.string().optional()),
+  salePrice: z.preprocess(emptyToUndefined, z.string().optional()),
+  originalPrice: z.preprocess(emptyToUndefined, z.string().optional()),
   isActive: z.boolean().default(true),
   displayOrder: z.number().int().min(0).default(0),
   startDate: z.string().datetime().optional(),
   endDate: z.string().datetime().optional(),
 });
-
-const updateBannerSchema = createBannerSchema.partial();
 
 /**
  * @route GET /api/v1/admin/cms/banners
@@ -92,8 +96,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const validatedData = createBannerSchema.parse(body);
 
-    // Convert date strings to Date objects if provided
-    const bannerData: any = { ...validatedData };
+    const bannerData = { ...validatedData } as Record<string, unknown>;
     if (validatedData.startDate) {
       bannerData.startDate = new Date(validatedData.startDate);
     }
@@ -102,7 +105,7 @@ export async function POST(req: NextRequest) {
     }
 
     const banner = await prisma.banner.create({
-      data: bannerData,
+      data: bannerData as Parameters<typeof prisma.banner.create>[0]["data"],
     });
 
     return successResponse({

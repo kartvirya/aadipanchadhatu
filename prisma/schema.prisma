@@ -626,6 +626,15 @@ model Banner {
   linkUrl     String?   @map("link_url")
   buttonText  String?   @map("button_text")
   position    String?   @default("center") // 'left', 'center', 'right'
+  /// Shown on hero main slide (large blue), e.g. "30%" or "25% Off"
+  discountPrimary String? @map("discount_primary")
+  /// Small text column line 1, e.g. "Off" or "Sale"
+  discountLine1   String? @map("discount_line1")
+  /// Small text column line 2, e.g. "Now"
+  discountLine2   String? @map("discount_line2")
+  /// Display amount without "Rs" prefix in admin (UI adds Rs)
+  salePrice       String? @map("sale_price")
+  originalPrice   String? @map("original_price")
   isActive    Boolean   @default(true) @map("is_active")
   displayOrder Int      @default(0) @map("display_order")
   startDate   DateTime? @map("start_date")
