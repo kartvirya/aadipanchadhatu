@@ -96,7 +96,7 @@ const CountDown = () => {
           <div className="max-w-[422px] w-full">
             <span 
               className="block font-medium text-custom-1 mb-2.5"
-              style={{ color: promotion.textColor || '#3C50E0' }}
+              style={{ color: promotion.textColor || '#158dcb' }}
             >
               {isEnded ? 'Deal Ended!' : "Don't Miss!!"}
             </span>

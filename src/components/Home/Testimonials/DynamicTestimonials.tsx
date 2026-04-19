@@ -1,6 +1,10 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Swiper, SwiperSlide, type SwiperRef } from "swiper/react";
+import { A11y, Keyboard } from "swiper/modules";
+
+import "swiper/css";
 
 interface Testimonial {
   id: string;
@@ -22,7 +26,7 @@ const SingleItem: React.FC<SingleItemProps> = ({ testimonial }) => {
     return Array.from({ length: 5 }, (_, index) => (
       <svg
         key={index}
-        className={`fill-current ${index < rating ? 'text-yellow-500' : 'text-gray-300'}`}
+        className={`fill-current ${index < rating ? "text-yellow-500" : "text-gray-300"}`}
         width="18"
         height="17"
         viewBox="0 0 18 17"
@@ -72,18 +76,12 @@ const SingleItem: React.FC<SingleItemProps> = ({ testimonial }) => {
         {renderStars(testimonial.rating)}
       </div>
 
-      <p className="max-w-[368px] mx-auto mb-7.5">
-        {testimonial.review}
-      </p>
+      <p className="max-w-[368px] mx-auto mb-7.5">{testimonial.review}</p>
 
-      <h4 className="font-medium text-dark mb-1.5">
-        {testimonial.customerName}
-      </h4>
-      
+      <h4 className="font-medium text-dark mb-1.5">{testimonial.customerName}</h4>
+
       {testimonial.customerRole && (
-        <span className="text-custom-sm">
-          {testimonial.customerRole}
-        </span>
+        <span className="text-custom-sm">{testimonial.customerRole}</span>
       )}
     </div>
   );
@@ -93,23 +91,33 @@ const Testimonials = () => {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const sliderRef = useRef<SwiperRef | null>(null);
+
+  const handlePrev = useCallback(() => {
+    sliderRef.current?.swiper.slidePrev();
+  }, []);
+
+  const handleNext = useCallback(() => {
+    sliderRef.current?.swiper.slideNext();
+  }, []);
 
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
         setLoading(true);
         setError(null);
-        const response = await fetch('/api/v1/testimonials?limit=10');
+        const response = await fetch("/api/v1/testimonials?limit=10");
         const data = await response.json();
-        
+
         if (data.success) {
           setTestimonials(data.data.testimonials);
         } else {
-          setError('Failed to load testimonials');
+          setError("Failed to load testimonials");
         }
       } catch (err) {
-        console.error('Error fetching testimonials:', err);
-        setError('Failed to load testimonials');
+        console.error("Error fetching testimonials:", err);
+        setError("Failed to load testimonials");
       } finally {
         setLoading(false);
       }
@@ -147,79 +155,119 @@ const Testimonials = () => {
   }
 
   if (error || testimonials.length === 0) {
-    return null; // Don't show the section if there are no testimonials
+    return null;
   }
+
+  const canToggleAll = testimonials.length > 3;
 
   return (
     <section className="overflow-hidden py-20">
       <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
         <div className="text-center mb-12.5">
-          <span className="block font-medium text-blue text-custom-sm mb-3.5">
-            Testimonials
-          </span>
+          <span className="block font-medium text-blue text-custom-sm mb-3.5">Testimonials</span>
 
           <h2 className="max-w-[571px] mx-auto font-bold text-dark text-xl lg:text-heading-4 xl:text-heading-3 !leading-[1.219]">
             What Customers Say About Our Products
           </h2>
         </div>
 
-        {/* Desktop Grid */}
-        <div className="hidden lg:grid grid-cols-3 gap-10">
-          {testimonials.slice(0, 3).map((testimonial) => (
-            <SingleItem key={testimonial.id} testimonial={testimonial} />
-          ))}
-        </div>
-
-        {/* Mobile/Tablet Swiper */}
-        <div className="lg:hidden">
-          <div className="swiper testimonial-carousel common-carousel p-5">
-            <div className="swiper-wrapper">
-              {testimonials.map((testimonial) => (
-                <div key={testimonial.id} className="swiper-slide">
-                  <SingleItem testimonial={testimonial} />
-                </div>
+        {showAll ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {testimonials.map((testimonial) => (
+              <SingleItem key={testimonial.id} testimonial={testimonial} />
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="hidden lg:grid grid-cols-3 gap-10">
+              {testimonials.slice(0, 3).map((testimonial) => (
+                <SingleItem key={testimonial.id} testimonial={testimonial} />
               ))}
             </div>
 
-            {/* Navigation */}
-            <div className="flex items-center justify-center gap-4 mt-10">
-              <button className="swiper-button-prev-testimonial flex items-center justify-center w-11 h-11 rounded-full border border-gray-3 text-dark ease-out duration-200 hover:text-white hover:bg-blue hover:border-blue">
-                <svg
-                  className="fill-current"
-                  width="8"
-                  height="14"
-                  viewBox="0 0 8 14"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M7 1L1 7L7 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-              
-              <button className="swiper-button-next-testimonial flex items-center justify-center w-11 h-11 rounded-full border border-gray-3 text-dark ease-out duration-200 hover:text-white hover:bg-blue hover:border-blue">
-                <svg
-                  className="fill-current"
-                  width="8"
-                  height="14"
-                  viewBox="0 0 8 14"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M1 13L7 7L1 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
+            <div className="lg:hidden testimonial-carousel common-carousel p-5">
+              <Swiper
+                ref={sliderRef}
+                modules={[Keyboard, A11y]}
+                slidesPerView={1}
+                spaceBetween={24}
+                keyboard={{ enabled: true }}
+                a11y={{ enabled: true }}
+                className="!overflow-visible"
+              >
+                {testimonials.map((testimonial) => (
+                  <SwiperSlide key={testimonial.id}>
+                    <SingleItem testimonial={testimonial} />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
 
-        {/* Show more testimonials link */}
-        {testimonials.length > 3 && (
+              <div className="flex items-center justify-center gap-4 mt-10">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="flex items-center justify-center w-11 h-11 rounded-full border border-gray-3 text-dark ease-out duration-200 hover:text-white hover:bg-blue hover:border-blue"
+                  aria-label="Previous testimonial"
+                >
+                  <svg
+                    className="fill-current"
+                    width="8"
+                    height="14"
+                    viewBox="0 0 8 14"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M7 1L1 7L7 13"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="flex items-center justify-center w-11 h-11 rounded-full border border-gray-3 text-dark ease-out duration-200 hover:text-white hover:bg-blue hover:border-blue"
+                  aria-label="Next testimonial"
+                >
+                  <svg
+                    className="fill-current"
+                    width="8"
+                    height="14"
+                    viewBox="0 0 8 14"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M1 13L7 7L1 1"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {canToggleAll ? (
           <div className="text-center mt-10">
-            <button className="inline-flex font-medium text-blue border border-blue py-3 px-7.5 rounded-md ease-out duration-200 hover:bg-blue hover:text-white">
-              View All Testimonials ({testimonials.length})
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="inline-flex font-medium text-blue border border-blue py-3 px-7.5 rounded-md ease-out duration-200 hover:bg-blue hover:text-white"
+            >
+              {showAll
+                ? "Show fewer testimonials"
+                : `View all testimonials (${testimonials.length})`}
             </button>
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

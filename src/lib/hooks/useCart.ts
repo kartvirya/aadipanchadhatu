@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import toast from "react-hot-toast";
 
 export interface CartItem {
   productId: string;
@@ -54,6 +55,7 @@ export function useCart() {
       const data = await response.json();
       if (data.success) {
         setCart(data.data);
+        toast.success("Added to cart");
         return true;
       }
       return false;

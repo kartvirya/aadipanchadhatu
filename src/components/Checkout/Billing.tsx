@@ -420,7 +420,7 @@ const Billing = ({ onDeliveryCoordinatesChange }: BillingProps) => {
                         width="16"
                         height="16"
                         rx="4"
-                        fill="#3C50E0"
+                        fill="#158dcb"
                       />
                       <path
                         fillRule="evenodd"

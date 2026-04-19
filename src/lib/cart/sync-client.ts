@@ -1,5 +1,6 @@
 import type { AppDispatch } from "@/redux/store";
 import { replaceCartItems } from "@/redux/features/cart-slice";
+import toast from "react-hot-toast";
 
 type ServerCartLine = {
   productId: string;
@@ -58,6 +59,7 @@ export async function addProductToServerCart(
   if (!json.success) {
     throw new Error(json.message || "Could not add to cart");
   }
+  toast.success("Added to cart");
   return json.data as ServerCartLine[];
 }
 

@@ -198,7 +198,7 @@ async function seedContentManagement(prismaInstance) {
       imageUrl: '/images/countdown/countdown-01.png',
       metadata: {
         backgroundColor: '#D0E9F3',
-        buttonColor: '#3C50E0',
+        buttonColor: '#158dcb',
         buttonText: 'Buy Now'
       },
       isActive: true,
