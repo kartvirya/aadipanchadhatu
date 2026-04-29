@@ -90,9 +90,13 @@ jobs:
             # Pull the freshly built image
             docker pull ghcr.io/${{ github.repository }}:latest
 
-            # Stop the old app container to free port 3000
+            # Stop the old app container and free port 3000
             docker stop sbvision_app 2>/dev/null || true
             docker rm sbvision_app 2>/dev/null || true
+
+            # Kill any process still holding port 3000 (stale docker-proxy, etc.)
+            fuser -k 3000/tcp 2>/dev/null || true
+            sleep 2
 
             # Start new container from pulled image (DB stays running)
             docker compose -f docker-compose.yml -f docker-compose.prod.yml \
