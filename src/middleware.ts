@@ -2,14 +2,11 @@ import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
 /**
- * NextAuth's getToken() picks the session cookie name from NEXTAUTH_URL (https →
- * __Secure-next-auth.session-token). In Edge middleware that env is often missing
- * at build time on Railway, so it falls back to next-auth.session-token and never
- * sees the real cookie — /admin always redirects to sign-in even after login.
- * Force the secure cookie name whenever we ship a production build or URL is https.
+ * Only use the __Secure- prefixed cookie when the site is served over HTTPS.
+ * Using it on plain HTTP causes the browser to reject the cookie entirely,
+ * breaking login even though credentials are correct.
  */
 const useSecureSessionCookie =
-  process.env.NODE_ENV === "production" ||
   process.env.NEXTAUTH_URL?.startsWith("https://") === true;
 
 export default withAuth(
