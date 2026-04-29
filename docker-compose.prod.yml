@@ -1,0 +1,6 @@
+# Production override: use pre-built image from GitHub Container Registry
+# Usage on server: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  app:
+    image: ghcr.io/kartvirya/sbvision-ecommerce:latest
+    build: !reset null

@@ -51,6 +51,7 @@ const ShopWithSidebar = () => {
 
   const options = [
     { label: "Latest Products", value: "-createdAt" },
+    { label: "Most Popular", value: "-averageRating" },
     { label: "Best Selling", value: "-soldCount" },
     { label: "Price: Low to High", value: "price" },
     { label: "Price: High to Low", value: "-price" },
@@ -421,7 +422,7 @@ const ShopWithSidebar = () => {
                 <div
                   className={`${
                     productStyle === "grid"
-                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9"
+                      ? "grid grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-7.5 gap-y-4 sm:gap-y-9"
                       : "flex flex-col gap-7.5"
                   }`}
                 >
@@ -437,7 +438,7 @@ const ShopWithSidebar = () => {
                 <div
                   className={`${
                     productStyle === "grid"
-                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7.5 gap-y-9"
+                      ? "grid grid-cols-2 lg:grid-cols-3 gap-x-3 sm:gap-x-7.5 gap-y-4 sm:gap-y-9"
                       : "flex flex-col gap-7.5"
                   }`}
                 >

@@ -44,6 +44,3 @@ export const config = {
     "/api/v1/user/:path*",
   ],
 };
-    "/api/v1/user/:path*",
-  ],
-};

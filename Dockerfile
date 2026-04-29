@@ -32,6 +32,10 @@ RUN npx prisma generate && \
     node -e "try{const p=require('path'),f=require('fs'),c=require('child_process');const pkg=p.dirname(require.resolve('@prisma/client/package.json'));const src=p.resolve(pkg,'.prisma');const real=f.realpathSync(src);if(!f.existsSync('/app/node_modules/.prisma')){c.execSync('cp -r \"'+real+'\" /app/node_modules/.prisma');console.log('Copied .prisma to standard location');}}catch(e){console.log('copy .prisma note:',e.message);}"
 
 # Build the application using pnpm (consistent with install step)
+ARG NEXT_PUBLIC_APP_URL=https://sbvision.com.np
+ARG NEXT_PUBLIC_SITE_NAME=SB Vision
+ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
+ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME
 RUN corepack enable pnpm && pnpm run build
 
 # Production image, copy all the files and run next

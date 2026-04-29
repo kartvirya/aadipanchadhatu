@@ -1,64 +1,102 @@
-name: Deploy to Railway
+name: Build & Deploy to DigitalOcean
 
 on:
   push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
+    branches: [main]
+  workflow_dispatch:  # allow manual trigger from GitHub UI
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  test:
+  build-and-push:
+    name: Build Docker image
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
-          node-version: '18'
-          cache: 'npm'
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Run linter
-        run: npm run lint
-
-      - name: Type check
-        run: npx tsc --noEmit
-
-      - name: Generate Prisma Client
-        run: npx prisma generate
-        env:
-          DATABASE_URL: "postgresql://test:test@localhost:5432/test"
-
-      - name: Build application
-        run: npm run build
-        env:
-          DATABASE_URL: "postgresql://test:test@localhost:5432/test"
-          NEXTAUTH_URL: "http://localhost:3000"
-          NEXTAUTH_SECRET: "test-secret"
-          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NEXT_PUBLIC_APP_URL=https://sbvision.com.np
+            NEXT_PUBLIC_SITE_NAME=SB Vision
+          # Cache layers between runs for faster builds (~3-4 min → ~1 min)
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   deploy:
-    needs: test
+    name: Deploy to server
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    needs: build-and-push
+    environment: production
+
     steps:
-      - name: Checkout
+      - name: Checkout code (for compose files)
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Copy compose files to server
+        uses: appleboy/scp-action@v0.1.7
         with:
-          node-version: '18'
-          cache: 'npm'
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          source: "docker-compose.yml,docker-compose.prod.yml"
+          target: /opt/sbvision/
 
-      - name: Install Railway CLI
-        run: npm install -g @railway/cli
+      - name: Pull image and restart containers
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: root
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/sbvision
 
-      - name: Deploy to Railway
-        run: railway up --service=${{ secrets.RAILWAY_SERVICE_ID }}
-        env:
+            # Authenticate to GHCR to pull the image
+            echo "${{ secrets.GHCR_READ_TOKEN }}" | \
+              docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            # Pull the freshly built image
+            docker pull ghcr.io/${{ github.repository }}:latest
+
+            # Restart app container only (keep DB untouched)
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml \
+              up -d --no-build --no-deps app
+
+            # Clean up dangling images to free disk
+            docker image prune -f
+
+            echo "Deploy complete — $(date)"
+
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

@@ -40,5 +40,5 @@ export const pageDescriptions = {
   termsOfUse: "Terms and conditions for using the SB Vision website and services.",
   privacyPolicy: "How SB Vision collects, uses, and protects your personal information.",
   about:
-    "Learn about SB Vision—genuine phones and accessories, fair pricing, and trusted support in Kathmandu, Nepal.",
+    "SB Vision is a family-owned mobile accessories store in Kathmandu, Nepal, founded in 1991 by Mr. Suraj Basnet. Discover our 35+ year journey of trust, resilience, and genuine products.",
 } as const;

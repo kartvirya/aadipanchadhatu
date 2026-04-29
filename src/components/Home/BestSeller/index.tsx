@@ -63,7 +63,7 @@ const BestSeller = () => {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7.5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-7.5">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="animate-pulse">
                 <div className="bg-gray-200 h-40 rounded-lg mb-4"></div>
@@ -73,7 +73,7 @@ const BestSeller = () => {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7.5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-7.5">
             {products.map((item, key) => (
               <SingleItem item={item} key={key} />
             ))}
