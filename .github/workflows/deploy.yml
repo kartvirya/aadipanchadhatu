@@ -96,9 +96,9 @@ jobs:
             docker compose -f docker-compose.yml -f docker-compose.prod.yml \
               rm -f app 2>/dev/null || true
 
-            # Start fresh from pulled image (DB stays running)
+            # Start fresh — include DB so network is set up correctly
             docker compose -f docker-compose.yml -f docker-compose.prod.yml \
-              up -d --no-build --no-deps app
+              up -d --no-build app
 
             # Clean up dangling images to free disk
             docker image prune -f
