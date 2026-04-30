@@ -32,8 +32,11 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: [
+      { url: "/sb-vision-favicon.png", type: "image/png" },
+    ],
+    apple: "/sb-vision-favicon.png",
+    shortcut: "/sb-vision-favicon.png",
   },
   openGraph: {
     type: "website",
