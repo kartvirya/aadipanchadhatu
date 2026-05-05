@@ -36,6 +36,8 @@ ARG NEXT_PUBLIC_APP_URL=https://sbvision.com.np
 ARG NEXT_PUBLIC_SITE_NAME=SB Vision
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME
+# Provide a dummy DATABASE_URL so Prisma doesn't crash during static page generation at build time
+ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 RUN corepack enable pnpm && pnpm run build
 
 # Production image, copy all the files and run next
