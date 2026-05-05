@@ -4,6 +4,7 @@ import { createOrder } from "@/lib/services/order.service";
 import { successResponse, errorResponse } from "@/lib/utils/api-response";
 import { prisma } from "@/lib/db/client";
 import { DEFAULT_SHIPPING_FEE_RS, shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
+import { getWarehouseLocationFromDb } from "@/lib/cms/warehouse-location";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
 
@@ -214,10 +215,12 @@ export async function POST(request: NextRequest) {
       appliedCouponId = coupon.id;
     }
 
+    const warehouse = await getWarehouseLocationFromDb(prisma);
     const shippingCost = shippingFeeForCartLines(
       linesForShipping,
       DEFAULT_SHIPPING_FEE_RS,
-      validatedData.shippingAddress
+      validatedData.shippingAddress,
+      { lat: warehouse.lat, lng: warehouse.lng }
     );
 
     const order = await createOrder({

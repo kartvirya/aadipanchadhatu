@@ -1,6 +1,8 @@
 import AboutLocalBusinessJsonLd from "@/components/About/AboutLocalBusinessJsonLd";
 import AboutSbvisionContent from "@/components/About/AboutSbvisionContent";
 import Breadcrumb from "@/components/Common/Breadcrumb";
+import { loadAboutOverrides } from "@/lib/cms/about-overrides-db";
+import { prisma } from "@/lib/db/client";
 import { pageDescriptions } from "@/lib/site-metadata";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import type { Metadata } from "next";
@@ -38,13 +40,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const overrides = await loadAboutOverrides(prisma);
   return (
     <main>
       <AboutLocalBusinessJsonLd />
       <Breadcrumb title="About Us" pages={["about"]} />
       <div className={`${playfair.variable} ${dmSans.variable} asv-root`}>
-        <AboutSbvisionContent />
+        <AboutSbvisionContent overrides={overrides} />
       </div>
     </main>
   );

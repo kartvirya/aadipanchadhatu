@@ -35,7 +35,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  FileText,
 } from "lucide-react";
 
 interface SiteSetting {
@@ -43,9 +42,8 @@ interface SiteSetting {
   key: string;
   value: string;
   type: string;
-  category: string;
-  description?: string;
-  isActive: boolean;
+  group: string | null;
+  isPublic: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,27 +52,26 @@ interface SettingForm {
   key: string;
   value: string;
   type: string;
-  category: string;
-  description: string;
-  isActive: boolean;
+  /** Maps to SiteSetting.group on the API */
+  group: string;
+  isPublic: boolean;
 }
 
 const initialForm: SettingForm = {
   key: "",
   value: "",
   type: "text",
-  category: "general",
-  description: "",
-  isActive: true,
+  group: "general",
+  isPublic: true,
 };
 
 const settingCategories = [
   { value: "general", label: "General", icon: Settings },
-  { value: "contact", label: "Contact Info", icon: Phone },
-  { value: "social", label: "Social Media", icon: Globe },
-  { value: "seo", label: "SEO", icon: FileText },
-  { value: "email", label: "Email", icon: Mail },
-  { value: "appearance", label: "Appearance", icon: Settings },
+  { value: "company", label: "Company", icon: Settings },
+  { value: "contact", label: "Contact", icon: Phone },
+  { value: "social", label: "Social", icon: Globe },
+  { value: "business", label: "Business", icon: MapPin },
+  { value: "newsletter", label: "Newsletter", icon: Mail },
 ];
 
 const settingTypes = [
@@ -100,7 +97,7 @@ export default function SettingsPage() {
   const fetchSettings = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/v1/cms/settings/admin');
+      const response = await fetch("/api/v1/admin/cms/settings");
       const data = await response.json();
       
       if (data.success) {
@@ -117,23 +114,45 @@ export default function SettingsPage() {
     fetchSettings();
   }, []);
 
+  const apiTypeFromForm = (t: string) => {
+    if (t === "textarea" || t === "color") return "text";
+    return t;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
 
     try {
-      const url = editingSetting 
-        ? `/api/v1/cms/settings/admin/${editingSetting.id}`
-        : '/api/v1/cms/settings/admin';
-      
-      const method = editingSetting ? 'PUT' : 'POST';
-      
+      const apiType = apiTypeFromForm(form.type);
+
+      const url = editingSetting
+        ? `/api/v1/admin/cms/settings/${editingSetting.id}`
+        : `/api/v1/admin/cms/settings`;
+
+      const method = editingSetting ? "PUT" : "POST";
+
+      const body = editingSetting
+        ? {
+            value: form.value,
+            type: apiType as "text" | "number" | "boolean" | "json" | "url" | "email",
+            group: form.group || undefined,
+            isPublic: form.isPublic,
+          }
+        : {
+            key: form.key,
+            value: form.value,
+            type: apiType as "text" | "number" | "boolean" | "json" | "url" | "email",
+            group: form.group || undefined,
+            isPublic: form.isPublic,
+          };
+
       const response = await fetch(url, {
         method,
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(body),
       });
 
       const data = await response.json();
@@ -160,9 +179,8 @@ export default function SettingsPage() {
       key: setting.key,
       value: setting.value,
       type: setting.type,
-      category: setting.category,
-      description: setting.description || "",
-      isActive: setting.isActive,
+      group: setting.group || "general",
+      isPublic: setting.isPublic,
     });
     setIsDialogOpen(true);
   };
@@ -171,7 +189,7 @@ export default function SettingsPage() {
     if (!confirm('Are you sure you want to delete this setting?')) return;
 
     try {
-      const response = await fetch(`/api/v1/cms/settings/admin/${id}`, {
+      const response = await fetch(`/api/v1/admin/cms/settings/${id}`, {
         method: 'DELETE',
       });
 
@@ -188,8 +206,8 @@ export default function SettingsPage() {
     }
   };
 
-  const getSettingsByCategory = (category: string) => {
-    return settings.filter(setting => setting.category === category);
+  const getSettingsByGroup = (group: string) => {
+    return settings.filter((s) => (s.group || "general") === group);
   };
 
   const formatValue = (value: string, type: string) => {
@@ -270,7 +288,7 @@ export default function SettingsPage() {
           <DialogTrigger asChild>
             <Button onClick={() => {
               setEditingSetting(null);
-              setForm({ ...initialForm, category: activeCategory });
+              setForm({ ...initialForm, group: activeCategory });
             }}>
               <Plus className="mr-2 h-4 w-4" />
               Add Setting
@@ -315,13 +333,13 @@ export default function SettingsPage() {
                   </div>
                 </div>
                 <div>
-                  <Label htmlFor="category">Category</Label>
-                  <Select value={form.category} onValueChange={(value) => setForm({ ...form, category: value })}>
+                  <Label htmlFor="group">Group</Label>
+                  <Select value={form.group} onValueChange={(value) => setForm({ ...form, group: value })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {settingCategories.map(category => (
+                      {settingCategories.map((category) => (
                         <SelectItem key={category.value} value={category.value}>
                           {category.label}
                         </SelectItem>
@@ -334,23 +352,14 @@ export default function SettingsPage() {
                   {renderFormField()}
                 </div>
                 <div>
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    placeholder="Brief description of what this setting controls"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="isActive">Status</Label>
+                  <Label htmlFor="isPublic">Public</Label>
                   <div className="flex items-center space-x-2 mt-2">
                     <Switch
-                      id="isActive"
-                      checked={form.isActive}
-                      onCheckedChange={(checked) => setForm({ ...form, isActive: checked })}
+                      id="isPublic"
+                      checked={form.isPublic}
+                      onCheckedChange={(checked) => setForm({ ...form, isPublic: checked })}
                     />
-                    <Label htmlFor="isActive">Active</Label>
+                    <Label htmlFor="isPublic">Expose to storefront APIs</Label>
                   </div>
                 </div>
               </div>
@@ -386,9 +395,9 @@ export default function SettingsPage() {
               <TabsContent key={category.value} value={category.value}>
                 {loading ? (
                   <div className="text-center py-8">Loading settings...</div>
-                ) : getSettingsByCategory(category.value).length === 0 ? (
+                ) : getSettingsByGroup(category.value).length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
-                    No settings found in {category.label.toLowerCase()} category
+                    No settings in {category.label.toLowerCase()}
                   </div>
                 ) : (
                   <Table>
@@ -397,13 +406,13 @@ export default function SettingsPage() {
                         <TableHead>Key</TableHead>
                         <TableHead>Value</TableHead>
                         <TableHead>Type</TableHead>
-                        <TableHead>Description</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>Group</TableHead>
+                        <TableHead>Public</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {getSettingsByCategory(category.value).map((setting) => (
+                      {getSettingsByGroup(category.value).map((setting) => (
                         <TableRow key={setting.id}>
                           <TableCell>
                             <code className="bg-gray-100 px-2 py-1 rounded text-sm">
@@ -420,12 +429,12 @@ export default function SettingsPage() {
                           </TableCell>
                           <TableCell>
                             <div className="text-sm text-muted-foreground max-w-xs">
-                              {setting.description}
+                              {setting.group || "—"}
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge variant={setting.isActive ? "default" : "secondary"}>
-                              {setting.isActive ? "Active" : "Inactive"}
+                            <Badge variant={setting.isPublic ? "default" : "secondary"}>
+                              {setting.isPublic ? "Yes" : "No"}
                             </Badge>
                           </TableCell>
                           <TableCell>

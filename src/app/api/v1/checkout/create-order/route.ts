@@ -12,6 +12,7 @@ import {
 } from "@/lib/services/inventory.service";
 import { hasAdvancedInventoryColumns } from "@/lib/inventory/schemaSupport";
 import { DEFAULT_SHIPPING_FEE_RS, shippingFeeForCartLines } from "@/lib/shipping/order-shipping";
+import { getWarehouseLocationFromDb } from "@/lib/cms/warehouse-location";
 import { z } from "zod";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/config";
@@ -92,6 +93,7 @@ export async function POST(request: NextRequest) {
           })
         : [];
     const shipMap = new Map(productsForShip.map((p) => [p.id, p.freeShipping]));
+    const warehouse = await getWarehouseLocationFromDb(prisma);
     const shippingCost = shippingFeeForCartLines(
       cartItems
         .filter((item): item is NonNullable<typeof item> => Boolean(item))
@@ -100,7 +102,8 @@ export async function POST(request: NextRequest) {
           freeShipping: shipMap.get(item.productId) ?? false,
         })),
       DEFAULT_SHIPPING_FEE_RS,
-      validatedData.shippingAddress
+      validatedData.shippingAddress,
+      { lat: warehouse.lat, lng: warehouse.lng }
     );
     
     // Apply coupon if provided

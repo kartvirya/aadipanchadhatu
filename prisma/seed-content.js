@@ -24,6 +24,20 @@ async function seedContentManagement(prismaInstance) {
     { key: 'business_hours', value: '9:00 AM - 6:00 PM (Sun-Fri)', type: 'text', group: 'business', isPublic: true },
     { key: 'delivery_info', value: 'Free delivery within Kathmandu Valley', type: 'text', group: 'business', isPublic: true },
     { key: 'return_policy', value: '7-day return policy on electronics', type: 'text', group: 'business', isPublic: true },
+    {
+      key: 'warehouse_location',
+      value: JSON.stringify({
+        lat: 27.721728,
+        lng: 85.344256,
+        zoom: 14,
+        addressLine: 'Kathmandu, Nepal',
+        locationNote:
+          'Our showroom, warehouse, and customer pickup share this address.',
+      }),
+      type: 'json',
+      group: 'business',
+      isPublic: true,
+    },
     
     // Newsletter Settings
     { key: 'newsletter_title', value: "Don't Miss Out Latest Trends & Offers", type: 'text', group: 'newsletter', isPublic: true },
@@ -293,6 +307,20 @@ async function seedContentManagement(prismaInstance) {
       create: block,
     });
   }
+
+  await prisma.contentBlock.upsert({
+    where: { identifier: 'about_page' },
+    create: {
+      identifier: 'about_page',
+      title: 'About Us page',
+      content: { about: {} },
+      isActive: true,
+    },
+    update: {
+      title: 'About Us page',
+      isActive: true,
+    },
+  });
 
   console.log('✅ Content blocks created');
 

@@ -3,14 +3,17 @@
 import React, { useState } from "react";
 import Breadcrumb from "../Common/Breadcrumb";
 import { contactFormSchema, type ContactFormData } from "@/lib/validations/contact.schema";
-import {
-  SB_VISION_HQ,
-  SB_VISION_STORE_WAREHOUSE_NOTE,
-  sbVisionGoogleMapsEmbedUrl,
-  sbVisionGoogleMapsViewUrl,
-} from "@/lib/site-location";
+import type { WarehouseLocationRecord } from "@/lib/cms/warehouse-location";
+import { defaultWarehouseLocation } from "@/lib/cms/warehouse-location";
+import { googleMapsEmbedUrlFor, googleMapsViewUrlFor } from "@/lib/site-location";
 
-const Contact = () => {
+export type ContactProps = {
+  warehouse?: WarehouseLocationRecord;
+};
+
+const Contact = ({ warehouse: warehouseProp }: ContactProps) => {
+  const warehouse = warehouseProp ?? defaultWarehouseLocation();
+  const coordsLabel = `${warehouse.lat}°N, ${warehouse.lng}°E`;
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
     email: "",
@@ -185,13 +188,21 @@ const Contact = () => {
                       <div className="font-medium text-dark">Store & warehouse</div>
                       <div className="text-gray-600 text-[15px] leading-relaxed">
                         <p className="font-medium text-dark/90">SB Vision</p>
-                        <p className="mt-1">{SB_VISION_STORE_WAREHOUSE_NOTE}</p>
-                        <p className="mt-1">Kathmandu, Nepal</p>
-                        <p className="mt-1 text-xs text-dark-5">
-                          {SB_VISION_HQ.lat}°N, {SB_VISION_HQ.lng}°E
+                        <p className="mt-1">
+                          {warehouse.locationNote ??
+                            defaultWarehouseLocation().locationNote}
                         </p>
+                        <p className="mt-1">
+                          {warehouse.addressLine ??
+                            defaultWarehouseLocation().addressLine}
+                        </p>
+                        <p className="mt-1 text-xs text-dark-5">{coordsLabel}</p>
                         <a
-                          href={sbVisionGoogleMapsViewUrl()}
+                          href={googleMapsViewUrlFor(
+                            warehouse.lat,
+                            warehouse.lng,
+                            warehouse.zoom
+                          )}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="mt-2 inline-block text-blue hover:underline font-medium"
@@ -347,15 +358,16 @@ const Contact = () => {
             <h2 className="font-semibold text-xl text-dark mb-2">Find us on the map</h2>
             <p className="text-gray-600 text-[15px] mb-4 max-w-2xl">
               Store, warehouse, and pickup are at this location (
-              <span className="whitespace-nowrap">
-                {SB_VISION_HQ.lat}°N, {SB_VISION_HQ.lng}°E
-              </span>
-              ).
+              <span className="whitespace-nowrap">{coordsLabel}</span>).
             </p>
             <div className="relative w-full overflow-hidden rounded-xl border border-gray-3 bg-gray-3 shadow-1 aspect-[16/9] max-h-[min(420px,55vh)] min-h-[220px]">
               <iframe
                 title="SB Vision store and warehouse on Google Maps"
-                src={sbVisionGoogleMapsEmbedUrl()}
+                src={googleMapsEmbedUrlFor(
+                  warehouse.lat,
+                  warehouse.lng,
+                  warehouse.zoom
+                )}
                 className="absolute inset-0 h-full w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
@@ -364,7 +376,11 @@ const Contact = () => {
             </div>
             <p className="mt-3 text-sm text-dark-5">
               <a
-                href={sbVisionGoogleMapsViewUrl()}
+                href={googleMapsViewUrlFor(
+                  warehouse.lat,
+                  warehouse.lng,
+                  warehouse.zoom
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue hover:underline font-medium"

@@ -7,6 +7,7 @@ import {
   DEFAULT_SHIPPING_FEE_RS,
   shippingFeeForCartLines,
   WAREHOUSE_FREE_DELIVERY_RADIUS_KM,
+  type WarehouseCoords,
 } from "@/lib/shipping/order-shipping";
 import Breadcrumb from "../Common/Breadcrumb";
 import Login from "./Login";
@@ -32,6 +33,25 @@ const Checkout = () => {
   } | null>(null);
   /** Browser geolocation when the user allows it (fallback if map has no pin). */
   const [browserCoords, setBrowserCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [warehouse, setWarehouse] = useState<WarehouseCoords | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/v1/cms/warehouse");
+        const json = await res.json();
+        if (!cancelled && json.success && json.data?.lat != null && json.data?.lng != null) {
+          setWarehouse({ lat: Number(json.data.lat), lng: Number(json.data.lng) });
+        }
+      } catch {
+        /* fallback: shippingFeeForCartLines uses SB_VISION_HQ */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) return;
@@ -60,9 +80,10 @@ const Checkout = () => {
           freeShipping: item.freeShipping === true,
         })),
         DEFAULT_SHIPPING_FEE_RS,
-        coordsForShipping
+        coordsForShipping,
+        warehouse ?? undefined
       ),
-    [cartItems, coordsForShipping]
+    [cartItems, coordsForShipping, warehouse]
   );
   const [discount, setDiscount] = useState(0);
   const [couponCode, setCouponCode] = useState<string>("");
@@ -166,7 +187,8 @@ const Checkout = () => {
           DEFAULT_SHIPPING_FEE_RS,
           shippingAddress.latitude != null && shippingAddress.longitude != null
             ? { latitude: shippingAddress.latitude, longitude: shippingAddress.longitude }
-            : undefined
+            : undefined,
+          warehouse ?? undefined
         ),
         couponCode: couponCode || undefined,
         notes: (form.elements.namedItem("notes") as HTMLTextAreaElement)?.value?.trim() || undefined,

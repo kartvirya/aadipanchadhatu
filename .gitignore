@@ -47,3 +47,5 @@ next-env.d.ts
 
 # local DB exports (may contain sensitive catalog data)
 /backups/
+.next/
+local-uploads-backup.tar.gz

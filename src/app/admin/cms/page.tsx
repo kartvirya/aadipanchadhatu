@@ -8,6 +8,7 @@ import {
   FileText,
   Settings,
   ChevronRight,
+  MapPin,
 } from "lucide-react";
 
 const cmsModules = [
@@ -42,6 +43,22 @@ const cmsModules = [
     icon: Settings,
     href: "/admin/cms/settings",
     count: "Settings",
+  },
+  {
+    id: "warehouse",
+    title: "Warehouse location",
+    description: "GPS or manual coordinates, Contact map & checkout distance",
+    icon: MapPin,
+    href: "/admin/cms/warehouse",
+    count: "Map pin",
+  },
+  {
+    id: "about-page",
+    title: "About page",
+    description: "Hero, story, gallery URLs, and structured overrides (JSON)",
+    icon: FileText,
+    href: "/admin/cms/about",
+    count: "about_page block",
   },
 ];
 
