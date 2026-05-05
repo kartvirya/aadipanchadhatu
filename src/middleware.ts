@@ -13,14 +13,11 @@ export async function middleware(req: NextRequest) {
   const isProtected = isAdminRoute || isAdminApi || isUserApi;
   if (!isProtected) return NextResponse.next();
 
-  // Detect HTTPS from the incoming request (works behind nginx reverse proxy).
-  const proto = req.headers.get("x-forwarded-proto") ?? req.nextUrl.protocol.replace(":", "");
-  const secureCookie = proto === "https";
-  const cookieName = secureCookie
-    ? "__Secure-next-auth.session-token"
-    : "next-auth.session-token";
-
-  const token = await getToken({ req, secret, cookieName });
+  // Try both secure and non-secure cookie names (handles HTTP/HTTPS and proxy variations)
+  let token = await getToken({ req, secret, cookieName: "__Secure-next-auth.session-token" });
+  if (!token) {
+    token = await getToken({ req, secret, cookieName: "next-auth.session-token" });
+  }
 
   if (!token) {
     // Not signed in → redirect to signin
