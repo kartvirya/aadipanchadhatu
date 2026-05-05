@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Contact from "@/components/Contact";
 import { getWarehouseLocationFromDb } from "@/lib/cms/warehouse-location";
 import { prisma } from "@/lib/db/client";

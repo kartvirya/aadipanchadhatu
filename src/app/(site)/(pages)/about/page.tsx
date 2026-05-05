@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import AboutLocalBusinessJsonLd from "@/components/About/AboutLocalBusinessJsonLd";
 import AboutSbvisionContent from "@/components/About/AboutSbvisionContent";
 import Breadcrumb from "@/components/Common/Breadcrumb";
