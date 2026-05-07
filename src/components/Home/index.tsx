@@ -4,6 +4,7 @@ import Categories from "./Categories";
 import NewArrival from "./NewArrivals";
 import FestiveOffers from "./FestiveOffers";
 import PromoBanner from "./PromoBanner";
+import FeaturedProducts from "./FeaturedProducts";
 import BestSeller from "./BestSeller";
 import CounDown from "./Countdown";
 import Testimonials from "./Testimonials";
@@ -13,9 +14,10 @@ const Home = () => {
     <main>
       <Hero />
       <Categories />
-      <FestiveOffers />
       <NewArrival />
       <PromoBanner />
+      <FestiveOffers />
+      <FeaturedProducts />
       <BestSeller />
       <CounDown />
       <Testimonials />

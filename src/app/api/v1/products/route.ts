@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
       dateTo: searchParams.get("dateTo") || undefined,
       inStock: searchParams.get("inStock") || undefined,
       hasPaidSales: searchParams.get("hasPaidSales") || undefined,
+      featuredProduct: searchParams.get("featuredProduct") || undefined,
     };
 
     const validatedQuery = productQuerySchema.parse(query);
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
         dateTo: validatedQuery.dateTo,
         inStock: validatedQuery.inStock,
         hasPaidSales: validatedQuery.hasPaidSales,
+        featuredProduct: validatedQuery.featuredProduct,
       },
       validatedQuery.page,
       validatedQuery.limit

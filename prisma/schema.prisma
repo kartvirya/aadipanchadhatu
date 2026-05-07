@@ -138,6 +138,7 @@ model Product {
   categoryId        String?  @map("category_id")
   brand             String?
   freeShipping      Boolean  @default(false) @map("free_shipping")
+  featuredProduct   Boolean  @default(false) @map("featured_product")
   weight            Decimal? @db.Decimal(8, 2)
   dimensions        Json? // {length, width, height}
   metaTitle         String?  @map("meta_title")
@@ -165,6 +166,7 @@ model Product {
   @@index([slug])
   @@index([categoryId])
   @@index([status])
+  @@index([featuredProduct])
   @@index([brand])
   @@index([variantGroupKey])
   @@map("products")

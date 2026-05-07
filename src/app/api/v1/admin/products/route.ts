@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
       lowStock: searchParams.get("lowStock") || undefined,
       dateFrom: searchParams.get("dateFrom") || undefined,
       dateTo: searchParams.get("dateTo") || undefined,
+      featuredProduct: searchParams.get("featuredProduct") || undefined,
     };
 
     const validatedQuery = productQuerySchema.parse(query);
@@ -46,6 +47,7 @@ export async function GET(request: NextRequest) {
         lowStock: validatedQuery.lowStock,
         dateFrom: validatedQuery.dateFrom,
         dateTo: validatedQuery.dateTo,
+        featuredProduct: validatedQuery.featuredProduct,
       },
       validatedQuery.page,
       validatedQuery.limit
@@ -76,6 +78,10 @@ export async function POST(request: NextRequest) {
       ALTER TABLE "public"."products"
       ADD COLUMN IF NOT EXISTS "free_shipping" BOOLEAN NOT NULL DEFAULT false
     `);
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "public"."products"
+      ADD COLUMN IF NOT EXISTS "featured_product" BOOLEAN NOT NULL DEFAULT false
+    `);
 
     const body = await request.json();
     const validatedData = createProductSchema.parse(body);
@@ -93,6 +99,7 @@ export async function POST(request: NextRequest) {
       lowStockThreshold: validatedData.lowStockThreshold,
       status: validatedData.status,
       freeShipping: validatedData.freeShipping ?? false,
+      featuredProduct: validatedData.featuredProduct ?? false,
     };
 
     // Add optional fields only if they exist

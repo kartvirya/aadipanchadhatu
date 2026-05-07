@@ -276,6 +276,7 @@ const Footer = () => {
     ? parseJsonSafely(quickLinksBlock.content, [])
     : [
         { name: "About Us", url: "/about" },
+        { name: "Certifications & Achievements", url: "/certifications-achievements" },
         { name: "Privacy Policy", url: "/privacy-policy" },
         { name: "Refund Policy", url: "/refund-policy" },
         { name: "Terms of Use", url: "/terms-of-use" },
@@ -456,6 +457,17 @@ const Footer = () => {
 
       <div className="border-t border-gray-3 bg-white/90 backdrop-blur-sm">
         <div className="max-w-[1170px] mx-auto px-4 sm:px-8 xl:px-0 py-5 xl:py-6">
+          <div className="mb-5 flex flex-wrap items-center gap-2.5">
+            {["Verified Store", "SSL Secured", "4.8★ Rated", "5,000+ Customers"].map((badge) => (
+              <span
+                key={badge}
+                className="rounded-md border border-gray-3 bg-gray-1 px-2.5 py-1 text-xs font-semibold text-dark"
+              >
+                {badge}
+              </span>
+            ))}
+          </div>
+
           <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <p className="text-sm font-medium text-dark/90 order-2 sm:order-1">
               &copy; {year}. {getSetting("copyright_text", "All rights reserved")}.
@@ -483,6 +495,16 @@ const Footer = () => {
                           : "object-contain"
                       }
                     />
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {["eSewa", "Khalti", "Cash on Delivery", "Bank Transfer"].map((method) => (
+                  <span
+                    key={method}
+                    className="rounded-md border border-gray-3 bg-gray-1 px-2.5 py-1 text-xs font-semibold text-dark"
+                  >
+                    {method}
                   </span>
                 ))}
               </div>

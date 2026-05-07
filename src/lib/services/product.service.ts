@@ -41,6 +41,8 @@ export interface ProductFilters {
   inStock?: boolean;
   /** Only products with at least one line item on a paid, non-cancelled order */
   hasPaidSales?: boolean;
+  /** Compatibility filter; DB column exists before Prisma client regeneration. */
+  featuredProduct?: boolean;
 }
 
 const paidOrderForSales: Prisma.OrderWhereInput = {
@@ -93,12 +95,40 @@ function buildProductListingWhere(
   };
 }
 
+async function getFeaturedProductIds(
+  featuredValue: boolean
+): Promise<string[] | null> {
+  // Column may exist in DB before Prisma client is regenerated.
+  const columnRows = await prisma.$queryRaw<Array<{ column_name: string }>>`
+    SELECT column_name
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'products'
+      AND column_name = 'featured_product'
+  `;
+
+  if (!columnRows.length) return null;
+
+  const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT id
+    FROM public.products
+    WHERE featured_product = ${featuredValue}
+  `;
+  return rows.map((r) => r.id);
+}
+
 async function getProductsRankedByPaidSales(
   filters: ProductFilters,
   pageNum: number,
-  limitNum: number
+  limitNum: number,
+  featuredIds?: string[] | null
 ) {
   const listingWhere = buildProductListingWhere(filters);
+  if (Array.isArray(featuredIds)) {
+    (listingWhere as Prisma.ProductWhereInput).id = {
+      in: featuredIds.length > 0 ? featuredIds : ["__no_featured_products__"],
+    };
+  }
 
   const grouped = await prisma.orderItem.groupBy({
     by: ["productId"],
@@ -205,13 +235,24 @@ export async function getProducts(
   limit = 20
 ) {
   const { page: pageNum, limit: limitNum } = getPaginationParams(page, limit);
+  const featuredIds =
+    filters.featuredProduct === undefined
+      ? null
+      : await getFeaturedProductIds(filters.featuredProduct);
+
+  if (filters.featuredProduct === true && featuredIds === null) {
+    return getPaginationResponse([], 0, pageNum, limitNum);
+  }
 
   if (filters.hasPaidSales && filters.sortBy === "soldCount") {
-    return getProductsRankedByPaidSales(filters, pageNum, limitNum);
+    return getProductsRankedByPaidSales(filters, pageNum, limitNum, featuredIds);
   }
 
   const where: Prisma.ProductWhereInput = {
     ...buildProductListingWhere(filters),
+    ...(Array.isArray(featuredIds) && {
+      id: { in: featuredIds.length > 0 ? featuredIds : ["__no_featured_products__"] },
+    }),
     ...(filters.hasPaidSales && {
       orderItems: {
         some: {
@@ -266,8 +307,16 @@ export const ADMIN_PRODUCT_BULK_SELECT_CAP = 15_000;
  * All product IDs matching the same filters as the admin list (for bulk select across pages).
  */
 export async function getAdminProductSelectionIds(filters: ProductFilters = {}) {
+  const featuredIds =
+    filters.featuredProduct === undefined
+      ? null
+      : await getFeaturedProductIds(filters.featuredProduct);
+
   const where: Prisma.ProductWhereInput = {
     ...buildProductListingWhere(filters),
+    ...(Array.isArray(featuredIds) && {
+      id: { in: featuredIds.length > 0 ? featuredIds : ["__no_featured_products__"] },
+    }),
     ...(filters.hasPaidSales && {
       orderItems: {
         some: {
@@ -390,18 +439,26 @@ export async function getProductBySlug(slug: string) {
 
 type ProductPayloadWithShipping = {
   freeShipping?: boolean;
+  featuredProduct?: boolean;
 };
 
 function splitFreeShipping<T extends ProductPayloadWithShipping>(
   data: T
-): { rest: Omit<T, "freeShipping">; freeShipping?: boolean; hasFreeShipping: boolean } {
+): {
+  rest: Omit<T, "freeShipping" | "featuredProduct">;
+  freeShipping?: boolean;
+  hasFreeShipping: boolean;
+  featuredProduct?: boolean;
+  hasFeaturedProduct: boolean;
+} {
   const hasFreeShipping = Object.prototype.hasOwnProperty.call(data, "freeShipping");
-  const { freeShipping, ...rest } = data;
-  return { rest, freeShipping, hasFreeShipping };
+  const hasFeaturedProduct = Object.prototype.hasOwnProperty.call(data, "featuredProduct");
+  const { freeShipping, featuredProduct, ...rest } = data;
+  return { rest, freeShipping, hasFreeShipping, featuredProduct, hasFeaturedProduct };
 }
 
 export async function createProduct(data: Prisma.ProductCreateInput) {
-  const { rest, freeShipping, hasFreeShipping } = splitFreeShipping(
+  const { rest, freeShipping, hasFreeShipping, featuredProduct, hasFeaturedProduct } = splitFreeShipping(
     data as Prisma.ProductCreateInput & ProductPayloadWithShipping
   );
 
@@ -419,15 +476,25 @@ export async function createProduct(data: Prisma.ProductCreateInput) {
       WHERE id = ${product.id}
     `;
   }
+  if (hasFeaturedProduct) {
+    await prisma.$executeRaw`
+      UPDATE products SET featured_product = ${Boolean(featuredProduct)}
+      WHERE id = ${product.id}
+    `;
+  }
 
-  return { ...product, freeShipping: freeShipping ?? false };
+  return {
+    ...product,
+    freeShipping: freeShipping ?? false,
+    featuredProduct: featuredProduct ?? false,
+  };
 }
 
 export async function updateProduct(
   id: string,
   data: Prisma.ProductUpdateInput
 ) {
-  const { rest, freeShipping, hasFreeShipping } = splitFreeShipping(
+  const { rest, freeShipping, hasFreeShipping, featuredProduct, hasFeaturedProduct } = splitFreeShipping(
     data as Prisma.ProductUpdateInput & ProductPayloadWithShipping
   );
 
@@ -448,10 +515,21 @@ export async function updateProduct(
       WHERE id = ${id}
     `;
   }
+  if (hasFeaturedProduct) {
+    await prisma.$executeRaw`
+      UPDATE products SET featured_product = ${Boolean(featuredProduct)}
+      WHERE id = ${id}
+    `;
+  }
 
-  return hasFreeShipping
-    ? { ...product, freeShipping: Boolean(freeShipping) }
-    : product;
+  if (hasFreeShipping || hasFeaturedProduct) {
+    return {
+      ...product,
+      ...(hasFreeShipping ? { freeShipping: Boolean(freeShipping) } : {}),
+      ...(hasFeaturedProduct ? { featuredProduct: Boolean(featuredProduct) } : {}),
+    };
+  }
+  return product;
 }
 
 export async function deleteProduct(id: string) {

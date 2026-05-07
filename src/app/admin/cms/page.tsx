@@ -9,6 +9,7 @@ import {
   Settings,
   ChevronRight,
   MapPin,
+  Award,
 } from "lucide-react";
 
 const cmsModules = [
@@ -55,10 +56,18 @@ const cmsModules = [
   {
     id: "about-page",
     title: "About page",
-    description: "Hero, story, gallery URLs, and structured overrides (JSON)",
+    description: "Visual editor for About content and images",
     icon: FileText,
     href: "/admin/cms/about",
     count: "about_page block",
+  },
+  {
+    id: "cert-achievement-page",
+    title: "Certifications & Achievements",
+    description: "Visual editor for certificates photos and achievement stories",
+    icon: Award,
+    href: "/admin/cms/certifications-achievements",
+    count: "certifications_achievements_page block",
   },
 ];
 

@@ -13,6 +13,7 @@ export type Product = {
   categoryId?: string;
   brand?: string;
   freeShipping?: boolean;
+  featuredProduct?: boolean;
   weight?: number;
   dimensions?: any;
   metaTitle?: string;

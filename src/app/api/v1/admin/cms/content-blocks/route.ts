@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db/client';
 import { successResponse, errorResponse, unauthorizedResponse } from '@/lib/utils/api-response';
 import { getServerSession } from 'next-auth';
@@ -29,24 +29,20 @@ export async function GET(req: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.id || session.user.role !== 'admin') {
-      return NextResponse.json(unauthorizedResponse(), { status: 401 });
+      return unauthorizedResponse();
     }
 
     const contentBlocks = await prisma.contentBlock.findMany({
       orderBy: { identifier: 'asc' },
     });
 
-    return NextResponse.json(
-      successResponse({
-        contentBlocks,
-        total: contentBlocks.length,
-      })
-    );
+    return successResponse({
+      contentBlocks,
+      total: contentBlocks.length,
+    });
   } catch (error: any) {
     console.error('Get admin content blocks error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to get content blocks'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to get content blocks', 500);
   }
 }
 
@@ -60,7 +56,7 @@ export async function POST(req: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.id || session.user.role !== 'admin') {
-      return NextResponse.json(unauthorizedResponse(), { status: 401 });
+      return unauthorizedResponse();
     }
 
     const body = await req.json();
@@ -81,27 +77,28 @@ export async function POST(req: NextRequest) {
       ...(position && { position }),
       ...(displayOrder != null && { displayOrder }),
     };
-    const contentBlock = await prisma.contentBlock.create({
-      data: {
+    const payload = {
+      title,
+      content: parsedContent ?? undefined,
+      imageUrl: imageUrl || undefined,
+      metadata: Object.keys(extraMeta).length ? extraMeta : undefined,
+      isActive: isActive ?? true,
+    };
+    const contentBlock = await prisma.contentBlock.upsert({
+      where: { identifier },
+      create: {
         identifier,
-        title,
-        content: parsedContent ?? undefined,
-        imageUrl: imageUrl || undefined,
-        metadata: Object.keys(extraMeta).length ? extraMeta : undefined,
-        isActive: isActive ?? true,
+        ...payload,
       },
+      update: payload,
     });
 
-    return NextResponse.json(
-      successResponse({
-        contentBlock,
-        message: 'Content block created successfully',
-      })
-    );
+    return successResponse({
+      contentBlock,
+      message: 'Content block saved successfully',
+    });
   } catch (error: any) {
     console.error('Create content block error:', error);
-    return NextResponse.json(errorResponse(error.message || 'Failed to create content block'), {
-      status: 500,
-    });
+    return errorResponse(error.message || 'Failed to create content block', 500);
   }
 }

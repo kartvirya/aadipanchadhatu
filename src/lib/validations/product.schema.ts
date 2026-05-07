@@ -14,6 +14,7 @@ export const createProductSchema = z.object({
   categoryId: z.string().uuid().optional().nullable(),
   brand: z.string().optional(),
   freeShipping: z.boolean().optional().default(false),
+  featuredProduct: z.boolean().optional().default(false),
   weight: z.number().positive().optional(),
   dimensions: z
     .object({
@@ -49,6 +50,10 @@ export const productQuerySchema = z.object({
   dateTo: z.string().optional().transform((val) => (val ? new Date(val) : undefined)),
   inStock: z.string().optional().transform((val) => val === 'true' ? true : val === 'false' ? false : undefined),
   hasPaidSales: z
+    .string()
+    .optional()
+    .transform((val) => (val === "true" ? true : val === "false" ? false : undefined)),
+  featuredProduct: z
     .string()
     .optional()
     .transform((val) => (val === "true" ? true : val === "false" ? false : undefined)),

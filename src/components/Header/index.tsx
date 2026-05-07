@@ -21,7 +21,11 @@ const Header = () => {
   const totalPrice = useSelector(selectTotalPrice);
   const [searchQuery, setSearchQuery] = useState("");
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
+  const [popularCategories, setPopularCategories] = useState<
+    Array<{ id: string; name: string; slug: string }>
+  >([]);
   const router = useRouter();
 
   const handleStickyMenu = () => {
@@ -33,6 +37,28 @@ const Header = () => {
     syncCartFromServer(dispatch);
     return () => window.removeEventListener("scroll", handleStickyMenu);
   }, [dispatch]);
+
+  useEffect(() => {
+    const loadPopularCategories = async () => {
+      try {
+        const res = await fetch("/api/v1/categories?limit=8&popularOnly=true");
+        const data = await res.json();
+        if (data.success) {
+          const rows = data.data?.data || data.data || [];
+          if (Array.isArray(rows)) {
+            setPopularCategories(
+              rows
+                .filter((c: any) => c?.slug && c?.name)
+                .map((c: any) => ({ id: c.id, name: c.name, slug: c.slug }))
+            );
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load popular categories", e);
+      }
+    };
+    loadPopularCategories();
+  }, []);
 
   const handleSearch = () => {
     const query = searchQuery.trim();
@@ -71,15 +97,60 @@ const Header = () => {
 
           {/* Nav links - desktop */}
           <nav className="hidden md:flex items-center gap-6">
-            {menuData.map((item) => (
-              <Link
-                key={item.id}
-                href={item.path}
-                className="text-sm font-medium text-dark hover:text-blue transition-colors"
-              >
-                {item.title}
-              </Link>
-            ))}
+            {menuData.map((item) =>
+              item.title === "Categories" ? (
+                <div key={item.id} className="relative group">
+                  <Link
+                    href={item.path}
+                    className="text-sm font-medium text-dark hover:text-blue transition-colors inline-flex items-center gap-1"
+                  >
+                    {item.title}
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="text-dark group-hover:text-blue"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        clipRule="evenodd"
+                        d="M2.95363 5.67461C3.13334 5.46495 3.44899 5.44067 3.65866 5.62038L7.99993 9.34147L12.3412 5.62038C12.5509 5.44067 12.8665 5.46495 13.0462 5.67461C13.2259 5.88428 13.2017 6.19993 12.992 6.37964L8.32532 10.3796C8.13808 10.5401 7.86178 10.5401 7.67453 10.3796L3.00787 6.37964C2.7982 6.19993 2.77392 5.88428 2.95363 5.67461Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </Link>
+                  {popularCategories.length > 0 ? (
+                    <div className="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full mt-2 w-64 rounded-md border border-gray-3 bg-white shadow-1 z-50">
+                      <div className="px-3 py-2 text-xs font-semibold text-dark-4 border-b border-gray-2">
+                        Popular Categories
+                      </div>
+                      <ul className="py-1">
+                        {popularCategories.map((category) => (
+                          <li key={category.id}>
+                            <Link
+                              href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
+                              className="block px-3 py-2 text-sm text-dark hover:text-blue hover:bg-gray-1"
+                            >
+                              {category.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <Link
+                  key={item.id}
+                  href={item.path}
+                  className="text-sm font-medium text-dark hover:text-blue transition-colors"
+                >
+                  {item.title}
+                </Link>
+              )
+            )}
           </nav>
 
           {/* Search - compact */}
@@ -194,16 +265,46 @@ const Header = () => {
         {navigationOpen && (
           <div className="md:hidden mt-3 pt-3 border-t border-gray-3">
             <nav className="flex flex-col gap-2">
-              {menuData.map((item) => (
-                <Link
-                  key={item.id}
-                  href={item.path}
-                  className="py-2 text-sm font-medium text-dark hover:text-blue"
-                  onClick={() => setNavigationOpen(false)}
-                >
-                  {item.title}
-                </Link>
-              ))}
+              {menuData.map((item) =>
+                item.title === "Categories" ? (
+                  <div key={item.id}>
+                    <button
+                      type="button"
+                      className="w-full py-2 text-left text-sm font-medium text-dark hover:text-blue flex items-center justify-between"
+                      onClick={() => setMobileCategoryOpen((v) => !v)}
+                    >
+                      <span>{item.title}</span>
+                      <span className="text-xs">{mobileCategoryOpen ? "−" : "+"}</span>
+                    </button>
+                    {mobileCategoryOpen && popularCategories.length > 0 ? (
+                      <div className="pl-3 pb-2">
+                        <div className="text-xs text-dark-4 mb-1">Popular Categories</div>
+                        <div className="flex flex-col gap-1">
+                          {popularCategories.map((category) => (
+                            <Link
+                              key={category.id}
+                              href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
+                              className="text-sm text-dark hover:text-blue py-1"
+                              onClick={() => setNavigationOpen(false)}
+                            >
+                              {category.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <Link
+                    key={item.id}
+                    href={item.path}
+                    className="py-2 text-sm font-medium text-dark hover:text-blue"
+                    onClick={() => setNavigationOpen(false)}
+                  >
+                    {item.title}
+                  </Link>
+                )
+              )}
               <Link
                 href={session?.user ? "/my-account" : "/signin"}
                 className="py-2 text-sm font-medium text-dark hover:text-blue"

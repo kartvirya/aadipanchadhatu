@@ -73,6 +73,7 @@ export default function EditProductPage() {
     metaTitle: "",
     metaDescription: "",
     freeShipping: false,
+    featuredProduct: false,
   });
 
   useEffect(() => {
@@ -142,6 +143,7 @@ export default function EditProductPage() {
           metaTitle: product.metaTitle || "",
           metaDescription: product.metaDescription || "",
           freeShipping: Boolean(product.freeShipping),
+          featuredProduct: Boolean(product.featuredProduct),
         });
 
         // Set images
@@ -281,6 +283,7 @@ export default function EditProductPage() {
         payload.metaDescription = formData.metaDescription.trim();
       }
       payload.freeShipping = formData.freeShipping;
+      payload.featuredProduct = formData.featuredProduct;
 
       // Update the product
       const res = await fetch(`/api/v1/admin/products/${productId}`, {
@@ -667,6 +670,35 @@ export default function EditProductPage() {
                   step="0.01"
                   min="0"
                 />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Homepage Visibility */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Homepage Visibility</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-start gap-3 rounded-md border border-input p-4">
+              <Checkbox
+                id="featuredProduct"
+                checked={formData.featuredProduct}
+                onCheckedChange={(checked) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    featuredProduct: checked === true,
+                  }))
+                }
+              />
+              <div className="grid gap-1.5 leading-none">
+                <Label htmlFor="featuredProduct" className="cursor-pointer font-medium">
+                  Featured product
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Show this product in the homepage Featured Products section.
+                </p>
               </div>
             </div>
           </CardContent>

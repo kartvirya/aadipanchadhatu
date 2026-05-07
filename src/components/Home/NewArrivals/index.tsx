@@ -22,12 +22,25 @@ const NewArrival = () => {
           inStock: true,
           dateFrom: weekAgo.toISOString(),
         });
-        
-        if (response.success && response.data && Array.isArray(response.data)) {
+
+        if (response.success && response.data && Array.isArray(response.data) && response.data.length > 0) {
           setProducts(response.data);
         } else {
-          console.error('Invalid response format:', response);
-          setProducts([]);
+          const fallbackResponse = await fetchProducts({
+            limit: 10,
+            sort: "-createdAt",
+            inStock: true,
+          });
+
+          if (
+            fallbackResponse.success &&
+            fallbackResponse.data &&
+            Array.isArray(fallbackResponse.data)
+          ) {
+            setProducts(fallbackResponse.data);
+          } else {
+            setProducts([]);
+          }
         }
       } catch (error) {
         console.error('Failed to load new arrivals:', error);

@@ -322,6 +322,20 @@ async function seedContentManagement(prismaInstance) {
     },
   });
 
+  await prisma.contentBlock.upsert({
+    where: { identifier: 'certifications_achievements_page' },
+    create: {
+      identifier: 'certifications_achievements_page',
+      title: 'Certifications & Achievements page',
+      content: { certificationsAchievements: {} },
+      isActive: true,
+    },
+    update: {
+      title: 'Certifications & Achievements page',
+      isActive: true,
+    },
+  });
+
   console.log('✅ Content blocks created');
 
   // Create testimonials

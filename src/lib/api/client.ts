@@ -33,6 +33,7 @@ export async function fetchProducts(params?: {
   inStock?: boolean;
   dateFrom?: string;
   hasPaidSales?: boolean;
+  featuredProduct?: boolean;
 }) {
   const searchParams = new URLSearchParams();
   if (params?.page) searchParams.append('page', params.page.toString());
@@ -47,6 +48,9 @@ export async function fetchProducts(params?: {
   if (params?.dateFrom) searchParams.append('dateFrom', params.dateFrom);
   if (params?.hasPaidSales !== undefined) {
     searchParams.append('hasPaidSales', params.hasPaidSales.toString());
+  }
+  if (params?.featuredProduct !== undefined) {
+    searchParams.append('featuredProduct', params.featuredProduct.toString());
   }
 
   const response = await fetch(`${API_BASE_URL}/products?${searchParams}`);

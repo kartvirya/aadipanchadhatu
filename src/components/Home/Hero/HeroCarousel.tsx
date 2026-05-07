@@ -8,6 +8,7 @@ import "swiper/css/pagination";
 import "swiper/css";
 
 import Image from "next/image";
+import Link from "next/link";
 
 export interface HeroBanner {
   id: string;
@@ -102,9 +103,23 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
 
   if (error || banners.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-[400px] bg-gray-100">
-        <div className="text-center">
-          <p className="text-gray-600">{error || 'No banners available'}</p>
+      <div className="grid min-h-[400px] items-center gap-8 px-6 py-10 sm:grid-cols-2 sm:px-10">
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-blue">Latest smartphones & accessories</p>
+          <h2 className="mb-2 text-2xl font-semibold text-dark sm:text-3xl">
+            Top brands. Best prices in Nepal.
+          </h2>
+          <p className="mb-5 text-dark-4">Starting from Rs 4,999 with fast delivery and trusted support.</p>
+          <Link
+            href="/shop-with-sidebar"
+            className="inline-flex rounded-md bg-dark px-6 py-3 text-sm font-medium text-white transition hover:bg-blue"
+          >
+            Shop now
+          </Link>
+          {error ? <p className="mt-3 text-xs text-red">{error}</p> : null}
+        </div>
+        <div className="mx-auto flex h-[220px] w-[220px] items-center justify-center rounded-2xl bg-gray-1">
+          <Image src="/images/hero/hero-bg.png" alt="Shopping hero visual" width={180} height={180} />
         </div>
       </div>
     );
@@ -194,12 +209,13 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
               )}
             </div>
 
-            <div>
+            <div className="pr-3">
               <Image
                 src={banner.imageUrl}
                 alt={banner.title}
                 width={351}
                 height={358}
+                className="h-auto w-auto max-h-[340px] object-contain"
               />
             </div>
           </div>

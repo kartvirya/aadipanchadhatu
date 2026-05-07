@@ -41,4 +41,6 @@ export const pageDescriptions = {
   privacyPolicy: "How SB Vision collects, uses, and protects your personal information.",
   about:
     "SB Vision is a family-owned mobile accessories store in Kathmandu, Nepal, founded in 1991 by Mr. Suraj Basnet. Discover our 35+ year journey of trust, resilience, and genuine products.",
+  certificationsAchievements:
+    "Explore SB Vision certifications, awards, and business achievements with supporting photos and details.",
 } as const;
