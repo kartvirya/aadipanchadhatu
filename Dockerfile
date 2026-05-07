@@ -14,7 +14,7 @@ COPY pnpm-lock.yaml* ./
 COPY prisma ./prisma
 RUN \
   if [ -f pnpm-lock.yaml ]; then \
-    corepack enable pnpm && pnpm install --frozen-lockfile; \
+    corepack enable && corepack prepare pnpm@9.15.9 --activate && pnpm install --frozen-lockfile; \
   else \
     npm ci --only=production && npm cache clean --force; \
   fi
@@ -38,7 +38,7 @@ ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME
 # Provide a dummy DATABASE_URL so Prisma doesn't crash during static page generation at build time
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
-RUN corepack enable pnpm && pnpm run build
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate && pnpm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner
