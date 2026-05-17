@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import ImageDropzone from "@/components/admin/ImageDropzone";
 import { ArrowLeft, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fetchAllPaginatedAdmin } from "@/lib/utils/fetch-all-paginated";
 
 interface ImageData {
   url: string;
@@ -38,12 +39,11 @@ export default function NewCategoryPage() {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch("/api/v1/admin/categories?limit=1000");
-      const data = await res.json();
-      if (data.success) {
-        // Handle both paginated and non-paginated responses
-        setCategories(data.data.data || data.data || []);
-      }
+      const rows = await fetchAllPaginatedAdmin("/api/v1/admin/categories", {
+        sortBy: "name",
+        sortOrder: "asc",
+      });
+      setCategories(rows);
     } catch (error) {
       console.error("Failed to fetch categories", error);
     }

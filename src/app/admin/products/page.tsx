@@ -31,6 +31,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fetchAllPaginatedAdmin } from "@/lib/utils/fetch-all-paginated";
 
 interface Product {
   id: string;
@@ -141,12 +142,13 @@ export default function AdminProducts() {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch("/api/v1/admin/categories?limit=1000");
-      const data = await res.json();
-      if (data.success) {
-        const categoriesData = data.data.data || data.data || [];
-        setCategories(categoriesData);
-      }
+      const categoriesData = await fetchAllPaginatedAdmin<{ id: string; name: string }>(
+        "/api/v1/admin/categories",
+        {
+        sortBy: "name",
+        sortOrder: "asc",
+      });
+      setCategories(categoriesData);
     } catch (error) {
       console.error("Failed to fetch categories", error);
     }

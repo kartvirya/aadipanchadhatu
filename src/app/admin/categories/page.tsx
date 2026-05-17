@@ -38,6 +38,7 @@ import {
   Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fetchAllPaginatedAdmin } from "@/lib/utils/fetch-all-paginated";
 
 interface Category {
   id: string;
@@ -90,14 +91,12 @@ export default function AdminCategories() {
   const fetchAllCategories = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/admin/categories?limit=1000");
-      const data = await res.json();
-      if (data.success) {
-        const allCats = data.data.data || data.data || [];
-        setAllCategories(allCats);
-        // Also set categories for tree view
-        setCategories(allCats);
-      }
+      const allCats = await fetchAllPaginatedAdmin<Category>("/api/v1/admin/categories", {
+        sortBy: "displayOrder",
+        sortOrder: "asc",
+      });
+      setAllCategories(allCats);
+      setCategories(allCats);
     } catch (error) {
       console.error("Failed to fetch all categories", error);
     } finally {

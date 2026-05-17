@@ -12,6 +12,7 @@ import ProductVariants from "@/components/admin/ProductVariants";
 import RichTextEditor from "@/components/admin/RichTextEditor";
 import { Save, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fetchAllPaginatedAdmin } from "@/lib/utils/fetch-all-paginated";
 
 interface ImageData {
   url: string;
@@ -102,11 +103,11 @@ export default function AddInventoryProductModal({
     reset();
     (async () => {
       try {
-        const res = await fetch("/api/v1/admin/categories?limit=1000");
-        const data = await res.json();
-        if (data.success) {
-          setCategories(data.data.data || data.data || []);
-        }
+        const rows = await fetchAllPaginatedAdmin("/api/v1/admin/categories", {
+          sortBy: "name",
+          sortOrder: "asc",
+        });
+        setCategories(rows);
       } catch {
         /* ignore */
       }

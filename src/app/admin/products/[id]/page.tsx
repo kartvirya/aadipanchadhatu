@@ -15,6 +15,7 @@ import RichTextEditor from "@/components/admin/RichTextEditor";
 import { ArrowLeft, Save, Star, Trash2, Copy, Eye, ChevronUp, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { fetchAllPaginatedAdmin } from "@/lib/utils/fetch-all-paginated";
 
 interface ProductImage {
   id: string;
@@ -93,12 +94,13 @@ export default function EditProductPage() {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch("/api/v1/admin/categories?limit=1000");
-      const data = await res.json();
-      if (data.success) {
-        // Handle both paginated and non-paginated responses
-        setCategories(data.data.data || data.data || []);
-      }
+      const rows = await fetchAllPaginatedAdmin<{ id: string; name: string }>(
+        "/api/v1/admin/categories",
+        {
+        sortBy: "name",
+        sortOrder: "asc",
+      });
+      setCategories(rows);
     } catch (error) {
       console.error("Failed to fetch categories", error);
     }
@@ -106,11 +108,12 @@ export default function EditProductPage() {
 
   const fetchBrands = async () => {
     try {
-      const res = await fetch("/api/v1/admin/brands?limit=500&status=active");
-      const data = await res.json();
-      if (data.success) {
-        setBrands(data.data.data || data.data || []);
-      }
+      const rows = await fetchAllPaginatedAdmin<AdminBrand>("/api/v1/admin/brands", {
+        status: "active",
+        sortBy: "name",
+        sortOrder: "asc",
+      });
+      setBrands(rows);
     } catch (error) {
       console.error("Failed to fetch brands", error);
     }

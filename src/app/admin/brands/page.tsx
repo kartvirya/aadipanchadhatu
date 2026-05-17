@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { generateSlug } from "@/lib/utils/slug";
 
 type Brand = {
@@ -34,13 +34,27 @@ export default function AdminBrandsPage() {
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [limit] = useState(20);
 
   const load = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/admin/brands?limit=200");
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+        sortBy: "displayOrder",
+        sortOrder: "asc",
+      });
+      const res = await fetch(`/api/v1/admin/brands?${params}`);
       const data = await res.json();
-      if (data.success) setBrands(data.data.data || data.data || []);
+      if (data.success) {
+        setBrands(data.data.data || data.data || []);
+        setTotalPages(data.data.pagination?.totalPages || 1);
+        setTotal(data.data.pagination?.total ?? data.data.data?.length ?? 0);
+      }
     } finally {
       setLoading(false);
     }
@@ -48,7 +62,7 @@ export default function AdminBrandsPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [page]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,41 +181,95 @@ export default function AdminBrandsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Brands</CardTitle>
+          <CardTitle>
+            Brands {total > 0 && <span className="text-sm font-normal text-muted-foreground">({total})</span>}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <p className="text-sm text-muted-foreground">Loading...</p>
           ) : (
-            <div className="space-y-3">
-              {brands.map((b) => (
-                <div key={b.id} className="border rounded-lg p-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    {b.logoUrl ? (
-                      <img src={b.logoUrl} alt={b.name} className="w-10 h-10 object-contain rounded border bg-white" />
-                    ) : (
-                      <div className="w-10 h-10 rounded border bg-muted" />
-                    )}
-                    <div className="min-w-0">
-                      <div className="font-medium truncate">{b.name}</div>
-                      <div className="text-xs text-muted-foreground truncate">{b.slug}</div>
+            <>
+              <div className="space-y-3">
+                {brands.map((b) => (
+                  <div key={b.id} className="border rounded-lg p-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {b.logoUrl ? (
+                        <img src={b.logoUrl} alt={b.name} className="w-10 h-10 object-contain rounded border bg-white" />
+                      ) : (
+                        <div className="w-10 h-10 rounded border bg-muted" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-medium truncate">{b.name}</div>
+                        <div className="text-xs text-muted-foreground truncate">{b.slug}</div>
+                      </div>
+                      <Badge variant={b.isActive ? "success" : "secondary"}>
+                        {b.isActive ? "Active" : "Inactive"}
+                      </Badge>
                     </div>
-                    <Badge variant={b.isActive ? "success" : "secondary"}>
-                      {b.isActive ? "Active" : "Inactive"}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => startEdit(b)}>
+                        <Pencil className="w-4 h-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => remove(b.id)}>
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => startEdit(b)}>
-                      <Pencil className="w-4 h-4" />
+                ))}
+                {brands.length === 0 && <p className="text-sm text-muted-foreground">No brands yet.</p>}
+              </div>
+
+              {totalPages > 1 && (
+                <div className="border-t border-border mt-4 pt-4 flex items-center justify-between">
+                  <div className="text-sm text-muted-foreground">
+                    Showing {(page - 1) * limit + 1} to {Math.min(page * limit, total)} of {total} brands
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                    >
+                      <ChevronLeft className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => remove(b.id)}>
-                      <Trash2 className="w-4 h-4 text-destructive" />
+                    <div className="flex gap-1">
+                      {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                        let pageNum;
+                        if (totalPages <= 5) {
+                          pageNum = i + 1;
+                        } else if (page <= 3) {
+                          pageNum = i + 1;
+                        } else if (page >= totalPages - 2) {
+                          pageNum = totalPages - 4 + i;
+                        } else {
+                          pageNum = page - 2 + i;
+                        }
+                        return (
+                          <Button
+                            key={pageNum}
+                            variant={page === pageNum ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setPage(pageNum)}
+                          >
+                            {pageNum}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                    >
+                      <ChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
-              ))}
-              {brands.length === 0 && <p className="text-sm text-muted-foreground">No brands yet.</p>}
-            </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>

@@ -23,7 +23,7 @@ const Header = () => {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [mobileCategoryOpen, setMobileCategoryOpen] = useState(false);
   const [stickyMenu, setStickyMenu] = useState(false);
-  const [popularCategories, setPopularCategories] = useState<
+  const [navCategories, setNavCategories] = useState<
     Array<{ id: string; name: string; slug: string }>
   >([]);
   const router = useRouter();
@@ -39,25 +39,29 @@ const Header = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    const loadPopularCategories = async () => {
+    const loadNavCategories = async () => {
       try {
-        const res = await fetch("/api/v1/categories?limit=8&popularOnly=true");
+        const res = await fetch("/api/v1/categories");
         const data = await res.json();
         if (data.success) {
           const rows = data.data?.data || data.data || [];
           if (Array.isArray(rows)) {
-            setPopularCategories(
+            setNavCategories(
               rows
-                .filter((c: any) => c?.slug && c?.name)
-                .map((c: any) => ({ id: c.id, name: c.name, slug: c.slug }))
+                .filter((c: { slug?: string; name?: string }) => c?.slug && c?.name)
+                .map((c: { id: string; name: string; slug: string }) => ({
+                  id: c.id,
+                  name: c.name,
+                  slug: c.slug,
+                }))
             );
           }
         }
       } catch (e) {
-        console.error("Failed to load popular categories", e);
+        console.error("Failed to load categories", e);
       }
     };
-    loadPopularCategories();
+    loadNavCategories();
   }, []);
 
   const handleSearch = () => {
@@ -121,13 +125,13 @@ const Header = () => {
                       />
                     </svg>
                   </Link>
-                  {popularCategories.length > 0 ? (
+                  {navCategories.length > 0 ? (
                     <div className="invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full mt-2 w-64 rounded-md border border-gray-3 bg-white shadow-1 z-50">
                       <div className="px-3 py-2 text-xs font-semibold text-dark-4 border-b border-gray-2">
-                        Popular Categories
+                        Categories
                       </div>
-                      <ul className="py-1">
-                        {popularCategories.map((category) => (
+                      <ul className="py-1 max-h-80 overflow-y-auto overscroll-contain">
+                        {navCategories.map((category) => (
                           <li key={category.id}>
                             <Link
                               href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
@@ -276,11 +280,11 @@ const Header = () => {
                       <span>{item.title}</span>
                       <span className="text-xs">{mobileCategoryOpen ? "−" : "+"}</span>
                     </button>
-                    {mobileCategoryOpen && popularCategories.length > 0 ? (
+                    {mobileCategoryOpen && navCategories.length > 0 ? (
                       <div className="pl-3 pb-2">
-                        <div className="text-xs text-dark-4 mb-1">Popular Categories</div>
-                        <div className="flex flex-col gap-1">
-                          {popularCategories.map((category) => (
+                        <div className="text-xs text-dark-4 mb-1">Categories</div>
+                        <div className="flex flex-col gap-1 max-h-64 overflow-y-auto overscroll-contain">
+                          {navCategories.map((category) => (
                             <Link
                               key={category.id}
                               href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
