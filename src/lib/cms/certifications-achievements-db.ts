@@ -1,9 +1,11 @@
 import type { PrismaClient } from "@prisma/client";
 import type { CertificationsAchievementsContent } from "./certifications-achievements";
+import { DEFAULT_CERTIFICATIONS_ACHIEVEMENTS_CONTENT } from "./certifications-achievements-defaults";
+import { safeCmsLoad } from "./safe-cms-load";
 
 const IDENTIFIER = "certifications_achievements_page";
 
-export async function loadCertificationsAchievementsContent(
+async function loadFromDatabase(
   prisma: PrismaClient
 ): Promise<CertificationsAchievementsContent> {
   const row = await prisma.contentBlock.findFirst({
@@ -13,6 +15,7 @@ export async function loadCertificationsAchievementsContent(
 
   const raw = row?.content;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+
   const obj = raw as Record<string, unknown>;
 
   if (
@@ -34,3 +37,30 @@ export async function loadCertificationsAchievementsContent(
   return raw as CertificationsAchievementsContent;
 }
 
+function mergeWithDefaults(
+  fromDb: CertificationsAchievementsContent
+): CertificationsAchievementsContent {
+  const defaults = DEFAULT_CERTIFICATIONS_ACHIEVEMENTS_CONTENT;
+  const hasHero = Boolean(fromDb.hero?.title || fromDb.hero?.tagline);
+  const hasAchievements = (fromDb.achievements?.length ?? 0) > 0;
+  const hasCertificates = (fromDb.certificates?.length ?? 0) > 0;
+  const hasSections = (fromDb.contentSections?.length ?? 0) > 0;
+
+  if (!hasHero && !hasAchievements && !hasCertificates && !hasSections) {
+    return defaults;
+  }
+
+  return {
+    hero: { ...defaults.hero, ...fromDb.hero },
+    contentSections: hasSections ? fromDb.contentSections : defaults.contentSections,
+    certificates: hasCertificates ? fromDb.certificates : defaults.certificates,
+    achievements: hasAchievements ? fromDb.achievements : defaults.achievements,
+  };
+}
+
+export async function loadCertificationsAchievementsContent(
+  prisma: PrismaClient
+): Promise<CertificationsAchievementsContent> {
+  const loaded = await safeCmsLoad(loadFromDatabase, prisma, {});
+  return mergeWithDefaults(loaded);
+}

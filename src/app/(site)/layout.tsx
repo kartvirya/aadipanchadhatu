@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Header from "../../components/Header";
 import DynamicFooter from "../../components/Footer/DynamicFooter";
 
@@ -14,6 +15,8 @@ import PreviewSliderModal from "@/components/Common/PreviewSlider";
 
 import ScrollToTop from "@/components/Common/ScrollToTop";
 import PreLoader from "@/components/Common/PreLoader";
+import MobileBottomNav from "@/components/Common/MobileBottomNav";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 export default function SiteLayout({
   children,
@@ -21,6 +24,8 @@ export default function SiteLayout({
   children: React.ReactNode;
 }) {
   const [loading, setLoading] = useState<boolean>(true);
+  const pathname = usePathname();
+  const isDiscover = pathname.startsWith("/discover");
 
   useEffect(() => {
     setTimeout(() => setLoading(false), 1000);
@@ -32,24 +37,29 @@ export default function SiteLayout({
         <PreLoader />
       ) : (
         <>
+          <ThemeProvider>
           <ReduxProvider>
             <CartModalProvider>
               <CompareProvider>
               <ModalProvider>
                 <PreviewSliderProvider>
-                  <Header />
-                  {children}
+                  <div className={`aadi-storefront ${isDiscover ? "" : "pb-16 md:pb-0"}`}>
+                    {!isDiscover && <Header />}
+                    {children}
+                  </div>
 
                   <QuickViewModal />
                   <CartSidebarModal />
                   <PreviewSliderModal />
+                  {!isDiscover && <DynamicFooter />}
+                  {!isDiscover && <MobileBottomNav />}
                 </PreviewSliderProvider>
               </ModalProvider>
               </CompareProvider>
             </CartModalProvider>
           </ReduxProvider>
+          </ThemeProvider>
           <ScrollToTop />
-          <DynamicFooter />
         </>
       )}
     </>

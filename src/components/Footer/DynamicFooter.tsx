@@ -256,8 +256,8 @@ const Footer = () => {
     ? normalizeSocialLinksList(parseJsonSafely(socialLinksBlock.content, []))
     : normalizeSocialLinksList([
         { name: "Facebook", url: "https://www.facebook.com/surajelectronicsnepal", icon: "facebook" },
-        { name: "Instagram", url: "https://www.instagram.com/sbvision", icon: "instagram" },
-        { name: "TikTok", url: "https://www.tiktok.com/@s.b.vision", icon: "tiktok" },
+        { name: "Instagram", url: "https://www.instagram.com/aadipanchadhatu", icon: "instagram" },
+        { name: "TikTok", url: "https://www.tiktok.com/@aadipanchadhatu", icon: "tiktok" },
       ]);
 
   const accountMenuBlock = getContentBlock("footer-account-menu");
@@ -304,11 +304,11 @@ const Footer = () => {
   ];
 
   const linkClass =
-    "text-[15px] leading-relaxed text-dark/80 hover:text-blue transition-colors duration-200 inline-block";
+    "text-[15px] leading-relaxed text-cream-muted hover:text-gold transition-colors duration-200 inline-block";
 
   if (loading) {
     return (
-      <footer className="border-t border-gray-3 bg-gray-1">
+      <footer className="border-t border-surface-border bg-surface">
         <div className="max-w-[1170px] mx-auto px-4 sm:px-8 xl:px-0 py-14 xl:py-18">
           <div className="animate-pulse grid grid-cols-1 gap-10 md:grid-cols-2 xl:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
@@ -326,18 +326,18 @@ const Footer = () => {
   }
 
   return (
-    <footer className="border-t border-gray-3 bg-gray-1">
+    <footer className="border-t border-surface-border bg-surface">
       <div className="max-w-[1170px] mx-auto px-4 sm:px-8 xl:px-0 py-14 xl:py-18">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 xl:grid-cols-12 xl:gap-x-10 xl:gap-y-0">
           <div className="md:col-span-2 xl:col-span-4 xl:pr-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-dark mb-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gold mb-5">
               {getSetting("contact_section_title", "Help & Support")}
             </h2>
 
             <ul className="flex flex-col gap-4">
               {getSetting("company_address") && (
-                <li className="flex gap-3.5 text-[15px] leading-relaxed text-dark/80">
-                  <MapPin className="h-5 w-5 shrink-0 text-blue mt-0.5" strokeWidth={1.75} aria-hidden />
+                <li className="flex gap-3.5 text-[15px] leading-relaxed text-cream-muted">
+                  <MapPin className="h-5 w-5 shrink-0 text-gold mt-0.5" strokeWidth={1.75} aria-hidden />
                   <span
                     dangerouslySetInnerHTML={{
                       __html: getSetting("company_address", "Address not set").replace(/\\n/g, "<br />"),
@@ -350,9 +350,9 @@ const Footer = () => {
                 <li>
                   <a
                     href={`mailto:${getSetting("contact_email")}`}
-                    className="flex items-start gap-3.5 text-[15px] leading-relaxed text-dark/80 hover:text-blue transition-colors"
+                    className="flex items-start gap-3.5 text-[15px] leading-relaxed text-cream-muted hover:text-gold transition-colors"
                   >
-                    <Mail className="h-5 w-5 shrink-0 text-blue mt-0.5" strokeWidth={1.75} aria-hidden />
+                    <Mail className="h-5 w-5 shrink-0 text-gold mt-0.5" strokeWidth={1.75} aria-hidden />
                     <span>{getSetting("contact_email")}</span>
                   </a>
                 </li>
@@ -362,9 +362,9 @@ const Footer = () => {
                 <li>
                   <a
                     href={`tel:${(primaryPhone || secondaryPhone).replace(/\s/g, "")}`}
-                    className="flex items-start gap-3.5 text-[15px] leading-relaxed text-dark/80 hover:text-blue transition-colors"
+                    className="flex items-start gap-3.5 text-[15px] leading-relaxed text-cream-muted hover:text-gold transition-colors"
                   >
-                    <Phone className="h-5 w-5 shrink-0 text-blue mt-0.5" strokeWidth={1.75} aria-hidden />
+                    <Phone className="h-5 w-5 shrink-0 text-gold mt-0.5" strokeWidth={1.75} aria-hidden />
                     <span>
                       {primaryPhone}
                       {secondaryPhone && (
@@ -379,8 +379,8 @@ const Footer = () => {
               )}
 
               {getSetting("business_hours") && (
-                <li className="flex gap-3.5 text-[15px] leading-relaxed text-dark/80">
-                  <span className="mt-0.5 shrink-0 text-xs font-semibold uppercase tracking-wide text-blue">
+                <li className="flex gap-3.5 text-[15px] leading-relaxed text-cream-muted">
+                  <span className="mt-0.5 shrink-0 text-xs font-semibold uppercase tracking-wide text-gold">
                     Hours
                   </span>
                   <span>{getSetting("business_hours")}</span>
@@ -406,7 +406,7 @@ const Footer = () => {
                         ? `${social.name || "Social"} (opens in new tab)`
                         : social.name || "Social link"
                     }
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-3 bg-white text-dark/70 shadow-1 transition-all duration-200 hover:border-blue hover:bg-blue/5 hover:text-blue"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-surface-border bg-surface-elevated text-cream-muted shadow-1 transition-all duration-200 hover:border-gold hover:bg-gold/10 hover:text-gold"
                   >
                     <SocialIcon iconType={social.icon} social={social} />
                   </a>
@@ -417,7 +417,7 @@ const Footer = () => {
           </div>
 
           <div className="xl:col-span-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-dark mb-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gold mb-5">
               {getSetting("account_menu_title", "Account")}
             </h2>
             <ul className="flex flex-col gap-3">
@@ -432,7 +432,7 @@ const Footer = () => {
           </div>
 
           <div className="xl:col-span-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-dark mb-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gold mb-5">
               {getSetting("quick_links_title", "Quick links")}
             </h2>
             <ul className="flex flex-col gap-3">
@@ -447,7 +447,7 @@ const Footer = () => {
           </div>
 
           <div className="md:col-span-2 xl:col-span-4 xl:pl-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-dark mb-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gold mb-5">
               Newsletter
             </h2>
             <DynamicNewsletter variant="footer" />
@@ -455,13 +455,13 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className="border-t border-gray-3 bg-white/90 backdrop-blur-sm">
+      <div className="border-t border-surface-border bg-ink/80 backdrop-blur-sm">
         <div className="max-w-[1170px] mx-auto px-4 sm:px-8 xl:px-0 py-5 xl:py-6">
           <div className="mb-5 flex flex-wrap items-center gap-2.5">
-            {["Verified Store", "SSL Secured", "4.8★ Rated", "5,000+ Customers"].map((badge) => (
+            {["Handcrafted", "Authentic Metals", "4.8★ Rated", "Trusted in Nepal"].map((badge) => (
               <span
                 key={badge}
-                className="rounded-md border border-gray-3 bg-gray-1 px-2.5 py-1 text-xs font-semibold text-dark"
+                className="aadi-metal-chip text-[11px]"
               >
                 {badge}
               </span>
@@ -469,12 +469,12 @@ const Footer = () => {
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <p className="text-sm font-medium text-dark/90 order-2 sm:order-1">
+            <p className="text-sm font-medium text-cream-muted order-2 sm:order-1">
               &copy; {year}. {getSetting("copyright_text", "All rights reserved")}.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 order-1 sm:order-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-dark-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gold">
                 {getSetting("payment_methods_title", "We accept")}
               </p>
               <div className="flex flex-wrap items-center gap-5">
@@ -502,7 +502,7 @@ const Footer = () => {
                 {["eSewa", "Khalti", "Cash on Delivery", "Bank Transfer"].map((method) => (
                   <span
                     key={method}
-                    className="rounded-md border border-gray-3 bg-gray-1 px-2.5 py-1 text-xs font-semibold text-dark"
+                    className="aadi-metal-chip text-[11px]"
                   >
                     {method}
                   </span>

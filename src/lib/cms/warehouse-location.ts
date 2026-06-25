@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { SB_VISION_HQ, SB_VISION_STORE_WAREHOUSE_NOTE } from "@/lib/site-location";
+import { safeCmsLoad } from "./safe-cms-load";
 
 export const WAREHOUSE_LOCATION_SETTING_KEY = "warehouse_location";
 
@@ -50,7 +51,7 @@ export function parseWarehouseLocationJson(raw: string | null | undefined): Ware
   }
 }
 
-export async function getWarehouseLocationFromDb(
+async function loadWarehouseFromDatabase(
   prisma: PrismaClient
 ): Promise<WarehouseLocationRecord> {
   const row = await prisma.siteSetting.findUnique({
@@ -58,4 +59,10 @@ export async function getWarehouseLocationFromDb(
     select: { value: true },
   });
   return parseWarehouseLocationJson(row?.value ?? null);
+}
+
+export async function getWarehouseLocationFromDb(
+  prisma: PrismaClient
+): Promise<WarehouseLocationRecord> {
+  return safeCmsLoad(loadWarehouseFromDatabase, prisma, defaultWarehouseLocation());
 }

@@ -12,6 +12,9 @@ const config: Config = {
   theme: {
     fontFamily: {
       "euclid-circular-a": ["Euclid Circular A"],
+      display: ["Cormorant Garamond", "Georgia", "serif"],
+      "dm-sans": ["DM Sans", "Euclid Circular A", "sans-serif"],
+      devanagari: ["Noto Sans Devanagari", "DM Sans", "sans-serif"],
     },
     container: {
       center: true,
@@ -86,14 +89,49 @@ const config: Config = {
           6: "#6B7280",
           7: "#374151",
         },
+        ink: {
+          DEFAULT: "var(--aadi-ink)",
+          light: "var(--aadi-surface)",
+        },
+        surface: {
+          DEFAULT: "var(--aadi-surface)",
+          elevated: "var(--aadi-surface-elevated)",
+          border: "var(--aadi-border)",
+        },
+        gold: {
+          DEFAULT: "#C9A227",
+          light: "#D4AF37",
+          dark: "#B8941F",
+          muted: "#8B7355",
+        },
+        copper: {
+          DEFAULT: "#B87333",
+          light: "#D4956A",
+          dark: "#8B5A2B",
+        },
+        bronze: {
+          DEFAULT: "#8C7853",
+          light: "#A89878",
+          dark: "#6B5D42",
+        },
+        brass: {
+          DEFAULT: "#C5A572",
+          light: "#D4BC94",
+          dark: "#9A7D4E",
+        },
+        cream: {
+          DEFAULT: "var(--aadi-text)",
+          muted: "var(--aadi-text-muted)",
+          dark: "var(--aadi-cream-dark, #E8DFD0)",
+        },
         blue: {
-          DEFAULT: "#158dcb",
-          dark: "#0f7aa1",
-          light: "#2fa3d6",
-          "light-2": "#4db5de",
-          "light-3": "#7bc8e6",
-          "light-4": "#a8daef",
-          "light-5": "#d6ecf7",
+          DEFAULT: "#C9A227",
+          dark: "#B8941F",
+          light: "#D4AF37",
+          "light-2": "#E0C04A",
+          "light-3": "#EBD06A",
+          "light-4": "#F0DC8A",
+          "light-5": "#F5E8AA",
         },
         red: {
           DEFAULT: "#F23030",
@@ -275,7 +313,11 @@ const config: Config = {
           "0px 0px 1px 0px rgba(33, 37, 41, 0.08), 0px 2px 2px 0px rgba(33, 37, 41, 0.06)",
         filter: "0px 1px 0px 0px #E5E7EB",
         list: "1px 0px 0px 0px #E5E7EB",
-        input: "inset 0 0 0 2px #158dcb",
+        input: "inset 0 0 0 2px #C9A227",
+        gold: "0 4px 24px rgba(201, 162, 39, 0.2), 0 0 0 1px rgba(201, 162, 39, 0.1)",
+        ornament:
+          "0 0 0 1px rgba(201, 162, 39, 0.15), 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(212, 175, 55, 0.08)",
+        "gold-glow": "0 0 60px rgba(201, 162, 39, 0.12), 0 0 120px rgba(201, 162, 39, 0.06)",
       },
     },
   },

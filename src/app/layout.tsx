@@ -12,7 +12,7 @@ import { getMetadataBase, getSiteOrigin, toAbsoluteUrl } from "@/lib/seo/site-ur
 import "./css/euclid-circular-a-font.css";
 import "./css/style.css";
 
-const ogImage = toAbsoluteUrl("/logo.png");
+const ogImage = toAbsoluteUrl("/aadi-logo.svg");
 
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
@@ -32,11 +32,9 @@ export const metadata: Metadata = {
     telephone: false,
   },
   icons: {
-    icon: [
-      { url: "/sb-vision-favicon.png", type: "image/png" },
-    ],
-    apple: "/sb-vision-favicon.png",
-    shortcut: "/sb-vision-favicon.png",
+    icon: [{ url: "/aadi-favicon.svg", type: "image/svg+xml" }],
+    apple: "/aadi-favicon.svg",
+    shortcut: "/aadi-favicon.svg",
   },
   openGraph: {
     type: "website",
@@ -72,7 +70,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-NP" suppressHydrationWarning={true}>
+    <html lang="en-NP" suppressHydrationWarning data-theme="dark" className="dark">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("aadi-theme");var d=t==="light"?"light":"dark";if(!t&&window.matchMedia("(prefers-color-scheme: light)").matches)d="light";document.documentElement.setAttribute("data-theme",d);document.documentElement.classList.toggle("dark",d==="dark");}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         <DefaultJsonLd />
         <SessionProviderWrapper>{children}</SessionProviderWrapper>

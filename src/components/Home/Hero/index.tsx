@@ -42,11 +42,11 @@ const Hero = () => {
   const hasSideColumn = Boolean(side1 || side2);
 
   return (
-    <section className="overflow-hidden pb-10 lg:pb-12.5 xl:pb-15 pt-57.5 sm:pt-45 lg:pt-30 xl:pt-51.5 bg-[#EEF3FA]">
+    <section className="overflow-hidden pb-10 lg:pb-12.5 xl:pb-15 pt-57.5 sm:pt-45 lg:pt-30 xl:pt-51.5 bg-ink">
       <div className="max-w-[1170px] w-full mx-auto px-4 sm:px-8 xl:px-0">
         <div className="flex flex-wrap gap-5">
           <div className={hasSideColumn ? "xl:max-w-[757px] w-full" : "w-full"}>
-            <div className="relative z-1 overflow-hidden rounded-2xl border border-gray-3 bg-white shadow-1">
+            <div className="relative z-1 overflow-hidden rounded-2xl border border-surface-border bg-surface-elevated shadow-gold">
               <Image
                 src="/images/hero/hero-bg.png"
                 alt="hero bg shapes"
@@ -84,11 +84,11 @@ function SideBannerCard({ banner }: { banner: HeroBanner }) {
   const originalPrice = banner.originalPrice ? `Rs ${banner.originalPrice}` : null;
 
   return (
-    <div className="relative w-full rounded-2xl border border-gray-3 bg-white p-4 shadow-1 sm:p-7.5">
+    <div className="relative w-full rounded-2xl border border-surface-border bg-surface-elevated p-4 shadow-ornament sm:p-7.5 aadi-ornament-border">
       <div className="flex items-center gap-14">
         <div>
-          <h2 className="mb-8 max-w-[190px] text-lg font-semibold text-dark sm:text-xl">
-            <Link href={link}>{banner.title}</Link>
+          <h2 className="mb-8 max-w-[190px] font-display text-lg font-semibold text-cream sm:text-xl tracking-wide">
+            <Link href={link} className="hover:text-gold transition-colors">{banner.title}</Link>
           </h2>
           <div>
             {banner.subtitle && (

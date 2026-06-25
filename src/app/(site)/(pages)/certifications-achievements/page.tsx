@@ -9,9 +9,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Certifications & Achievements",
-  description:
-    pageDescriptions.certificationsAchievements ||
-    "View SB Vision certifications, recognitions, and key achievements over the years.",
+  description: pageDescriptions.certificationsAchievements,
 };
 
 export default async function CertificationsAchievementsPage() {

@@ -1,5 +1,6 @@
 import React from "react";
 import Hero from "./Hero";
+import PanchadhatuStrip from "./PanchadhatuStrip";
 import Categories from "./Categories";
 import NewArrival from "./NewArrivals";
 import FestiveOffers from "./FestiveOffers";
@@ -13,6 +14,7 @@ const Home = () => {
   return (
     <main>
       <Hero />
+      <PanchadhatuStrip />
       <Categories />
       <NewArrival />
       <PromoBanner />

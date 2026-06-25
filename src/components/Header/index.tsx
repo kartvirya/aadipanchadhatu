@@ -12,6 +12,7 @@ import { useCartModalContext } from "@/app/context/CartSidebarModalContext";
 import { syncCartFromServer } from "@/lib/cart/sync-client";
 import { Search } from "lucide-react";
 import { SITE_NAME } from "@/lib/site-metadata";
+import ThemeToggle from "@/components/Common/ThemeToggle";
 
 const Header = () => {
   const dispatch = useAppDispatch();
@@ -77,8 +78,8 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed left-0 top-0 w-full z-9999 bg-white transition-all duration-300 ${
-        stickyMenu ? "shadow py-2" : "py-3"
+      className={`fixed left-0 top-0 w-full z-9999 bg-ink/90 backdrop-blur-md border-b border-surface-border/60 transition-all duration-300 ${
+        stickyMenu ? "shadow-gold py-2" : "py-3"
       }`}
     >
       <div className="max-w-[1170px] mx-auto px-4 sm:px-6 xl:px-0">
@@ -90,11 +91,11 @@ const Header = () => {
             aria-label={`${SITE_NAME} — home`}
           >
             <Image
-              src="/logo.png"
+              src="/aadi-logo.svg"
               alt={SITE_NAME}
-              width={220}
-              height={55}
-              className="h-9 sm:h-10 w-auto max-w-[min(200px,42vw)] object-contain object-left"
+              width={240}
+              height={48}
+              className="h-9 sm:h-11 w-auto max-w-[min(240px,52vw)] object-contain object-left"
               priority
             />
           </Link>
@@ -106,7 +107,7 @@ const Header = () => {
                 <div key={item.id} className="relative group">
                   <Link
                     href={item.path}
-                    className="text-sm font-medium text-dark hover:text-blue transition-colors inline-flex items-center gap-1"
+                    className="text-sm font-medium text-cream hover:text-gold transition-colors inline-flex items-center gap-1"
                   >
                     {item.title}
                     <svg
@@ -115,7 +116,7 @@ const Header = () => {
                       viewBox="0 0 16 16"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"
-                      className="text-dark group-hover:text-blue"
+                      className="text-cream group-hover:text-gold"
                     >
                       <path
                         fillRule="evenodd"
@@ -149,7 +150,7 @@ const Header = () => {
                 <Link
                   key={item.id}
                   href={item.path}
-                  className="text-sm font-medium text-dark hover:text-blue transition-colors"
+                  className="text-sm font-medium text-cream-muted hover:text-gold transition-colors"
                 >
                   {item.title}
                 </Link>
@@ -159,7 +160,7 @@ const Header = () => {
 
           {/* Search - compact */}
           <div className="hidden sm:flex flex-1 max-w-[520px] min-w-0">
-            <div className="flex items-center w-full border border-gray-3 rounded-md overflow-hidden bg-gray-1">
+            <div className="flex items-center w-full border border-surface-border rounded-lg overflow-hidden bg-surface-elevated/80 focus-within:border-gold/40 focus-within:shadow-gold transition-all">
               <input
                 type="search"
                 value={searchQuery}
@@ -170,13 +171,13 @@ const Header = () => {
                     handleSearch();
                   }
                 }}
-                placeholder="Search..."
-                className="flex-1 min-w-0 py-2 px-3 text-sm bg-transparent outline-none"
+                placeholder="Search ornaments, rings, bangles..."
+                className="flex-1 min-w-0 py-2 px-3 text-sm bg-transparent text-cream placeholder:text-cream-muted/60 outline-none"
               />
               <button
                 type="button"
                 aria-label="Search"
-                className="p-2 text-dark hover:text-blue transition-colors flex items-center justify-center"
+                className="p-2 text-cream-muted hover:text-gold transition-colors flex items-center justify-center"
                 onClick={handleSearch}
               >
                 <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden />
@@ -186,9 +187,10 @@ const Header = () => {
 
           {/* Account + Cart + mobile menu */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <ThemeToggle />
             <Link
               href={session?.user ? "/my-account" : "/signin"}
-              className="flex items-center gap-2 text-dark hover:text-blue transition-colors"
+              className="flex items-center gap-2 text-cream-muted hover:text-gold transition-colors"
               title={session?.user ? "My Account" : "Sign In"}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -206,7 +208,7 @@ const Header = () => {
             <button
               type="button"
               onClick={openCartModal}
-              className="flex items-center gap-2 text-dark hover:text-blue transition-colors relative"
+              className="flex items-center gap-2 text-cream-muted hover:text-gold transition-colors relative"
               title="Cart"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -216,7 +218,7 @@ const Header = () => {
                 Rs {Number(totalPrice || 0).toFixed(2)}
               </span>
               {product.length > 0 && (
-                <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-medium text-white bg-blue rounded-full">
+                <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-medium text-ink bg-gold rounded-full">
                   {product.length}
                 </span>
               )}
@@ -240,7 +242,7 @@ const Header = () => {
 
         {/* Mobile search */}
         <div className="sm:hidden mt-3">
-          <div className="flex items-center w-full border border-gray-3 rounded-md overflow-hidden bg-gray-1">
+          <div className="flex items-center w-full border border-surface-border rounded-lg overflow-hidden bg-surface-elevated/80">
             <input
               type="search"
               value={searchQuery}
@@ -251,13 +253,13 @@ const Header = () => {
                   handleSearch();
                 }
               }}
-              placeholder="Search..."
-              className="flex-1 min-w-0 py-2 px-3 text-sm bg-transparent outline-none"
+              placeholder="Search ornaments..."
+              className="flex-1 min-w-0 py-2 px-3 text-sm bg-transparent text-cream placeholder:text-cream-muted/60 outline-none"
             />
             <button
               type="button"
               aria-label="Search"
-              className="p-2 text-dark hover:text-blue transition-colors shrink-0 flex items-center justify-center"
+              className="p-2 text-cream-muted hover:text-gold transition-colors shrink-0 flex items-center justify-center"
               onClick={handleSearch}
             >
               <Search className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden />
@@ -267,14 +269,14 @@ const Header = () => {
 
         {/* Mobile nav dropdown */}
         {navigationOpen && (
-          <div className="md:hidden mt-3 pt-3 border-t border-gray-3">
+          <div className="md:hidden mt-3 pt-3 border-t border-surface-border">
             <nav className="flex flex-col gap-2">
               {menuData.map((item) =>
                 item.title === "Categories" ? (
                   <div key={item.id}>
                     <button
                       type="button"
-                      className="w-full py-2 text-left text-sm font-medium text-dark hover:text-blue flex items-center justify-between"
+                      className="w-full py-2 text-left text-sm font-medium text-cream hover:text-gold flex items-center justify-between"
                       onClick={() => setMobileCategoryOpen((v) => !v)}
                     >
                       <span>{item.title}</span>
@@ -288,7 +290,7 @@ const Header = () => {
                             <Link
                               key={category.id}
                               href={`/shop-with-sidebar?category=${encodeURIComponent(category.slug)}`}
-                              className="text-sm text-dark hover:text-blue py-1"
+                              className="text-sm text-cream-muted hover:text-gold py-1"
                               onClick={() => setNavigationOpen(false)}
                             >
                               {category.name}
@@ -302,7 +304,7 @@ const Header = () => {
                   <Link
                     key={item.id}
                     href={item.path}
-                    className="py-2 text-sm font-medium text-dark hover:text-blue"
+                    className="py-2 text-sm font-medium text-cream-muted hover:text-gold"
                     onClick={() => setNavigationOpen(false)}
                   >
                     {item.title}
@@ -311,7 +313,7 @@ const Header = () => {
               )}
               <Link
                 href={session?.user ? "/my-account" : "/signin"}
-                className="py-2 text-sm font-medium text-dark hover:text-blue"
+                className="py-2 text-sm font-medium text-cream-muted hover:text-gold"
                 onClick={() => setNavigationOpen(false)}
               >
                 {session?.user ? "My Account" : "Sign In"}

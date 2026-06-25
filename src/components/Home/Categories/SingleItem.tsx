@@ -10,7 +10,7 @@ const SingleItem = ({ item }: { item: Category }) => {
       className="group flex flex-col items-center"
     >
       {/* Circle container */}
-      <div className="w-32 h-32 rounded-full bg-[#F2F3F8] flex items-center justify-center overflow-hidden mb-4">
+      <div className="w-32 h-32 rounded-full bg-surface-elevated border-2 border-gold/20 flex items-center justify-center overflow-hidden mb-4 transition-all duration-300 group-hover:border-gold/50 group-hover:shadow-gold">
         {/* Image fills the circle */}
         <Image
           src={item.img}
@@ -25,7 +25,7 @@ const SingleItem = ({ item }: { item: Category }) => {
 
       {/* Title with hover effect */}
       <div className="flex justify-center">
-        <h3 className="inline-block font-medium text-center text-dark bg-gradient-to-r from-blue to-blue bg-[length:0px_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 hover:bg-[length:100%_3px] group-hover:bg-[length:100%_1px] group-hover:text-blue">
+        <h3 className="inline-block font-medium text-center text-cream-muted bg-gradient-to-r from-gold to-gold bg-[length:0px_1px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 hover:bg-[length:100%_3px] group-hover:bg-[length:100%_1px] group-hover:text-gold">
           {item.title}
         </h3>
       </div>

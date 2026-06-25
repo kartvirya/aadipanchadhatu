@@ -1,9 +1,10 @@
 import type { PrismaClient } from "@prisma/client";
 import type { AboutOverrides } from "./about-overrides";
+import { safeCmsLoad } from "./safe-cms-load";
 
 const ABOUT_IDENTIFIER = "about_page";
 
-export async function loadAboutOverrides(prisma: PrismaClient): Promise<AboutOverrides> {
+async function loadFromDatabase(prisma: PrismaClient): Promise<AboutOverrides> {
   const row = await prisma.contentBlock.findFirst({
     where: { identifier: ABOUT_IDENTIFIER, isActive: true },
     select: { content: true },
@@ -24,4 +25,8 @@ export async function loadAboutOverrides(prisma: PrismaClient): Promise<AboutOve
     }
   }
   return {};
+}
+
+export async function loadAboutOverrides(prisma: PrismaClient): Promise<AboutOverrides> {
+  return safeCmsLoad(loadFromDatabase, prisma, {});
 }

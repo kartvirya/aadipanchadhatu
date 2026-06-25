@@ -74,13 +74,13 @@ const ProductItem = ({ item }: { item: Product }) => {
 
   return (
     <div
-      className="group cursor-pointer"
+      className="group cursor-pointer aadi-card p-3 sm:p-4"
       onClick={() => {
         handleProductDetails();
         router.push(`/shop-details/${item.slug || item.id}`);
       }}
     >
-      <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-[#F6F7FB]">
+      <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface border border-surface-border/50">
         <Image
           src={imageUrl}
           alt={item.title}
@@ -91,7 +91,7 @@ const ProductItem = ({ item }: { item: Product }) => {
         <ProductImageWatermark />
 
         {item.offerBadge ? (
-          <span className="absolute top-3 left-3 z-[4] rounded-md bg-blue px-2.5 py-1 text-xs font-medium text-white shadow-1 max-w-[85%] truncate">
+          <span className="absolute top-3 left-3 z-[4] rounded-md bg-gold px-2.5 py-1 text-xs font-medium text-ink shadow-gold max-w-[85%] truncate">
             {item.offerBadge}
           </span>
         ) : null}
@@ -101,7 +101,7 @@ const ProductItem = ({ item }: { item: Product }) => {
             onClick={handleQuickView}
             id="newOne"
             aria-label="button for quick view"
-            className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
+            className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-cream bg-surface-elevated border border-surface-border hover:text-gold hover:border-gold/40"
           >
             <svg
               className="fill-current"
@@ -131,7 +131,7 @@ const ProductItem = ({ item }: { item: Product }) => {
               e.stopPropagation();
               void handleAddToCart();
             }}
-            className="inline-flex font-medium text-custom-sm py-[7px] px-5 rounded-[5px] bg-blue text-white ease-out duration-200 hover:bg-blue-dark"
+            className="inline-flex font-medium text-custom-sm py-[7px] px-5 rounded-[5px] bg-gold text-ink ease-out duration-200 hover:bg-gold-light"
           >
             Add to cart
           </button>
@@ -143,7 +143,7 @@ const ProductItem = ({ item }: { item: Product }) => {
             }}
             aria-label="button for favorite select"
             id="favOne"
-            className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-dark bg-white hover:text-blue"
+            className="flex items-center justify-center w-9 h-9 rounded-[5px] shadow-1 ease-out duration-200 text-cream bg-surface-elevated border border-surface-border hover:text-gold hover:border-gold/40"
           >
             <svg
               className="fill-current"
@@ -171,7 +171,7 @@ const ProductItem = ({ item }: { item: Product }) => {
       />
 
       <h3
-        className="font-medium text-dark ease-out duration-200 hover:text-blue mb-1.5"
+        className="font-medium text-cream ease-out duration-200 hover:text-gold mb-1.5"
         onClick={(e) => e.stopPropagation()}
       >
         <Link href={`/shop-details/${item.slug || item.id}`}> {item.title} </Link>
@@ -180,11 +180,11 @@ const ProductItem = ({ item }: { item: Product }) => {
       <span className="flex items-center gap-2 font-medium text-lg">
         {item.discountedPrice && Number(item.discountedPrice) < Number(item.price) ? (
           <>
-            <span className="text-dark">Rs {Number(item.discountedPrice).toFixed(2)}</span>
-            <span className="text-dark-4 line-through">Rs {Number(item.price).toFixed(2)}</span>
+            <span className="text-gold font-semibold">Rs {Number(item.discountedPrice).toFixed(2)}</span>
+            <span className="text-cream-muted line-through">Rs {Number(item.price).toFixed(2)}</span>
           </>
         ) : (
-          <span className="text-dark">Rs {Number(item.price).toFixed(2)}</span>
+          <span className="text-gold font-semibold">Rs {Number(item.price).toFixed(2)}</span>
         )}
       </span>
     </div>

@@ -92,10 +92,10 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px] bg-gray-100 animate-pulse">
+      <div className="flex items-center justify-center min-h-[400px] bg-surface animate-pulse">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading banners...</p>
+          <div className="w-16 h-16 border-4 border-gold/30 border-t-gold rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-cream-muted text-sm">Loading collection...</p>
         </div>
       </div>
     );
@@ -105,21 +105,21 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
     return (
       <div className="grid min-h-[400px] items-center gap-8 px-6 py-10 sm:grid-cols-2 sm:px-10">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-blue">Latest smartphones & accessories</p>
-          <h2 className="mb-2 text-2xl font-semibold text-dark sm:text-3xl">
-            Top brands. Best prices in Nepal.
+          <p className="aadi-section-eyebrow mb-3">Handcrafted in Nepal</p>
+          <h2 className="mb-3 font-display text-2xl font-semibold text-cream sm:text-4xl tracking-wide">
+            Sacred Panchadhatu Ornaments
           </h2>
-          <p className="mb-5 text-dark-4">Starting from Rs 4,999 with fast delivery and trusted support.</p>
-          <Link
-            href="/shop-with-sidebar"
-            className="inline-flex rounded-md bg-dark px-6 py-3 text-sm font-medium text-white transition hover:bg-blue"
-          >
-            Shop now
+          <p className="mb-6 text-cream-muted leading-relaxed">
+            Rings, bangles, pendants &amp; spiritual accessories — crafted with five sacred metals
+            for tradition, wellness, and timeless beauty.
+          </p>
+          <Link href="/shop-with-sidebar" className="aadi-btn-primary">
+            Explore Collection
           </Link>
           {error ? <p className="mt-3 text-xs text-red">{error}</p> : null}
         </div>
-        <div className="mx-auto flex h-[220px] w-[220px] items-center justify-center rounded-2xl bg-gray-1">
-          <Image src="/images/hero/hero-bg.png" alt="Shopping hero visual" width={180} height={180} />
+        <div className="mx-auto flex h-[240px] w-[240px] items-center justify-center rounded-full border border-gold/20 bg-gold/5 shadow-gold-glow">
+          <Image src="/images/hero/hero-bg.png" alt="Panchadhatu ornaments" width={180} height={180} />
         </div>
       </div>
     );
@@ -176,7 +176,7 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
                 </div>
               )}
 
-              <h1 className="font-semibold text-dark text-xl sm:text-3xl mb-3">
+              <h1 className="font-display font-semibold text-cream text-xl sm:text-3xl mb-3 tracking-wide">
                 {banner.linkUrl ? (
                   <a href={banner.linkUrl}>{banner.title}</a>
                 ) : (
@@ -200,10 +200,7 @@ const HeroCarousel = ({ banners: propBanners, loading: propLoading, error: propE
               )}
 
               {banner.linkUrl && banner.buttonText && (
-                <a
-                  href={banner.linkUrl}
-                  className="inline-flex font-medium text-white text-custom-sm rounded-md bg-dark py-3 px-9 ease-out duration-200 hover:bg-blue mt-10"
-                >
+                <a href={banner.linkUrl} className="aadi-btn-primary mt-10">
                   {banner.buttonText}
                 </a>
               )}
